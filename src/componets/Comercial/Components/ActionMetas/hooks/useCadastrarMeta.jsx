@@ -138,7 +138,7 @@ export const useCadastrarMeta = ({ usuarioLogado, optionsModulos, handleClick })
             });
 
             const dados = {
-                IDGRUPOEMPRESA: parseInt(periodo?.IDGRUPOEMPRESA),
+                IDGRUPOEMPRESA: parseInt(periodo?.marcaSelecionada),
                 IDFUNCIONARIO: parseInt(usuarioLogado?.id),
                 DTMETAINICIO: periodo?.DTMETAINICIO,
                 DTMETAFIM: periodo?.DTMETAFIM,
