@@ -1,0 +1,212 @@
+import { useEffect, useRef } from "react";
+import { useQuery } from "react-query";
+import { get, post } from "../../../../../api/funcRequest";
+import Swal from "sweetalert2";
+import { registrarLogAuditoria } from "../../../../../services/auditLog";
+
+const DIAS_LIMITE_PENDENCIA = 25;
+const INTERVALO_MONITORAMENTO = 30 * 60 * 1000; // 5 minutos
+
+const converterData = (data) => {
+    if (!data) return null;
+    const texto = String(data).trim();
+
+    // DD/MM/YYYY
+    const br = texto.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+    if (br) return new Date(Number(br[3]), Number(br[2]) - 1, Number(br[1]));
+
+    // YYYY-MM-DD (com ou sem hora)
+    const iso = texto.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (iso) return new Date(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]));
+
+    const dt = new Date(texto);
+    return isNaN(dt.getTime()) ? null : dt;
+};
+
+const diasDesde = (data) => {
+    const dtPagamento = converterData(data);
+    if (!dtPagamento) return null;
+    const hoje = new Date();
+    hoje.setHours(0, 0, 0, 0);
+    dtPagamento.setHours(0, 0, 0, 0);
+    return Math.floor((hoje - dtPagamento) / (1000 * 60 * 60 * 24));
+};
+
+const ehPendente = (item) => {
+    if (item.STATIVO != 'True') return false;
+    const dias = diasDesde(item.DTPAGAMENTO);
+    return dias !== null && dias >= DIAS_LIMITE_PENDENCIA;
+};
+
+export const usePendenciaAdiantamento = ({
+    usuarioLogado
+}) => {
+    const idsConfirmados = useRef(new Set());
+    const swalAberto = useRef(false);
+    const pendentesRef = useRef([]);
+    const timerRef = useRef(null);
+    const montado = useRef(true);
+    const departamentoUsuario = usuarioLogado?.DEPARTAMENTO || '';
+
+    const { data: adiantamentosPendentes = [], dataUpdatedAt, refetch: refetchPendencias } = useQuery(
+        ['provisao-monitorar-pendencia-adiantamento', departamentoUsuario],
+        async () => {
+            const urlApi = `/lista-adiantamento-departamento?departamento=${encodeURIComponent(departamentoUsuario)}`;
+            const primeiraResposta = await get(`${urlApi}&page=1`);
+            const pageSize = primeiraResposta?.pageSize || 1000;
+            const totalRows = primeiraResposta?.rows || primeiraResposta?.data?.length || 0;
+            const totalPages = Math.ceil(totalRows / pageSize);
+
+            const allData = [...(primeiraResposta?.data || [])];
+            for (let currentPage = 2; currentPage <= totalPages; currentPage++) {
+                const responsePage = await get(`${urlApi}&page=${currentPage}`);
+                allData.push(...(responsePage?.data || []));
+            }
+
+            return allData.filter(item => item.DEPARTAMENTO === departamentoUsuario && ehPendente(item));
+        },
+        {
+            enabled: Boolean(departamentoUsuario),
+            refetchInterval: INTERVALO_MONITORAMENTO,
+            refetchIntervalInBackground: false,
+            refetchOnWindowFocus: true,
+            refetchOnMount: 'always',
+        }
+    );
+
+    pendentesRef.current = adiantamentosPendentes;
+
+    const agendarVerificacao = (delay = 1000) => {
+        clearTimeout(timerRef.current);
+        timerRef.current = setTimeout(() => exibirPendencias(), delay);
+    };
+
+    // Exibe o swal assim que houver pendência; se outro Swal (ex: carregamento) estiver aberto, aguarda ele fechar
+    const exibirPendencias = () => {
+        if (!montado.current || swalAberto.current) return;
+
+        const naoConfirmados = pendentesRef.current.filter(
+            item => !idsConfirmados.current.has(item.IDADIANTAMENTO)
+        );
+        if (!naoConfirmados.length) return;
+
+        if (Swal.isVisible()) {
+            agendarVerificacao();
+            return;
+        }
+
+        onPendencia(naoConfirmados);
+    };
+
+    const onPendencia = async (adiantamentosPendentes) => {
+        if (!adiantamentosPendentes?.length || swalAberto.current) return;
+
+        swalAberto.current = true;
+
+        const listaHtml = adiantamentosPendentes
+            .map(item => `<li>Adiantamento <b>${item.DESCRICAO}</b> — pago há <b>${diasDesde(item.DTPAGAMENTO)}</b> dias</li> </b> Após o prazo final de 35 dias, seu usuário será bloqueado para novas solicitações, regularize suas pendências para evitar o bloqueio.`)
+            .join('');
+
+        const { value: accept } = await Swal.fire({
+            title: 'Pendência de Nota Fiscal',
+            icon: 'warning',
+            html: `
+                ${usuarioLogado?.NOFUNCIONARIO || ''}, </br> 
+                você possui adiantamento(s) com pagamento há ${DIAS_LIMITE_PENDENCIA} dias ou mais sem nota fiscal:
+                <ul style="text-align: left; margin-top: 10px;">${listaHtml}</ul>
+            `,
+            input: 'checkbox',
+            inputValue: 0,
+            inputPlaceholder: 'Estou ciente da pendência de nota fiscal',
+            confirmButtonText: 'Continuar&nbsp;→',
+            allowOutsideClick: false,
+            allowEscapeKey: false,
+            inputValidator: (result) => {
+                return !result && 'Você precisa confirmar que está ciente da pendência';
+            },
+            customClass: {
+                container: 'custom-swal',
+            },
+            width: '600px',
+        });
+
+        swalAberto.current = false;
+
+        // Fechado por outro Swal sem a confirmação do usuário: reabre quando a tela estiver livre
+        if (!accept) {
+            agendarVerificacao();
+            return;
+        }
+
+        const listaPostData = adiantamentosPendentes.map(item => ({
+            IDADIANTAMENTO: item.IDADIANTAMENTO,
+            IDUSUARIOAUTORIZACAO: usuarioLogado?.id
+        }));
+
+        try {
+            const responses = await Promise.all(
+                listaPostData.map(postData => post('/adiantamento-pendencia', postData))
+            );
+
+            listaPostData.forEach(item => idsConfirmados.current.add(item.IDADIANTAMENTO));
+            refetchPendencias();
+
+            await registrarLogAuditoria({
+                idFuncionario: usuarioLogado?.id,
+                pathFuncao: 'PROVISÃO FINANCEIRA/IDENTIFICAÇÃO DE PENDÊNCIA',
+                dados: listaPostData
+            });
+
+            Swal.fire({
+                position: 'center',
+                icon: 'success',
+                title: 'Ciência da pendência registrada com sucesso!',
+                showConfirmButton: false,
+                timer: 3000,
+                customClass: {
+                    container: 'custom-swal',
+                },
+            });
+
+            return responses.map(response => response?.data);
+        } catch (error) {
+            const responsePost = await registrarLogAuditoria({
+                idFuncionario: usuarioLogado?.id,
+                pathFuncao: 'PROVISÃO FINANCEIRA/ERRO AO IDENTIFICAR PENDÊNCIA',
+                dados: listaPostData
+            });
+
+            Swal.fire({
+                position: 'center',
+                icon: 'error',
+                title: 'Ocorreu um erro ao identificar pendência. Por favor, tente novamente.',
+                showConfirmButton: false,
+                timer: 3000,
+                customClass: {
+                    container: 'custom-swal',
+                },
+            });
+            console.error('Erro ao Identificar Pendência Adiantamento:', error);
+            return responsePost?.data;
+        }
+    };
+
+    // Verifica ao entrar na tela e a cada nova consulta do monitoramento
+    useEffect(() => {
+        exibirPendencias();
+    }, [dataUpdatedAt]);
+
+    useEffect(() => {
+        montado.current = true;
+        return () => {
+            montado.current = false;
+            clearTimeout(timerRef.current);
+        };
+    }, []);
+
+    return {
+        onPendencia,
+        adiantamentosPendentes,
+        refetchPendencias,
+    };
+};

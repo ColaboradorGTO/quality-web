@@ -7,33 +7,23 @@ import { AiOutlineSearch } from "react-icons/ai"
 import { IoMdAdd, IoMdCheckmark } from "react-icons/io"
 import { ActionCadastrarModal } from "./CadastrarSolicitacao/actionCadastrarModal"
 import { ActionListaAdiantamento } from "./actionListaSolicitarAdiantamento"
-import { Departamentos } from "../../../../../parceiro.json";
-import { usePesquisa } from "../hooks/usePesquisa"
 import { animacaoCarregamento, fecharAnimacaoCarregamento, foiCancelado } from "../../../../utils/animationCarregamento"
 import { get } from "../../../../api/funcRequest"
 import { useEffect, useRef } from "react"
 import { useState } from "react"
 import Swal from "sweetalert2"
 import { Cards } from "../../../Financeiro/Components/ActionAdiantamento/Cards/card"
-import { getDataAtual } from "../../../../utils/dataAtual"
 import { useQuery } from "react-query"
+import { ActionDocumentacaoModal } from "./Documentacao/actionDocumentacaoModal"
+import { GrFormView } from "react-icons/gr"
+import { usePendenciaAdiantamento } from "./hooks/usePendencia"
 
 export const ActionPesquisaCriarAdiantamento = ({ usuarioLogado, menuFilhoAtual }) => {
   const [dataPesquisaInicio, setDataPesquisaInicio] = useState('');
-  const [dataPesquisaFim, setDataPesquisaFim] = useState('');
-  const [empresaSelecionada, setEmpresaSelecionada] = useState('');
+  const [dataPesquisaFim, setDataPesquisaFim] = useState('');;
   const [statusSelecionado, setStatusSelecionado] = useState('');
-  const [departamentoSelecionado, setDepartamentoSelecionado] = useState('')
   const [modal, setModal] = useState(false)
-  const [tabelaVisivel, setTabelaVisivel] = useState(false);
-
-  useEffect(() => {
-    const dataInicial = getDataAtual();
-    const dataFinal = getDataAtual();
-    // setDataPesquisaInicio(dataInicial);
-    // setDataPesquisaFim(dataFinal);
-  }, [])
-
+  const [modalDocumentacao, setModalDocumentacao] = useState(false);
 
   const { data: optionsModulos = [], error: errorModulos, isLoading: isLoadingModulos, refetch: refetchModulos } = useQuery(
     ['menus-usuario-excecao', menuFilhoAtual?.ID],
@@ -45,8 +35,6 @@ export const ActionPesquisaCriarAdiantamento = ({ usuarioLogado, menuFilhoAtual 
     { enabled: Boolean(usuarioLogado?.id), staleTime: 60 * 60 * 1000, }
   );
 
-
-  // Provisão Financeira: o usuário só enxerga os adiantamentos do próprio departamento
   const departamentoUsuario = usuarioLogado?.DEPARTAMENTO || ''
 
   const fetchListaVendasConciliacao = async (status = statusSelecionado, exibirCarregamento = true) => {
@@ -104,7 +92,6 @@ export const ActionPesquisaCriarAdiantamento = ({ usuarioLogado, menuFilhoAtual 
     }
   };
 
-  // Chaves próprias da Provisão para não reaproveitar o cache da tela do Financeiro (todos os departamentos)
   const { data: dadosAdiantamentos = [], error: errorVendasConciliacao, isLoading: isLoadingVendasConciliacao, refetch } = useQuery(
     ['provisao-lista-adiantamento-departamento', departamentoUsuario],
     () => fetchListaVendasConciliacao(),
@@ -117,7 +104,6 @@ export const ActionPesquisaCriarAdiantamento = ({ usuarioLogado, menuFilhoAtual 
     { enabled: Boolean(departamentoUsuario) }
   );
 
-  // Sem filtro de data: qualquer nota em atraso do usuário bloqueia novas solicitações
   const { data: possuiNotaFiscalEmAtraso = false, refetch: refetchNotaFiscalEmAtraso } = useQuery(
     ['provisao-nota-fiscal-em-atraso', departamentoUsuario, usuarioLogado?.id],
     async () => {
@@ -149,6 +135,10 @@ export const ActionPesquisaCriarAdiantamento = ({ usuarioLogado, menuFilhoAtual 
     setModal(true)
   }
 
+  const handleShowModalDocumentacao = () => {
+    setModalDocumentacao(true)
+  }
+
   const handleKeyPress = (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
@@ -169,7 +159,12 @@ export const ActionPesquisaCriarAdiantamento = ({ usuarioLogado, menuFilhoAtual 
     refetch()
     refetchCards()
     refetchNotaFiscalEmAtraso()
+    refetchPendencias()
   }
+
+  const {
+    refetchPendencias
+  } = usePendenciaAdiantamento({ usuarioLogado })
 
   return (
 
@@ -192,16 +187,10 @@ export const ActionPesquisaCriarAdiantamento = ({ usuarioLogado, menuFilhoAtual 
         onChangeInputFieldDTFim={(e) => setDataPesquisaFim(e.target.value)}
         onKeyDownInputFieldDTFim={handleKeyPress}
 
-        InputSelectMarcasComponent={InputSelectAction}
-        labelSelectMarcas="Departamentos"
-        optionsMarcas={[
-          {
-            value: departamentoUsuario,
-            label: Departamentos.find((item) => item.value === departamentoUsuario)?.label || departamentoUsuario
-          }
-        ]}
-        valueSelectMarca={departamentoUsuario}
-        onChangeSelectMarcas={() => {}}
+        InputFieldComissao={InputField}
+        valueInputFieldComissao={usuarioLogado?.DEPARTAMENTO}
+        labelInputFieldComissao={"Depatamento"}
+
 
         InputSelectEmpresaComponent={InputSelectAction}
         onChangeSelectEmpresa={(e) => setStatusSelecionado(e.value)}
@@ -227,6 +216,11 @@ export const ActionPesquisaCriarAdiantamento = ({ usuarioLogado, menuFilhoAtual 
         onButtonClickCadastro={handleShowModal}
         IconCadastro={IoMdAdd}
 
+        ButtonTypeCancelar={ButtonType}
+        linkCancelar={"Normas de Solicitação"}
+        corCancelar={"info"}
+        onButtonClickCancelar={handleShowModalDocumentacao}
+        IconCancelar={GrFormView}
       />
       
       {possuiNotaFiscalEmAtraso && (
@@ -258,6 +252,10 @@ export const ActionPesquisaCriarAdiantamento = ({ usuarioLogado, menuFilhoAtual 
         usuarioLogado={usuarioLogado}
       />
 
+      <ActionDocumentacaoModal 
+        show={modalDocumentacao}
+        handleClose={() => setModalDocumentacao(false)}
+      />  
     </Fragment>
   )
 }
