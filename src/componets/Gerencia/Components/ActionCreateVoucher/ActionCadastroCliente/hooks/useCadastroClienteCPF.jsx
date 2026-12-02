@@ -248,6 +248,8 @@ export const useCadastrarClienteCPF = ({ usuarioLogado, optionsModulos, handleCl
     ]
         
     const readOnlyCpf = optionsCPF && optionsCPF.length > 0;
+    
+    const isUpdateCpf = optionsCPF.length > 0 && idCliente ? 'Atualizar ' : 'Confirmar ';
 
     const onSubmit = async () => {
         try {
@@ -385,6 +387,7 @@ export const useCadastrarClienteCPF = ({ usuarioLogado, optionsModulos, handleCl
         optionsIndicacaoIE,
         onSubmit,
         readOnlyCpf,
-        setCepDigitado
+        setCepDigitado,
+        isUpdateCpf
     }
 }

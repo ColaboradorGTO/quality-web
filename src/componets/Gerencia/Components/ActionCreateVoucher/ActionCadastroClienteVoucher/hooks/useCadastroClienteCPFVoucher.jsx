@@ -32,15 +32,15 @@ async function getDadosEnderecoViaCep_API_externa(cep) {
 
 async function validaCEP(cep, verificarNaApi = false) {
     const regex = /^[0-9]{5}-?[0-9]{3}$/;
-    
-    if (!regex.test(cep)){
+
+    if (!regex.test(cep)) {
         return false;
     }
 
-    if(verificarNaApi){
+    if (verificarNaApi) {
         let respCep = await getDadosEnderecoViaCep_API_externa(cep);
 
-        return !(respCep?.erro == 'true'); 
+        return !(respCep?.erro == 'true');
     }
 
     return true;
@@ -125,10 +125,10 @@ export const useCadastrarClienteCPFVoucher = ({ usuarioLogado, optionsModulos, h
         ['cliente-todos', cpf],
         async () => {
             const response = await get(`/cliente-todos?numeroCpfCnpj=${removerMascaraCPF(cpf)}`);
-        
+
             return response.data;
         },
-        { enabled: cpf?.length >= 8, staleTime: 5 * 60 * 1000 }
+        { enabled: cpf?.length >= 8 }
     );
 
     useEffect(() => {
@@ -154,16 +154,16 @@ export const useCadastrarClienteCPFVoucher = ({ usuarioLogado, optionsModulos, h
                 return;
             }
 
-           
+
             let response = await getDadosEnderecoViaCep_API_externa(cep);
-            
-         
+
+
             if (response.status !== 200) {
                 //console.log('API principal falhou, tentando API de redundância...');
                 response = await getDadosEnderecoViaCep_API_redundancia(cep);
             }
 
-            
+
             if (response.status !== 200) {
                 Swal.fire({
                     title: 'Erro ao buscar CEP',
@@ -176,10 +176,10 @@ export const useCadastrarClienteCPFVoucher = ({ usuarioLogado, optionsModulos, h
                 return;
             }
 
-            
+
             const data = response.data;
-            
-            
+
+
             setCep(data.cep || data.zipCode || cep);
             setEndereco(data.logradouro || data.address || '');
             setComplemento(data.complemento || '');
@@ -187,7 +187,7 @@ export const useCadastrarClienteCPFVoucher = ({ usuarioLogado, optionsModulos, h
             setCidade(data.localidade || data.city || '');
             setEstado(data.uf || data.state || '');
             setNuIBGE(data.ibge || '');
-            
+
         } catch (error) {
             console.error('Erro ao buscar CEP:', error);
             Swal.fire({
@@ -201,14 +201,14 @@ export const useCadastrarClienteCPFVoucher = ({ usuarioLogado, optionsModulos, h
         }
     };
 
-    
+
     useEffect(() => {
         if (optionsCPF.length > 0) {
             const cliente = optionsCPF[0];
-            
-           
+
+
             setCepDigitado(false);
-            
+
             setIdCliente(cliente?.IDCLIENTE || "");
             setEmpresa(cliente?.IDEMPRESA || "");
             setDataCadastro(cliente?.DTCADASTRO || cliente?.DTULTALTERACAO?.split(" ")[0] || "");
@@ -227,16 +227,16 @@ export const useCadastrarClienteCPFVoucher = ({ usuarioLogado, optionsModulos, h
             setEstado(cliente?.SGUF || "");
             setNumeroComercial(cliente?.NUTELCOMERCIAL || "");
             setTipoIndicacaoIE(cliente?.IDINDICACAOIE || (cliente?.SGUF == "DF" ? 2 : 9));
-            
+
             if (cliente?.NUCPFCNPJ?.length <= 11) {
-                setNomeClienteRazao(cliente?.DSNOMERAZAOSOCIAL); 
-                setSobrenome(cliente?.DSAPELIDONOMEFANTASIA);    
+                setNomeClienteRazao(cliente?.DSNOMERAZAOSOCIAL);
+                setSobrenome(cliente?.DSAPELIDONOMEFANTASIA);
             } else {
                 setNomeClienteRazao(cliente?.DSNOMERAZAOSOCIAL);
                 setSobrenome(cliente?.DSAPELIDONOMEFANTASIA);
             }
         } else {
-            setCepDigitado(false); 
+            setCepDigitado(false);
         }
     }, [optionsCPF]);
 
@@ -259,9 +259,12 @@ export const useCadastrarClienteCPFVoucher = ({ usuarioLogado, optionsModulos, h
         { value: 1, label: 'Contribuinte ICMS' },
         { value: 2, label: 'Contribuinte Isento de IE' },
     ]
-        
-    
+
+
     const readOnlyCpf = optionsCPF && optionsCPF.length > 0;
+
+    const isUpdateCpf = optionsCPF.length > 0 && idCliente ? 'Atualizar ' : 'Confirmar ';
+
 
     const onSubmit = async () => {
         try {
@@ -330,10 +333,10 @@ export const useCadastrarClienteCPFVoucher = ({ usuarioLogado, optionsModulos, h
             handleClose();
             setCpf('');
             setCep('');
-           
+
             // Reabre o Swal de CPF/CNPJ já preenchido com o CPF recém-cadastrado
             await onCpf(cpfSemMascara);
-            
+
             return response.data;
 
         } catch (error) {
@@ -408,7 +411,8 @@ export const useCadastrarClienteCPFVoucher = ({ usuarioLogado, optionsModulos, h
         optionsIndicacaoIE,
         onSubmit,
         readOnlyCpf,
-        setCepDigitado
+        setCepDigitado,
+        isUpdateCpf
 
     }
 }

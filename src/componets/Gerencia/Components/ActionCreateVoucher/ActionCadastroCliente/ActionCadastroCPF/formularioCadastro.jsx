@@ -53,7 +53,8 @@ export const FormularioCadastro = ({ handleClose, usuarioLogado, optionsModulos,
     setEstado,
     onSubmit,
     readOnlyCpf,
-    setCepDigitado
+    setCepDigitado,
+    isUpdateCpf 
   } = useCadastrarClienteCPF({ usuarioLogado, optionsModulos, handleClose  });
 
     const fecharModal = () => {
@@ -511,7 +512,7 @@ export const FormularioCadastro = ({ handleClose, usuarioLogado, optionsModulos,
 
       <FooterModal
         ButtonTypeConfirmar={ButtonTypeModal}
-        textButtonConfirmar={"Confirmar"}
+        textButtonConfirmar={isUpdateCpf}
         onClickButtonConfirmar={handleValidatedSubmit}
         corConfirmar="success"
 
