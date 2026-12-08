@@ -3,7 +3,7 @@ import { validarCPF } from "../../../../../utils/formatCPF";
 import { validaEmail } from "../../../../../utils/validaEmail";
 
 export const schema = yup.object({
- cpfCliente: yup.string()
+  cpfCliente: yup.string()
     .required("CPF é obrigatório")
     .test("cpf-valido", "CPF inválido", value => validarCPF(value)),
 
@@ -32,12 +32,6 @@ export const schema = yup.object({
 
       const digitos = String(value).replace(/\D/g, '');
 
-      if ((digitos.length === 12 || digitos.length === 13) && digitos.startsWith('55')) {
-        return this.createError({
-          message: 'Não inclua o código do país (+55). Digite apenas o DDD e o telefone.'
-        });
-      }
-
       if (digitos.length < 10) {
         return this.createError({
           message: `Telefone incompleto (${digitos.length} dígitos). Informe o DDD + número (mínimo 10 dígitos).`
@@ -47,18 +41,6 @@ export const schema = yup.object({
       if (digitos.length > 11) {
         return this.createError({
           message: `Telefone com excesso de dígitos (${digitos.length} dígitos). O limite são 11 dígitos com DDD.`
-        });
-      }
-
-      if (/^(\d)\1+$/.test(digitos)) {
-        return this.createError({
-          message: 'Telefone inválido: não são permitidos todos os dígitos repetidos.'
-        });
-      }
-
-      if (digitos.startsWith('0')) {
-        return this.createError({
-          message: 'DDD inválido: o DDD não pode começar com 0.'
         });
       }
 

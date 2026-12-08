@@ -84,16 +84,24 @@ export const schema = yup.object().shape({
         .required('Telefone Obrigatório')
         .test('validacao-telefone', function (value) {
             if (!value) return true;
+
             const digitos = String(value).replace(/\D/g, '');
-            if ((digitos.length === 12 || digitos.length === 13) && digitos.startsWith('55')) {
-                return this.createError({ message: 'Não inclua o código do país (+55). Digite apenas DDD e telefone.' });
+
+            if (digitos.length < 10) {
+                return this.createError({
+                    message: `Telefone incompleto (${digitos.length} dígitos). Informe o DDD + número (mínimo 10 dígitos).`
+                });
             }
-            if (digitos.length < 10) return this.createError({ message: `Telefone incompleto (${digitos.length} dígitos). Informe com DDD.` });
-            if (digitos.length > 11) return this.createError({ message: `Telefone muito longo (${digitos.length} dígitos). Limite são 11 dígitos.` });
-            if (/^(\d)\1+$/.test(digitos)) return this.createError({ message: 'Telefone inválido: dígitos repetidos.' });
-            if (digitos.startsWith('0')) return this.createError({ message: 'DDD inválido: não pode começar com 0.' });
+
+            if (digitos.length > 11) {
+                return this.createError({
+                    message: `Telefone com excesso de dígitos (${digitos.length} dígitos). O limite são 11 dígitos com DDD.`
+                });
+            }
+
             return true;
         }),
+
 
     telefoneComercial: yup.string()
         .nullable()
