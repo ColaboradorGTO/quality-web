@@ -31,12 +31,6 @@ export const schema = yup.object({
 
       const digitos = String(value).replace(/\D/g, '');
 
-      if ((digitos.length === 12 || digitos.length === 13) && digitos.startsWith('55')) {
-        return this.createError({
-          message: 'Não inclua o código do país (+55). Digite apenas o DDD e o telefone.'
-        });
-      }
-
       if (digitos.length < 10) {
         return this.createError({
           message: `Telefone incompleto (${digitos.length} dígitos). Informe o DDD + número (mínimo 10 dígitos).`
@@ -49,20 +43,9 @@ export const schema = yup.object({
         });
       }
 
-      if (/^(\d)\1+$/.test(digitos)) {
-        return this.createError({
-          message: 'Telefone inválido: não são permitidos todos os dígitos repetidos.'
-        });
-      }
-
-      if (digitos.startsWith('0')) {
-        return this.createError({
-          message: 'DDD inválido: o DDD não pode começar com 0.'
-        });
-      }
-
       return true;
     }),
+
   // .matches(/^(\(?\d{2}\)?\s?)?(\d{1}\s?\d{4}\-?\d{4}|\d{4,5}\-?\d{4})$/, 'Numero de Telefone Inválido, verifique o TELEFONE e tente novamente!'),
 
   emailCliente: yup.string()
