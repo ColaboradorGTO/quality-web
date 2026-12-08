@@ -43,13 +43,13 @@ export const DashBoardRecursosHumanos = ({ }) => {
     if (storedMenuFilho) {
       setMenuSelected(selectedModule);
     }
-    
+
   }, [usuarioLogado]);
 
   const { data: optionsModulosPage = [], error: errorModulos, isLoading: isLoadingModulos, refetch: refetchModulos } = useQuery(
     'menus-usuario',
     async () => {
-      const response = await get(`/menus-usuario?idUsuario=${usuarioLogado?.idFuncionario}&idModulo=${selectedModule?.ID}`);
+      const response = await get(`/menus-usuario?idUsuario=${usuarioLogado?.id}&idModulo=${selectedModule?.ID}`);
 
       return response.data;
     },
@@ -84,7 +84,7 @@ export const DashBoardRecursosHumanos = ({ }) => {
   const menuFilhoResumo = selectedModule?.menuPai?.menuFilho?.find(
     menu => menu.URL === "/recursosHumanos/ActionPesquisaFuncionarios"
   );
- 
+
   const permissaoUsuario = selectedModule.menuPai.menuFilho;
   const {
     ID,
@@ -130,7 +130,7 @@ export const DashBoardRecursosHumanos = ({ }) => {
                           <div className="panel-content">
                             <Suspense fallback={<div>Loading...</div>}>
                               {usuarioLogado && actionVisivel && !componentToShow && (
-                                <ActionPesquisaFuncionarios usuarioLogado={usuarioLogado}  menuFilhoAtual={menuFilhoResumo}/>
+                                <ActionPesquisaFuncionarios usuarioLogado={usuarioLogado} menuFilhoAtual={menuFilhoResumo} />
                               )}
 
 

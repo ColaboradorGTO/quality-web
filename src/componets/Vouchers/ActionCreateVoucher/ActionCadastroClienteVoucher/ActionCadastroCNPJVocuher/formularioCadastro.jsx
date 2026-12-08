@@ -143,7 +143,6 @@ export const FormularioCadastro = ({ handleClose, usuarioLogado, optionsModulos,
         setCnpj(cpfCliente ?? '');
     }, [cpfCliente, cnpj]);
 
-
     return (
         <Fragment>
             <form onSubmit={handleSubmit(onSubmit)}>

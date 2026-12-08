@@ -88,7 +88,6 @@ export const DashBoardMarketing = ({ }) => {
   );
 
 
-
   const permissaoUsuario = selectedModule.menuPai.menuFilho;
   const {
     ID,
@@ -103,7 +102,7 @@ export const DashBoardMarketing = ({ }) => {
 
   switch (componentToShow) {
     case "/marketing/ActionPesquisaVendasDigitalMarca":
-      component = <ActionPesquisaVendasDigitalMarca menuFilhoAtual={menuFilhoResumo} />;
+      component = <ActionPesquisaVendasDigitalMarca usuarioLogado={usuarioLogado} menuFilhoAtual={menuFilhoResumo} />;
       break;
     case "/marketing/ActionPesquisaPromocao":
       component = <ActionPesquisaPromocao usuarioLogado={usuarioLogado} ID={ID} />;

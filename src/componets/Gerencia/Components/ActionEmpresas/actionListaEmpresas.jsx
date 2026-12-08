@@ -256,6 +256,8 @@ export const ActionListaEmpresas = ({ dadosEmpresas, usuarioLogado, optionsModul
         show={modalDetalheEmpresa}
         handleClose={() => setModalDetalheEmpresa(false)}
         dadosEmpresasDetalhe={dadosEmpresasDetalhe}
+        optionsModulos={optionsModulos}
+        usuarioLogado={usuarioLogado}
       />
 
       <ActionEditarEmpresaModal 

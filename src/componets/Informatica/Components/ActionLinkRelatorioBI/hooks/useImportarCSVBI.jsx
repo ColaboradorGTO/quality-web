@@ -103,8 +103,6 @@ export const useImportarCSVBI = ({ optionsModulos, handleClose, usuarioLogado })
         });
     };
 
-    console.log(file, 'file no hook ')
-
 
     const onSubmitArquivo = async (e) => {
 
@@ -123,22 +121,39 @@ export const useImportarCSVBI = ({ optionsModulos, handleClose, usuarioLogado })
         }
 
         if (!file) {
-            Swal.fire({ icon: 'warning', title: 'Selecione um arquivo CSV ou XLSX!' });
+            Swal.fire({
+                icon: 'warning',
+                title: 'Selecione um arquivo CSV ou XLSX!',
+                customClass: {
+                    container: 'custom-swal',
+                },
+            });
             return;
         }
 
         if (!relatorioSelecionado?.value) {
-            Swal.fire({ icon: 'warning', title: 'Selecione um relatório!' });
+            Swal.fire({
+                icon: 'warning',
+                title: 'Selecione um relatório!',
+                customClass: {
+                    container: 'custom-swal',
+                },
+            });
             return;
         }
-
         try {
             const dadosArquivo = await processFile(file);
 
-            console.log(dadosArquivo, 'dadosArquivo no hook ')
 
             if (!dadosArquivo.length) {
-                Swal.fire({ icon: 'warning', title: 'Arquivo vazio ou inválido!', customClass: { container: 'custom-swal' } });
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Arquivo vazio ou inválido!',
+                    customClass: {
+                        container: 'custom-swal'
+                    }
+                });
+
                 return;
             }
             for (const item of dadosArquivo) {

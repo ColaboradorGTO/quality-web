@@ -27,6 +27,10 @@ import { fetchListaFabricantes, fetchListaPedidos, fetchPedidosCriados, fetchPed
 import { ActionEditarPedido } from "./ActionEditarPedido/actionEditarPedido"
 
 export const ActionPesquisaHome = ({ usuarioLogado, menuFilhoAtual }) => {
+  const [actionHome, setActionHome] = useState(true)
+  const [actionListaPedidos, setActionListaPedidos] = useState(true)
+  const [actionPedidoResumido, setActionPedidoResumido] = useState(false)
+  const [actionPedidoDetalhado, setActionPedidoDetalhado] = useState(false)
   const [dataInicio, setDataInicio] = useState('')
   const [dataFim, setDataFim] = useState('')
   const [tabelaPedidoPeriodo, setTabelaPedidoPeriodo] = useState(true);
@@ -51,7 +55,8 @@ export const ActionPesquisaHome = ({ usuarioLogado, menuFilhoAtual }) => {
     setDataFim(dataPesquisaFim)
   }, [])
 
-   const { data: optionsModulos = [], error: errorModulos, isLoading: isLoadingModulos, refetch: refetchModulos } = useQuery(
+
+  const { data: optionsModulos = [], error: errorModulos, isLoading: isLoadingModulos, refetch: refetchModulos } = useQuery(
     ['menus-usuario-excecao', menuFilhoAtual?.ID],
     async () => {
       const response = await get(`/menus-usuario-excecao?idUsuario=${usuarioLogado?.id}&idMenuFilho=${menuFilhoAtual?.ID}`);
@@ -61,52 +66,12 @@ export const ActionPesquisaHome = ({ usuarioLogado, menuFilhoAtual }) => {
     { enabled: Boolean(usuarioLogado?.id && menuFilhoAtual?.ID), staleTime: 5 * 60 * 1000, }
   );
 
-  const { data: dadosFabricantes = [], error: errorFabricantes, isLoading: isLoadingFabricantes, refetch } = useQuery(
-    ['fabricantes', currentPage, pageSize],
-    () => fetchListaFabricantes(currentPage, pageSize),
-    { enabled: false, cacheTime: 5 * 60 * 1000 }
-  );
-
-  const fetchListaPedidos = async () => {
-    try {
-
-      const urlApi = `/listaTodosPedidos?dataPesquisaInicio=${dataInicio}&dataPesquisaFim=${dataFim}&idMarca=${marcaSelecionada}&idFornecedor=${fornecedorSelecionado}&idFabricante=${fabricanteSelecionado}&idComprador=${compradorSelecionado}&stSituacaoSap=${situacaoSelecionada}`;
-      const response = await get(urlApi);
-
-      if (response.data.length && response.data.length === pageSize) {
-        let allData = [...response.data];
-        animacaoCarregamento(`Carregando... Página ${currentPage} de ${response.data.length}`, true);
-
-        async function fetchNextPage(currentPage) {
-          try {
-            currentPage++;
-            const responseNextPage = await get(`${urlApi}&page=${currentPage}`);
-            if (responseNextPage.length) {
-              allData.push(...responseNextPage.data);
-              return fetchNextPage(currentPage);
-            } else {
-              return allData;
-            }
-          } catch (error) {
-            console.error('Erro ao buscar próxima página:', error);
-            throw error;
-          }
-        }
-
-        await fetchNextPage(currentPage);
-        return allData;
-      } else {
-
-        return response.data;
-      }
-
-    } catch (error) {
-      console.error('Error fetching data:', error);
-      throw error;
-    } finally {
-      fecharAnimacaoCarregamento();
-    }
-  };
+  
+  // const { data: optionsEmpresas = [] } = useQuery(
+  //     ['listaEmpresaComercial', marcaSelecionada],
+  //     buscarEmpresasMarca({ idMarca: marcaSelecionada }),
+  //     { enabled: Boolean(marcaSelecionada), staleTime: 60 * 60 * 1000, cacheTime: 5 * 60 * 1000 }
+  // );
 
   const { data: dadosFornecedores = [], error: errorFornecedor, isLoading: isLoadingFornecedo } = useQuery(
     'fornecedores',
@@ -132,11 +97,11 @@ export const ActionPesquisaHome = ({ usuarioLogado, menuFilhoAtual }) => {
     { enabled: true, }
   );
 
-  // const { data: dadosFabricantes = [], error: errorFabricantes, isLoading: isLoadingFabricantes, refetch } = useQuery(
-  //   ['fabricantes',],
-  //   () => fetchListaFabricantes(),
-  //   { enabled: false, cacheTime: 5 * 60 * 1000 }
-  // );
+  const { data: dadosFabricantes = [], error: errorFabricantes, isLoading: isLoadingFabricantes, refetch } = useQuery(
+    ['fabricantes',],
+    () => fetchListaFabricantes(),
+    { enabled: false, cacheTime: 5 * 60 * 1000 }
+  );
 
   const { data: dadosListaPedidos = [], error: errorPedido, isLoading: isLoadingPedido, refetch: refetchListaPedidos } = useQuery(
     ['lista-pedidos',],
@@ -163,10 +128,8 @@ export const ActionPesquisaHome = ({ usuarioLogado, menuFilhoAtual }) => {
   );
 
   const handleClick = () => {
-
-    setTabelaPedidoPeriodo(true)
-    setIsQueryPedidoResumido(true)
-    // refetchPedidosResumido()
+    setActionListaPedidos(true)
+    setActionProdutosCriados(false)
     refetchListaPedidos()
   }
 
@@ -344,13 +307,13 @@ export const ActionPesquisaHome = ({ usuarioLogado, menuFilhoAtual }) => {
       )}
 
       {actionProdutosCriados && (
-        <ActionListaProdutosCriados 
-          dadosListaProdutosCriados={dadosListaProdutosCriados} 
-          dadosVisualizarPedido={dadosVisualizarPedido}  
+        <ActionListaProdutosCriados
+          dadosListaProdutosCriados={dadosListaProdutosCriados}
+          dadosVisualizarPedido={dadosVisualizarPedido}
         />
       )}
 
-     
+
       {actionVisualizarPedido && dadosVisualizarPedido.length > 0 && (
 
         <ActionNovoPedido

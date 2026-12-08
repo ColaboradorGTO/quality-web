@@ -74,10 +74,6 @@ export const ActionListaVendaCLiente = ({
     }));
   };
 
-  /*   const getQuantidadeProduto = (contadorIndex, quantidadeOriginal) => {
-      return quantidadesProdutos[contadorIndex] || quantidadeOriginal;
-    }; */
-
   const getQuantidadeProduto = (contadorIndex, quantidadeOriginal) => {
     return quantidadesProdutos?.[contadorIndex] ?? quantidadeOriginal;
   };
@@ -273,18 +269,6 @@ export const ActionListaVendaCLiente = ({
     return false;
   };
 
-  /*   const handleDetalhar = async (IDVENDA) => {
-      try {
-        const response = await get(`/lista-venda-cliente?idVenda=${IDVENDA}`)
-        if (response.data) {
-          setDadosVisualizarProdutos(response.data)
-          setTabelaVenda(false)
-          setTabelaSecundaria(true)
-        }
-      } catch (error) {
-        console.log(error, "não foi possivel pegar os dados da tabela ")
-      }
-    } */
 
   const handleDetalhar = async (IDVENDA) => {
     try {
@@ -638,8 +622,7 @@ export const ActionListaVendaCLiente = ({
                     <i>Produtos - Venda: {dadosProdutosVenda[0]?.IDVENDA}</i>
                     &nbsp;&nbsp;
                     <i className="text-danger h4">
-                      {/*  Venda Fora do Prazo de <u><b>{calcularDataAutorizada(tipoTrocaSelecionada || 'DEFEITO')} DIAS</b></u> Para Troca do Tipo <u><b>{tipoTrocaSelecionada || 'DEFEITO'}</b></u>.
-                      Dias Passados Após a Compra: <u><b>{dadosProdutosVenda[0]?.diferenciaDias} DIAS</b></u> */}
+
                       Venda Fora do Prazo de <u><b>{limiteDias} DIAS</b></u> Para Troca do Tipo <u><b>{tipoTrocaSelecionada || 'DEFEITO'}</b></u>.
                       Dias Passados Após a Compra: <u><b>{diferencaEmDias} DIAS</b></u>
                     </i>
@@ -674,10 +657,10 @@ export const ActionListaVendaCLiente = ({
                 onSelectionChange={(e) => setRowClick(e.value)}
                 paginator={true}
                 rows={10}
-                cellMemo={false}
                 rowsPerPageOptions={[10, 20, 50, 100, dadosProdutos.length]}
                 showGridlines
                 stripedRows
+                cellMemo={false}
                 //rowClassName={(row) => row.STTROCA == 'True' ? 'row-disabled' : ''}
                 rowClassName={(row) => row.QTD <= 0 ? 'row-disabled' : ''}
 

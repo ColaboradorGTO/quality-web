@@ -8,7 +8,6 @@ import { mascaraTelefone, removerMascaraTelefone } from "../../../../../../utils
 import FormField from "../../../../../Formularios/FormField"
 import { schema } from "./schemaValidationCPF"
 
-
 export const FormularioCadastro = ({ handleClose, usuarioLogado, optionsModulos, optionsCPF }) => {
   const { register, handleSubmit, formState: { errors }, clearErrors, setError, control } = useForm({
     mode: "onChange"
@@ -53,10 +52,11 @@ export const FormularioCadastro = ({ handleClose, usuarioLogado, optionsModulos,
     setEstado,
     onSubmit,
     readOnlyCpf,
-    setCepDigitado
-  } = useCadastrarClienteCPF({ usuarioLogado, optionsModulos, handleClose  });
+    setCepDigitado,
+    handleBlurCpf
+  } = useCadastrarClienteCPF({ usuarioLogado, optionsModulos, handleClose });
 
-    const fecharModal = () => {
+  const fecharModal = () => {
     handleClose();
     setIdCliente('');
     setTipo('');
@@ -98,7 +98,7 @@ export const FormularioCadastro = ({ handleClose, usuarioLogado, optionsModulos,
 
       await schema.validate(dadosParaValidar, { abortEarly: false });
 
-      onSubmit();
+      await onSubmit();
 
     } catch (validationError) {
       clearErrors();
@@ -204,6 +204,7 @@ export const FormularioCadastro = ({ handleClose, usuarioLogado, optionsModulos,
                     maxLength={14}
                     errors={errors}
                     clearErrors={clearErrors}
+                    onBlur={handleBlurCpf}
                   />
                 )}
               />
@@ -248,7 +249,6 @@ export const FormularioCadastro = ({ handleClose, usuarioLogado, optionsModulos,
                   />
                 )}
               />
-              {/* {console.log(sobrenome, 'sobrenome')} */}
             </div>
           </div>
 
@@ -307,7 +307,7 @@ export const FormularioCadastro = ({ handleClose, usuarioLogado, optionsModulos,
                     type="email"
                     id={"email"}
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)} 
+                    onChange={(e) => setEmail(e.target.value)}
                     errors={errors}
                     clearErrors={clearErrors}
                   />
@@ -347,7 +347,7 @@ export const FormularioCadastro = ({ handleClose, usuarioLogado, optionsModulos,
                     type="text"
                     id={"NuCEP"}
                     value={cep}
-                    onChange={(e) => { 
+                    onChange={(e) => {
                       setCepDigitado(true);
                       setCep(e.target.value)
                     }}
@@ -480,7 +480,7 @@ export const FormularioCadastro = ({ handleClose, usuarioLogado, optionsModulos,
                     errors={errors}
                     clearErrors={clearErrors}
                     readOnly={true}
-                     style={{ textTransform: 'uppercase' }}
+                    style={{ textTransform: 'uppercase' }}
                   />
                 )}
               />
@@ -512,8 +512,10 @@ export const FormularioCadastro = ({ handleClose, usuarioLogado, optionsModulos,
       <FooterModal
         ButtonTypeConfirmar={ButtonTypeModal}
         textButtonConfirmar={"Confirmar"}
-        onClickButtonConfirmar={handleValidatedSubmit}
+        onClickButtonConfirmar={handleSubmit(handleValidatedSubmit)}
         corConfirmar="success"
+        autoLoadingCadastrar={true}
+        loadingTextCadastrar={"Cadastrando..."}
 
         ButtonTypeFechar={ButtonTypeModal}
         onClickButtonFechar={fecharModal}

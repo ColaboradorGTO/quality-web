@@ -30,8 +30,6 @@ export const ActionImportarRelatorioBIModal = ({
   })
 
 
- // console.log(file, 'file');
-
   return (
     <Fragment>
       <Modal

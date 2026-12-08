@@ -77,11 +77,11 @@ export const DashBoardInformatica = () => {
 
     setComponentToShow(componentName);
   }
-  
+
   const menuFilhoResumo = selectedModule?.menuPai?.menuFilho?.find(
     menu => menu.URL === "/informatica/InformaticaActionHome"
   );
-  
+
   const permissaoUsuario = selectedModule.menuPai.menuFilho;
   const {
     ID,
@@ -98,7 +98,7 @@ export const DashBoardInformatica = () => {
       component = <InformaticaActionHome usuarioLogado={usuarioLogado} menuFilhoAtual={menuFilhoResumo} />;
       break;
     case "/informatica/ActionPesquisaVendas":
-      component = <ActionPesquisaVendas />;
+      component = <ActionPesquisaVendas usuarioLogado={usuarioLogado} />;
       break;
     case "/informatica/ActionPesquisaFuncionarios":
       component = <ActionPesquisaFuncionarios usuarioLogado={usuarioLogado} ID={ID} />;

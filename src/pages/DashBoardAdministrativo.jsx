@@ -38,6 +38,7 @@ export const DashBoardAdministrativo = () => {
   const [componentToShow, setComponentToShow] = useState("");
   const storedModule = localStorage.getItem('moduloselecionado');
   const selectedModule = JSON.parse(storedModule);
+  const [menuSelected, setMenuSelected] = useState(null);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -61,7 +62,7 @@ export const DashBoardAdministrativo = () => {
     'menus-usuario',
     async () => {
       const response = await get(`/menus-usuario?idUsuario=${usuarioLogado?.id}&idModulo=${selectedModule?.ID}`);
-      
+
       return response.data;
     },
     { enabled: Boolean(usuarioLogado?.id), staleTime: 5 * 60 * 1000, }
@@ -71,7 +72,7 @@ export const DashBoardAdministrativo = () => {
     const menuFilhoSelecionado = selectedModule.menuPai.menuFilho.find(
       menu => menu.URL === componentName
     );
-  
+
     if (menuFilhoSelecionado) {
       // Salvar todas as informações do menu selecionado no localStorage
       localStorage.setItem('menuFilhoSelecionado', JSON.stringify({
@@ -97,8 +98,8 @@ export const DashBoardAdministrativo = () => {
   );
 
   const permissaoUsuario = selectedModule.menuPai.menuFilho;
-  const {   
-    ID, 
+  const {
+    ID,
   } = permissaoUsuario.map(item => ({
     ID: item.ID,
   })).reduce((acc, curr) => {
@@ -130,19 +131,19 @@ export const DashBoardAdministrativo = () => {
       component = <ActionPesquisaVendasConvenio />;
       break;
     case "/administrativo/ActionPesquisaBalancoPorLoja":
-      component = <ActionPesquisaBalancoPorLoja usuarioLogado={usuarioLogado}  />;
+      component = <ActionPesquisaBalancoPorLoja usuarioLogado={usuarioLogado} />;
       break;
     case "/administrativo/ActionPesquisaBalancoAvulso":
-      component = <ActionPesquisaBalancoAvulso usuarioLogado={usuarioLogado}  />;
+      component = <ActionPesquisaBalancoAvulso usuarioLogado={usuarioLogado} />;
       break;
     case "/administrativo/ActionPesquisaProdutosPreco":
       component = <ActionPesquisaProdutosPreco />;
       break;
     case "/administrativo/ActionPesquisaAlterarVendaVendedor":
-      component = <ActionPesquisaAlterarVendaVendedor usuarioLogado={usuarioLogado}  />;
+      component = <ActionPesquisaAlterarVendaVendedor usuarioLogado={usuarioLogado} />;
       break;
     case "/administrativo/ActionPesquisaQuebraCaixaLoja":
-      component = <ActionPesquisaQuebraCaixaLoja usuarioLogado={usuarioLogado}  />;
+      component = <ActionPesquisaQuebraCaixaLoja usuarioLogado={usuarioLogado} />;
       break;
     case "/administrativo/ActionPesquisaVendas":
       component = <ActionPesquisaVendas />;
@@ -160,13 +161,13 @@ export const DashBoardAdministrativo = () => {
       component = <ActionPesquisaVendasCanceladas usuarioLogado={usuarioLogado} />;
       break;
     case "/administrativo/ActionPesquisaVendasContigencia":
-      component = <ActionPesquisaVendasContigencia usuarioLogado={usuarioLogado}  />;
+      component = <ActionPesquisaVendasContigencia usuarioLogado={usuarioLogado} />;
       break;
     case "/administrativo/ActionPesquisaVendasDescontoFuncionario":
-      component = <ActionPesquisaVendasDescontoFuncionario usuarioLogado={usuarioLogado}  />
+      component = <ActionPesquisaVendasDescontoFuncionario usuarioLogado={usuarioLogado} />
       break;
     case "/administrativo/ActionPesquisaPrimeiroBalanco":
-      component = <ActionPesquisaPrimeiroBalanco usuarioLogado={usuarioLogado}  />
+      component = <ActionPesquisaPrimeiroBalanco usuarioLogado={usuarioLogado} />
       break;
     case "/administrativo/ActionPesquisaAlteracaoPreco":
       component = <ActionPesquisaAlteracaoPreco usuarioLogado={usuarioLogado} />;
@@ -175,7 +176,7 @@ export const DashBoardAdministrativo = () => {
       component = <ActionPesquisaVendasVouchers />;
       break;
     case "/administrativo/ActionPesquisaAutorizaTroca":
-      component = <ActionPesquisaAutorizaTroca usuarioLogado={usuarioLogado}  />;
+      component = <ActionPesquisaAutorizaTroca usuarioLogado={usuarioLogado} />;
       break;
     default:
       component = null;

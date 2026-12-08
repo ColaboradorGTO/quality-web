@@ -49,7 +49,7 @@ export const useCadastrarAdiantamentoSalarial = ({ handleClose, optionsModulos, 
       const response = await get(`/todos-funcionario?idEmpresa=${usuarioLogado.IDEMPRESA}`);
       return response.data;
     },
-    { enabled: true, staleTime: 60 * 60 * 1000, cacheTime: 10 * 60 * 1000 }
+   { enabled: true, staleTime: 60 * 60 * 1000, cacheTime: 10 * 60 * 1000 }
   );
 
 
@@ -115,6 +115,7 @@ export const useCadastrarAdiantamentoSalarial = ({ handleClose, optionsModulos, 
       const textDados = JSON.stringify(postData)
       let textoFuncao = 'GERENCIA/ERRO AO CADASTRAR ADIANTAMENTO SALARIAL';
       const ipUsuario = await getIPUsuario();
+      
       const createData = {
         IDFUNCIONARIO: String(usuarioLogado?.id),
         PATHFUNCAO: textoFuncao,

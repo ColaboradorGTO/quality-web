@@ -4,7 +4,6 @@ import Swal from 'sweetalert2';
 import 'jspdf-autotable';
 import axios from "axios";
 
-
 export const useEditarEmpresa = ({
     dadosListaCaixa,
     globalFilterValue,

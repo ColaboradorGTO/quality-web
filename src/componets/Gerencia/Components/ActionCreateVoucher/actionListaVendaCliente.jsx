@@ -398,7 +398,7 @@ export const ActionListaVendaCLiente = ({
     },
     {
       field: 'VRTOTALLIQUIDO',
-      header: 'Vr.Tota',
+      header: 'Vr.Total',
       body: row => <th style={{}} >{formatMoeda(row.VRTOTALLIQUIDO)} </th>,
       sortable: true,
     },

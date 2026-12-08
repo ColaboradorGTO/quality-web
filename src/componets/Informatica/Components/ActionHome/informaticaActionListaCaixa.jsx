@@ -15,6 +15,7 @@ import { useReactToPrint } from "react-to-print";
 import { MdAdd } from "react-icons/md";
 import { MdOutlineArrowBackIos } from "react-icons/md";
 import { ActionCreateCaixaModal } from "./ActionCreateCaixaModal/actionCreateCaixaModal";
+import Swal from "sweetalert2";
 
 
 export const InformaticaActionListCaixa = ({
@@ -23,7 +24,8 @@ export const InformaticaActionListCaixa = ({
   setTabelaVisivel,
   setActionListaCaixaVisivel,
   refetchListaCaixa,
-  usuarioLogado
+  usuarioLogado,
+  optionsModulos
 }) => {
 
   const [modalVisivel, setModalVisivel] = useState(false);
@@ -170,7 +172,7 @@ export const InformaticaActionListCaixa = ({
                 cor={"primary"}
                 width='50px'
                 height='auto'
-
+                disabledBTN={optionsModulos[0]?.ALTERAR == 'False' ? true : false}
               />
 
             </div>
@@ -204,8 +206,6 @@ export const InformaticaActionListCaixa = ({
       console.log('Erro ao buscar empresas: ', error)
     }
   }
-
-
 
   const handleClickDetalhar = (row) => {
     if (row.IDCAIXAWEB) {
@@ -276,6 +276,7 @@ export const InformaticaActionListCaixa = ({
             filterDisplay="menu"
             showGridlines
             stripedRows
+            cellMemo={false}
             emptyMessage={<div className="dataTables_empty">Nenhum resultado encontrado</div>}
           >
             {colunasCaixa.map(coluna => (

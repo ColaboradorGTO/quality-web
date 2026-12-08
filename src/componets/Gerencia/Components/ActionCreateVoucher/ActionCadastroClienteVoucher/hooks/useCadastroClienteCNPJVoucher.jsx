@@ -119,23 +119,26 @@ export const useCadastrarClienteCNPJVoucher = ({ usuarioLogado, optionsModulos, 
 
 
     const getIPUsuario = async () => {
-        try {
-            const { data: ipWhoisData } = await axios.get("http://ipwho.is/");
-            let usuarioIP = ipWhoisData?.ip;
+        let usuarioIP = null;
 
-            if (!usuarioIP) {
+        try {
+            const { data: ipWhoisData } = await axios.get("https://ifconfig.me/ip");
+            usuarioIP = ipWhoisData?.ip;
+        } catch (error) {
+            console.error("Erro ao buscar IP via ipwho.is:", error);
+        }
+
+        if (!usuarioIP) {
+            try {
                 const { data: ipifyData } = await axios.get("https://api.ipify.org?format=json");
                 usuarioIP = ipifyData?.ip;
+            } catch (error) {
+                console.error("Erro ao buscar IP via ipify.org:", error);
             }
-
-            setIpUsuario(usuarioIP);
-            return usuarioIP;
-        } catch (error) {
-            console.error("Erro ao buscar IP:", error);
-            return null;
         }
+        setIpUsuario(usuarioIP);
+        return usuarioIP;
     };
-
 
     async function getDadosCNPJRedundancia_API_externa(cnpj) {
         try {
@@ -520,7 +523,7 @@ export const useCadastrarClienteCNPJVoucher = ({ usuarioLogado, optionsModulos, 
                 IDFUNCIONARIO: String(usuarioLogado.id),
                 PATHFUNCAO: textoFuncao,
                 DADOS: textDados,
-                IP: ipUsuario
+                IP: ipUsuario || 'INDISPONIVEL'
             }
 
             await post('/log-web', postDataLog)
@@ -556,7 +559,7 @@ export const useCadastrarClienteCNPJVoucher = ({ usuarioLogado, optionsModulos, 
                 IDFUNCIONARIO: String(usuarioLogado.id),
                 PATHFUNCAO: textoFuncao,
                 DADOS: `Erro ao tentar ${isUpdate ? 'atualizar' : 'cadastrar'} o cliente ${nomeClienteRazao}`,
-                IP: ipUsuario
+                IP: ipUsuario || 'INDISPONIVEL'
             }
             const responseLog = await post('/log-web', createLog)
 

@@ -10,7 +10,7 @@ import { AiOutlineSearch } from "react-icons/ai"
 import { useQuery } from "react-query"
 import { animacaoCarregamento, fecharAnimacaoCarregamento, foiCancelado } from "../../../../utils/animationCarregamento"
 
-export const ActionPesquisaVendas = () => {
+export const ActionPesquisaVendas = ({ usuarioLogado }) => {
   const [tabelaVisivel, setTabelaVisivel] = useState(false);
   const [empresaSelecionada, setEmpresaSelecionada] = useState('');
   const [empresaSelecionadaNome, setEmpresaSelecionadaNome] = useState('');
@@ -18,6 +18,7 @@ export const ActionPesquisaVendas = () => {
   const [dataPesquisaFim, setDataPesquisaFim] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(1000);
+  const [menuFilhoAtual, setMenuFilhoAtual] = useState(null);
 
   useEffect(() => {
     const dataInicio = getDataAtual();
@@ -25,6 +26,24 @@ export const ActionPesquisaVendas = () => {
     setDataPesquisaInicio(dataInicio);
     setDataPesquisaFim(dataFim);
   }, []);
+
+  useEffect(() => {
+    const menuSalvo = localStorage.getItem('menuFilhoSelecionado');
+    if (menuSalvo) {
+      const menuParsed = JSON.parse(menuSalvo);
+      setMenuFilhoAtual(menuParsed);
+    }
+  }, []);
+
+  const { data: optionsModulos = [], error: errorModulos, isLoading: isLoadingModulos, refetch: refetchModulos } = useQuery(
+    ['menus-usuario-excecao', menuFilhoAtual?.ID],
+    async () => {
+      const response = await get(`/menus-usuario-excecao?idUsuario=${usuarioLogado?.id}&idMenuFilho=${menuFilhoAtual?.ID}`);
+
+      return response.data;
+    },
+    { enabled: Boolean(usuarioLogado?.id) }
+  );
 
   const { data: optionsEmpresas = [], error: errorEmpresas, isLoading: isLoadingEmpresas, refetch } = useQuery(
     'listaEmpresasIformatica',
@@ -100,6 +119,12 @@ export const ActionPesquisaVendas = () => {
 
   };
 
+  const handleClick = () => {
+    setCurrentPage(prevPage => prevPage + 1);
+    refetchListaVendas();
+    setTabelaVisivel(true);
+  };
+
   const handleKeyPress = (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
@@ -146,8 +171,10 @@ export const ActionPesquisaVendas = () => {
         IconSearch={AiOutlineSearch}
       />
 
-      <ActionListaVendas 
-      dadosVendasLoja={dadosVendasLoja} />
+      <ActionListaVendas
+        dadosVendasLoja={dadosVendasLoja}
+        optionsModulos={optionsModulos}
+      />
 
     </Fragment>
   )

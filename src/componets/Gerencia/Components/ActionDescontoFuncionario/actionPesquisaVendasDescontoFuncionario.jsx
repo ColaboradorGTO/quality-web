@@ -111,6 +111,13 @@ export const ActionPesquisaVendasDescontoFuncionario = ({ usuarioLogado, options
     refetchVendasConvenio();
   };
 
+  const handleKeyPress = (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      handleClick();
+    }
+  };
+
   return (
 
     <Fragment>
@@ -138,11 +145,13 @@ export const ActionPesquisaVendasDescontoFuncionario = ({ usuarioLogado, options
         valueInputFieldDTInicioA={dataPesquisaInicio}
         labelInputDTInicioA={"Data Início"}
         onChangeInputFieldDTInicioA={(e) => setDataPesquisaInicio(e.target.value)}
+        onKeyDownInputFieldDTInicioA={handleKeyPress}
 
         InputFieldDTFimAComponent={InputField}
         labelInputDTFimA={"Data Fim"}
         valueInputFieldDTFimA={dataPesquisaFim}
         onChangeInputFieldDTFimA={(e) => setDataPesquisaFim(e.target.value)}
+        onKeyDownInputFieldDTFimA={handleKeyPress}
 
         InputSelectFuncionarioComponent={InputSelectAction}
         labelSelectFuncionario={"Por Funcionário"}

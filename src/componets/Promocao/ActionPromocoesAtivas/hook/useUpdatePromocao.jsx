@@ -10,6 +10,9 @@ import { saveAs } from "file-saver";
 import { registrarLogAuditoria } from "../../../../services/auditLog"
 
 
+const LIMITE_MAXIMO_PRODUTOS = 10000;
+const TAMANHO_LOTE_PRODUTOS = 1000;
+
 export const useUpdatePromocaoAtiva = ({ dadosPromocao, usuarioLogado, optionsModulos }) => {
   const [mecanicaSelecionada, setMecanicaSelecionada] = useState(0)
   const [aplicacaoDestinoSelecionada, setAplicacaoDestinoSelecionada] = useState('')
@@ -846,6 +849,9 @@ export const useUpdatePromocaoAtiva = ({ dadosPromocao, usuarioLogado, optionsMo
     [empresasSelecionadas]
   );
 
+  // Limite de 3 promoções ativas por empresa. Exibe o Swal e retorna true quando excedido.
+  // A própria promoção em edição não conta, e empresas que já pertencem a ela não são
+  // revalidadas (a promoção já é ativa e deve poder ser atualizada).
   const LIMITE_PROMOCOES_POR_EMPRESA = 3;
   const excedeLimitePromocoesPorEmpresa = (promocoesDetalhe) => {
     const idPromocaoAtual = Number(idResumoPromocao);
@@ -883,7 +889,7 @@ export const useUpdatePromocaoAtiva = ({ dadosPromocao, usuarioLogado, optionsMo
     return true;
   };
 
-    const onSubmit = async (data) => {
+  const onSubmit = async (data) => {
     try {
 
       const responsePromocao = await get(`/promocoes-ativas?dataPesquisaFim=${dataFim}`);
@@ -935,7 +941,7 @@ export const useUpdatePromocaoAtiva = ({ dadosPromocao, usuarioLogado, optionsMo
             : (produtoDestinoSelecionado && produtoDestinoSelecionado.length > 0)
               ? produtoDestinoSelecionado
               : [];
-    
+
       const isAplicadoAQuantidade = mecanicaSelecionada == 2; // TPAPLICADOA = 2
       const isAplicadoAValor = mecanicaSelecionada == 1;      // TPAPLICADOA = 1
       const isACadaN = aplicacaoDestinoSelecionada == 2;      // TPAPARTIRDE = 2 ("a cada N" / último após entrada)
@@ -956,7 +962,7 @@ export const useUpdatePromocaoAtiva = ({ dadosPromocao, usuarioLogado, optionsMo
         })
         return;
       }
-        
+
       const vlPrecoProdutoFinal = tipoDescontoSelecionado == 0 ? Number(precoProduto) : 0;
       const fatorPromoVlrFinal = tipoDescontoSelecionado == 1 ? Number(vrDesconto) : 0;
       const fatorPromoPercFinal = tipoDescontoSelecionado == 2 ? Number(porcentoDesconto) : 0;
@@ -1296,7 +1302,7 @@ export const useUpdatePromocaoAtiva = ({ dadosPromocao, usuarioLogado, optionsMo
       return null;
     }
   };
-  
+
   const onSubmitEstrutura = async (data) => {
     try {
       const responsePromocao = await get(`/promocoes-ativas?dataPesquisaFim=${dataFim}`);
@@ -1732,15 +1738,15 @@ export const useUpdatePromocaoAtiva = ({ dadosPromocao, usuarioLogado, optionsMo
 
             const idsProdutosDaPromocao = [...new Set(produtosDaPromocao)].map(id => Number(id));
             const temProdutoEmComum = idsProdutosDaPromocao.some(idExistente => idsDestinoSelecionados.includes(idExistente));
-  
+
             if (!temProdutoEmComum) return false;
-  
+
             const idsEmpresasDaPromocao = Array.isArray(promocao.empresa)
               ? promocao.empresa
                 .map(empresaItem => Number(empresaItem?.det?.IDEMPRESA))
                 .filter(id => !Number.isNaN(id))
               : [];
-  
+
             return idsEmpresasDaPromocao.some(idEmpresa => idsEmpresasSelecionadas.includes(idEmpresa));
           });
 
@@ -1949,7 +1955,7 @@ export const useUpdatePromocaoAtiva = ({ dadosPromocao, usuarioLogado, optionsMo
       const temSubGrupoDestino = hasSelection(subGrupoProdutoDestino);
       const temSubGrupoOrigem = hasSelection(subGrupoProdutoOrigem);
       const temSubGrupo = temSubGrupoDestino || temSubGrupoOrigem;
-  
+
       if (temProduto && !temSubGrupo) {
         Swal.fire({
           position: "center",
@@ -1996,7 +2002,7 @@ export const useUpdatePromocaoAtiva = ({ dadosPromocao, usuarioLogado, optionsMo
 
           const objetoDestino = {
             // IDGRUPOEMDESTINO: hasSelection(grupoSelecionadoDestino) ? grupoSelecionadoDestino : (hasSelection(subGrupoProdutoDestino) ? subGrupoProdutoDestino : -1),
-            IDGRUPOEMDESTINO:  -1,
+            IDGRUPOEMDESTINO: -1,
             IDSUBGRUPOEMDESTINO: hasSelection(subGrupoProdutoDestino) ? subGrupoProdutoDestino : -1,
             IDMARCAEMDESTINO: -1,
             IDFORNECEDOREMDESTINO: -1,

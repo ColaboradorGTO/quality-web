@@ -41,10 +41,9 @@ export const ActionPesquisaProdutosPreco = () => {
     },
     { enabled: Boolean(marcaSelecionada), staleTime: 60 * 60 * 1000 }
   );
-  
 
 
- const fetchProdutoSap = async () => {
+  const fetchProdutoSap = async () => {
     const urlBase = `/produto-preco?idEmpresa=${empresaSelecionada}&dsProduto=${codBarra}`;
     let urlApi = urlBase.includes('?') ? urlBase : urlBase + '?';
     urlApi = urlApi.replace('&page=1', '').replace('page=1', '');
@@ -84,16 +83,16 @@ export const ActionPesquisaProdutosPreco = () => {
       fecharAnimacaoCarregamento();
     }
   };
-   
+
 
   const { data: dadosProdutosSap = [], error: erroQuebra, isLoading: isLoadingQuebra, refetch: refetchProdutoSap } = useQuery(
-    '/produto-preco-novo',
+     '/produto-preco-novo',
     () => fetchProdutoSap(),
     { enabled: false, staleTime: 60 * 60 * 1000 }
   );
 
 
-const fetchProdutosQuality = async () => {
+  const fetchProdutosQuality = async () => {
     const urlBase = `produtoQuality?descricaoProduto=${codBarra}&idEmpresa=${empresaSelecionada}&codBarrasOuNome=${codBarra}`;
     let urlApi = urlBase.includes('?') ? urlBase : urlBase + '?';
     urlApi = urlApi.replace('&page=1', '').replace('page=1', '');
@@ -162,7 +161,7 @@ const fetchProdutosQuality = async () => {
         title: 'Selecione uma empresa',
         text: 'Por favor, selecione uma empresa.',
         confirmButtonText: 'OK'
-        
+
       })
     } else {
       refetchProdutoSap()
@@ -178,7 +177,7 @@ const fetchProdutosQuality = async () => {
         title: 'Selecione uma empresa',
         text: 'Por favor, selecione uma empresa.',
         confirmButtonText: 'OK'
-        
+
       })
     } else {
       refetchProdutosQuality()
@@ -198,13 +197,13 @@ const fetchProdutosQuality = async () => {
         subTitle={empresaSelecionadaNome}
 
         InputSelectEmpresaComponent={InputSelectAction}
-          optionsEmpresas={[
-            { value: '', label: 'Selecione uma loja' },
-            ...optionsEmpresas.map((empresa) => ({
-              value: empresa.IDEMPRESA,
-              label: empresa.NOFANTASIA,
-            }))
-          ]}
+        optionsEmpresas={[
+          { value: '', label: 'Selecione uma loja' },
+          ...optionsEmpresas.map((empresa) => ({
+            value: empresa.IDEMPRESA,
+            label: empresa.NOFANTASIA,
+          }))
+        ]}
         labelSelectEmpresa={"Empresa"}
         valueSelectEmpresa={empresaSelecionada}
         onChangeSelectEmpresa={handleChangeEmpresa}
@@ -212,14 +211,14 @@ const fetchProdutosQuality = async () => {
 
         InputSelectMarcasComponent={InputSelectAction}
         labelSelectMarcas={"Marcas"}
-          optionsMarcas={[
-            { value: '', label: 'Selecione uma Marca' },
-            ...optionsMarcas.map((empresa) => ({
-              value: empresa.IDGRUPOEMPRESARIAL,
-              label: empresa.DSGRUPOEMPRESARIAL,
+        optionsMarcas={[
+          { value: '', label: 'Selecione uma Marca' },
+          ...optionsMarcas.map((empresa) => ({
+            value: empresa.IDGRUPOEMPRESARIAL,
+            label: empresa.DSGRUPOEMPRESARIAL,
 
-            }))
-          ]}
+          }))
+        ]}
         valueSelectMarca={marcaSelecionada}
         onChangeSelectMarcas={handleSelectMarcas}
 

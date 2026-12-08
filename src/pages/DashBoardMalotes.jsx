@@ -85,7 +85,6 @@ export const DashBoardMalotes = () => {
     menu => menu.URL === "/malotes/ActionPesquisaRecebimentoMalote"
   );
 
-
   const permissaoUsuario = selectedModule.menuPai.menuFilho;
   const {
     ID,

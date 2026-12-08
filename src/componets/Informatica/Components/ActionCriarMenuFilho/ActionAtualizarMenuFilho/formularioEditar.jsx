@@ -23,7 +23,7 @@ export const FormularioEditar = ({
   optionsModulos,
   usuarioLogado,
   dadosMenuPai,
-  refetchModulos,
+  refetchModulos
 
 }) => {
   const { handleSubmit, formState: { errors }, clearErrors, control, setError, setValue } = useForm({
@@ -58,7 +58,6 @@ export const FormularioEditar = ({
     dadosMenuPai,
     refetchModulos
   });
-
 
   const handleValidatedSubmit = async () => {
     try {

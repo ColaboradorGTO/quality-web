@@ -102,7 +102,7 @@ export const FormularioCadastro = ({ handleClose, usuarioLogado, optionsModulos,
             await schema.validate(dadosParaValidar, { abortEarly: false });
 
 
-            onSubmit();
+            await onSubmit();
 
         } catch (validationError) {
             console.error('❌ Erro de validação:', validationError);
@@ -609,8 +609,10 @@ export const FormularioCadastro = ({ handleClose, usuarioLogado, optionsModulos,
             <FooterModal
                 ButtonTypeConfirmar={ButtonTypeModal}
                 textButtonConfirmar={'Cadastrar'}
-                onClickButtonConfirmar={handleValidatedSubmit}
+                onClickButtonConfirmar={handleSubmit(handleValidatedSubmit)}
                 corConfirmar="success"
+                autoLoadingCadastrar={true}
+                loadingTextCadastrar={"Cadastrando..."}
 
                 ButtonTypeFechar={ButtonTypeModal}
                 onClickButtonFechar={handleFechar}
