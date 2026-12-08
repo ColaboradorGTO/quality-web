@@ -132,7 +132,7 @@ export const usePendenciaAdiantamento = ({
 
         swalAberto.current = false;
 
-        // Fechado por outro Swal sem a confirmação do usuário: reabre quando a tela estiver livre
+        
         if (!accept) {
             agendarVerificacao();
             return;

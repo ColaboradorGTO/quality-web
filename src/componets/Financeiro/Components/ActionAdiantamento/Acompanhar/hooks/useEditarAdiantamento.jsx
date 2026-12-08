@@ -56,13 +56,13 @@ export const useEditarAdiantamento = ({
     const [statatusSelecionado, setStatatusSelecionado] = useState('')
 
     const { data: optionsEmpresas = [], error: errorEmpresas, isLoading: isLoadingEmpresas, refetch: refetchEmpresas } = useQuery(
-        ['empresas', ],
+        ['empresas',],
         async () => {
-        const response = await get(`/empresas`);
+            const response = await get(`/empresas`);
 
-        return response.data;
+            return response.data;
         },
-        {enabled: true, cacheTime: 60 * 60 * 1000,}
+        { enabled: true, cacheTime: 60 * 60 * 1000, }
     );
 
     const { data: optionsBancos = [], error: errorBancos, isLoading: isLoadingBancos } = useQuery(
@@ -78,14 +78,14 @@ export const useEditarAdiantamento = ({
     const formatarDataInput = (data) => data ? String(data).substring(0, 10) : '';
 
     useEffect(() => {
-        if(dadosDetalheAdiantamento.length && dadosDetalheAdiantamento.length > 0) {
+        if (dadosDetalheAdiantamento.length && dadosDetalheAdiantamento.length > 0) {
             const detalhe = dadosDetalheAdiantamento[0]
 
             setDepartamento(detalhe?.DEPARTAMENTO || '')
             setDataSolicitacao(formatarDataInput(detalhe?.DATACRIACAO))
             const empresaEncontrada = optionsEmpresas.find(item => item.IDEMPRESA == detalhe?.IDEMPRESA)
             setEmpresaSelecionada(
-               empresaEncontrada ? { value: empresaEncontrada.IDEMPRESA, label: empresaEncontrada.NOFANTASIA} : null
+                empresaEncontrada ? { value: empresaEncontrada.IDEMPRESA, label: empresaEncontrada.NOFANTASIA } : null
             )
             setCnpj(detalhe?.NUCNPJEMPRESA)
             setRazaoSocial(detalhe?.RAZAOSOCIALEMPRESA || detalhe?.NOFANTASIA || '')
@@ -320,47 +320,46 @@ export const useEditarAdiantamento = ({
             return;
         }
 
-        const ehPJ = tipoBeneficiario?.value === 'PJ';
-        const ehPF = tipoBeneficiario?.value === 'PF';
-        const ehPix = formaPagamento?.value === 'PIX';
-        const exigeDadosBancarios = ['TED', 'TRANSFERENCIA'].includes(formaPagamento?.value);
+
+        const detalhe = dadosDetalheAdiantamento[0];
 
         const postData = {
-            IDADIANTAMENTO: dadosDetalheAdiantamento[0]?.IDADIANTAMENTO,
-            STATUS: dadosDetalheAdiantamento[0]?.STATUS,
-            DEPARTAMENTO: departamento,
-            IDEMPRESA: empresaSelecionada?.value,
-            NUCNPJEMPRESA: cnpj,
-            CNPJFATURAMENTO: ehPJ ? removeMascaraCNPJ(cnpjFaturado) : '',
-            RAZAOSOCIALFATURAMENTO: ehPJ ? razaoSocialFaturamento : '',
-            VRSOLICITADO: removerFormatacaoMoeda(vrAdiantamento),
-            DESCRICAO: descricao,
-            POSSUINOTAFISCAL: possuiNota?.value,
-            ANEXOORCAMENTO: anexoOrcamento,
-            ANEXONOTAFISCAL: anexoNotaFiscal,
-            DSJUSTIFICATIVA: proposta,
+            IDADIANTAMENTO: detalhe?.IDADIANTAMENTO,
+            STATUS: detalhe?.STATUS,
+            DEPARTAMENTO: detalhe?.DEPARTAMENTO,
+            IDEMPRESA: detalhe?.IDEMPRESA,
+            NUCNPJEMPRESA: detalhe?.NUCNPJEMPRESA,
+            CNPJFATURAMENTO: detalhe?.CNPJFATURAMENTO,
+            RAZAOSOCIALFATURAMENTO: detalhe?.RAZAOSOCIALFATURAMENTO,
+            VRSOLICITADO: parseFloat(detalhe?.VRSOLICITADO),
+            DESCRICAO: detalhe?.DESCRICAO,
+            POSSUINOTAFISCAL: detalhe?.POSSUINOTAFISCAL,
+            ANEXOORCAMENTO: detalhe?.ANEXOORCAMENTO,
+            ANEXONOTAFISCAL: detalhe?.ANEXONOTAFISCAL,
+            DSJUSTIFICATIVA: detalhe?.DSJUSTIFICATIVA,
             IDUSUARIOALTERACAO: usuarioLogado?.id,
-            RAZAOSOCIALEMPRESA: razaoSocial,
-            TPBENEFICIARIO: dadosDetalheAdiantamento[0]?.TPBENEFICIARIO,
-            NUCPFBENEFICIARIO: ehPF ? removerMascaraCPF(cpfBeneficiario) : '',
-            NOBENEFICIARIO: ehPF ? nomeBeneficiario : '',
-            NURGBENEFICIARIO: ehPF ? rgBeneficiario : '',
-            EMAILBENEFICIARIO: ehPF ? emailBeneficiario : '',
-            NUCEPBENEFICIARIO: ehPF ? cepBeneficiario.replace(/\D/g, '') : '',
-            ENDERECOBENEFICIARIO: ehPF ? enderecoBeneficiario : '',
-            TELEFONEBENEFICIARIO: ehPF ? removerMascaraTelefone(telefoneBeneficiario) : '',
-            DTNASCIMENTOBENEFICIARIO: ehPF ? dtNascimentoBeneficiario : '',
-            TPDESPESA: tipoDespesa?.value,
-            NOFAVORECIDO: nomeFavorecido,
-            FORMAPAGAMENTO: formaPagamento?.value,
-            CHAVEPIX: ehPix ? chavePix : '',
-            IDBANCO: exigeDadosBancarios ? banco?.value : null,
-            NUAGENCIA: exigeDadosBancarios ? agencia : '',
-            NUCONTA: exigeDadosBancarios ? conta : '',
-            NUDIGITOCONTA: exigeDadosBancarios ? digitoConta : '',
-            UNIDADENEGOCIO: unidadeNegocio,
-            CENTROCUSTO: centroCusto,
-            DTPAGAMENTO: dtPagamento,
+            RAZAOSOCIALEMPRESA: detalhe?.RAZAOSOCIALEMPRESA,
+            TPBENEFICIARIO: detalhe?.TPBENEFICIARIO,
+            NUCPFBENEFICIARIO: detalhe?.NUCPFBENEFICIARIO,
+            NOBENEFICIARIO: detalhe?.NOBENEFICIARIO,
+            NURGBENEFICIARIO: detalhe?.NURGBENEFICIARIO,
+            EMAILBENEFICIARIO: detalhe?.EMAILBENEFICIARIO,
+            NUCEPBENEFICIARIO: detalhe?.NUCEPBENEFICIARIO,
+            ENDERECOBENEFICIARIO: detalhe?.ENDERECOBENEFICIARIO,
+            TELEFONEBENEFICIARIO: detalhe?.TELEFONEBENEFICIARIO,
+            DTNASCIMENTOBENEFICIARIO: detalhe?.DTNASCIMENTOBENEFICIARIO,
+            TPDESPESA: detalhe?.TPDESPESA,
+            NOFAVORECIDO: detalhe?.NOFAVORECIDO,
+            FORMAPAGAMENTO: detalhe?.FORMAPAGAMENTO,
+            CHAVEPIX: detalhe?.CHAVEPIX,
+            IDBANCO: detalhe?.IDBANCO,
+            NUAGENCIA: detalhe?.NUAGENCIA,
+            NUCONTA: detalhe?.NUCONTA,
+            NUDIGITOCONTA: detalhe?.NUDIGITOCONTA,
+            UNIDADENEGOCIO: detalhe?.UNIDADENEGOCIO,
+            CENTROCUSTO: detalhe?.CENTROCUSTO,
+            DTPAGAMENTO: detalhe?.DTPAGAMENTO,
+            STATIVO: 'False',
         }
 
         try {
@@ -369,7 +368,7 @@ export const useEditarAdiantamento = ({
 
             await registrarLogAuditoria({
                 idFuncionario: usuarioLogado.id,
-                pathFuncao: 'FINANCEIRO/EDITAR ADIANTAMENTO PAGAMENTO',
+                pathFuncao: 'FINANCEIRO/FINALIZANDO ADIANTAMENTO',
                 dados: postData
             });
 
@@ -385,14 +384,13 @@ export const useEditarAdiantamento = ({
                 },
             })
 
-            // handleClick();
-            handleClose();
+            handleClick();
+     
             return response.data;
-
         } catch (error) {
             const responsePost = await registrarLogAuditoria({
                 idFuncionario: usuarioLogado.id,
-                pathFuncao: 'FINANCEIRO/ERRO AO EDITAR ADIANTAMENTO PAGAMENTO',
+                pathFuncao: 'FINANCEIRO/ERRO AO FINALIZAR ADIANTAMENTO',
                 dados: postData
             });
 
@@ -482,7 +480,7 @@ export const useEditarAdiantamento = ({
         setCentroCusto,
         dtPagamento,
         setDtPagamento,
-        statatusSelecionado, 
+        statatusSelecionado,
         setStatatusSelecionado,
         handleEmpresaChange,
         handleBlurCnpj,

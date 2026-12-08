@@ -14,14 +14,25 @@ const CARDS = [
     { title: 'NOTA FISCAL ANEXADA', label: 'Nota Fiscal Anexada', cor: '#4de5d5', Icon: FaCheckDouble },
 ]
 
- 
+const pertenceAoCard = (item, { title, campo = 'STATUS', inclui = [] }) =>
+    item[campo] === title || inclui.includes(item[campo])
+
+// Filtra localmente os dados já carregados, com a mesma regra usada na contagem dos cards
+export const filtrarPorCard = (dados = [], status) => {
+    if (!status) return dados
+    const card = CARDS.find(c => c.title === status)
+    if (!card) return dados
+    return dados.filter(item => pertenceAoCard(item, card))
+}
+
 const resumirPorStatus = (dados) => {
     const resumo = {}
     CARDS.forEach(c => { resumo[c.title] = { total: 0, departamentos: {} } })
     dados.forEach(item => {
         const dep = item.DEPARTAMENTO || 'Sem departamento'
-        CARDS.forEach(({ title, campo = 'STATUS', inclui = [] }) => {
-            if (item[campo] !== title && !inclui.includes(item[campo])) return
+        CARDS.forEach((card) => {
+            const { title } = card
+            if (!pertenceAoCard(item, card)) return
             const r = resumo[title]
             r.total++
             r.departamentos[dep] = (r.departamentos[dep] || 0) + 1

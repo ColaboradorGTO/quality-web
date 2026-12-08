@@ -6,12 +6,12 @@ import { InputSelectAction } from "../../../../Inputs/InputSelectAction"
 import { AiOutlineSearch } from "react-icons/ai"
 import { ActionListaAdiantamento } from "./actionListaAdiantamento"
 import { Departamentos } from "../../../../../../parceiro.json";
-import { Cards } from "../Cards/card"
+import { Cards, filtrarPorCard } from "../Cards/card"
 import { GraficoEvolucao } from "../Cards/graficoEvolucao"
 import { useQuery } from "react-query"
 import { animacaoCarregamento, fecharAnimacaoCarregamento, foiCancelado } from "../../../../../utils/animationCarregamento"
 import { get } from "../../../../../api/funcRequest"
-import { useState, useEffect, useRef } from "react"
+import { useState, useEffect, useMemo } from "react"
 
 
 export const ActionPesquisaAdiantamento = ({ usuarioLogado, ID }) => {
@@ -90,7 +90,7 @@ export const ActionPesquisaAdiantamento = ({ usuarioLogado, ID }) => {
 
   const { data: dadosAdiantamentos = [], error: errorVendasConciliacao, isLoading: isLoadingVendasConciliacao, refetch } = useQuery(
     ['lista-adiantamento-departamento'],
-    () => fetchListaVendasConciliacao(statusCard || statusSelecionado),
+    () => fetchListaVendasConciliacao(statusSelecionado),
     { enabled: false, staleTime: 60 * 60  }
   );
 
@@ -109,14 +109,11 @@ export const ActionPesquisaAdiantamento = ({ usuarioLogado, ID }) => {
     return () => clearInterval(intervalo);
   }, [refetchDashboard, refetch]);
 
-  const pesquisaPorCard = useRef(false);
-
-  useEffect(() => {
-    if (pesquisaPorCard.current) {
-      pesquisaPorCard.current = false;
-      refetch();
-    }
-  }, [statusCard]);
+  // Filtro do card é aplicado localmente sobre os dados já carregados (sem novo GET)
+  const dadosTabela = useMemo(
+    () => filtrarPorCard(dadosAdiantamentos, statusCard),
+    [dadosAdiantamentos, statusCard]
+  );
 
   const handleShowModal = () => {
     setModal(true)
@@ -138,22 +135,14 @@ export const ActionPesquisaAdiantamento = ({ usuarioLogado, ID }) => {
 
   const handleClick = () => {
     refetchDashboard()
-    if (statusCard) {
-      pesquisaPorCard.current = true;
-      setStatusCard('');
-      return;
-    }
+    setStatusCard('')
     refetch()
   }
 
 
   const handleClickCard = (status) => {
-    if (status === statusCard) {
-      refetch();
-      return;
-    }
-    pesquisaPorCard.current = true;
-    setStatusCard(status);
+    // clicar no card já selecionado remove o filtro
+    setStatusCard((atual) => (atual === status ? '' : status));
   }
 
   return (
@@ -216,7 +205,7 @@ export const ActionPesquisaAdiantamento = ({ usuarioLogado, ID }) => {
       <GraficoEvolucao dados={dadosDashboard} />
 
       <ActionListaAdiantamento
-        dadosAdiantamentos={dadosAdiantamentos}
+        dadosAdiantamentos={dadosTabela}
         optionsModulos={optionsModulos}
         usuarioLogado={usuarioLogado}
         handleClick={handleClick}
