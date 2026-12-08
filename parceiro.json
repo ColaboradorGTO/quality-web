@@ -240,6 +240,11 @@
       "label": "Expedição",
       "value": "EXPEDICAO",
       "id": 17
+    },
+    {
+      "label": "Visual Merchandising",
+      "value": "VM",
+      "id": 18
     }
   ],
   "optionsQuebraDeCaixa": [

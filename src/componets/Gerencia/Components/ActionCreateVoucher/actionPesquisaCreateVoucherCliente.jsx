@@ -315,7 +315,6 @@ export const ActionPesquisaCreateVoucherCliente = ({
         styleVendasEstrutura={btnVisivel ? { display: 'block' } : { display: 'none' }}
       />
 
-
       {tabelaVendasClientes && (
 
         <ActionListaVendaCLiente

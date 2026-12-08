@@ -53,8 +53,8 @@ export const FormularioCadastro = ({ handleClose, usuarioLogado, optionsModulos,
     onSubmit,
     readOnlyCpf,
     setCepDigitado,
-    handleBlurCpf
-  } = useCadastrarClienteCPF({ usuarioLogado, optionsModulos, handleClose });
+    isUpdateCpf 
+  } = useCadastrarClienteCPF({ usuarioLogado, optionsModulos, handleClose  });
 
   const fecharModal = () => {
     handleClose();
