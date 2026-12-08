@@ -55,7 +55,7 @@ export const DashBoardComercial = () => {
       setMenuSelected(selectedModule);
     }
 
-  }, [usuarioLogado]);
+  }, [usuarioLogado, selectedModule]);
 
   const { data: optionsModulosPage = [], error: errorModulos, isLoading: isLoadingModulos, refetch: refetchModulos } = useQuery(
     'menus-usuario',
@@ -64,7 +64,7 @@ export const DashBoardComercial = () => {
 
       return response.data;
     },
-    { enabled: Boolean(usuarioLogado?.id), staleTime: 5 * 60 * 1000, }
+    { enabled: Boolean(usuarioLogado?.id), staleTime: 60 * 60 * 1000, }
   );
 
   function handleShowComponent(componentName) {

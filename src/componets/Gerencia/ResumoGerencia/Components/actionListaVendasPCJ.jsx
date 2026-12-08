@@ -29,7 +29,7 @@ export const ActionListaVendasPCJ = ({ dadosVendasPCJ }) => {
   const exportToPDF = () => {
     const doc = new jsPDF();
     doc.autoTable({
-      head: [['Nº Mov', 'Caixa', 'Abertura', 'Operador', 'Total CredS 1-8', 'Total CredS 7-8',  '% PCJ']],
+      head: [['Nº Mov', 'Caixa', 'Abertura', 'Operador', 'Total CredS 1-8', 'Total CredS 7-8', '% PCJ']],
       body: dadoCaixaLista.map(item => [
         item.ID,
         item.IDCAIXAWEB,
@@ -49,7 +49,7 @@ export const ActionListaVendasPCJ = ({ dadosVendasPCJ }) => {
   const exportToExcel = () => {
     const worksheet = XLSX.utils.json_to_sheet(dadoCaixaLista);
     const workbook = XLSX.utils.book_new();
-    const header = ['Nº Mov', 'Caixa', 'Abertura', 'Operador', 'Total CredS 1-8', 'Total CredS 7-8',  '% PCJ'];
+    const header = ['Nº Mov', 'Caixa', 'Abertura', 'Operador', 'Total CredS 1-8', 'Total CredS 7-8', '% PCJ'];
     worksheet['!cols'] = [
       { wpx: 150, caption: 'Nº Mov' },
       { wpx: 100, caption: 'Caixa' },
@@ -68,7 +68,8 @@ export const ActionListaVendasPCJ = ({ dadosVendasPCJ }) => {
   const calcularTotalPCJTotal = (item) => {
     const vrPCJ18 = toFloat(item.vendapcj[0]['venda-pcj'].TOTALPCJ18);
     const vrPCJ78 = toFloat(item.vendapcj[0]['venda-pcj'].TOTALPCJ78);
-    const totalPCJ =  (vrPCJ78 / vrPCJ18) * 100;
+    if (!vrPCJ18) return 0;
+    const totalPCJ = (vrPCJ78 / vrPCJ18) * 100;
     return totalPCJ;
   }
 
@@ -92,7 +93,7 @@ export const ActionListaVendasPCJ = ({ dadosVendasPCJ }) => {
 
 
   const calcularTotalPCJ18 = () => {
-    const total = calcularTotal('TOTALPCJ18');  
+    const total = calcularTotal('TOTALPCJ18');
     return total;
   }
 
@@ -101,10 +102,12 @@ export const ActionListaVendasPCJ = ({ dadosVendasPCJ }) => {
     return total;
   }
 
-  
+
   const calcularTotalPCJ = () => {
     const vrPCJ18 = calcularTotalPCJ18('TOTALPCJ18');
     const vrPCJ78 = calcularTotalPCJ78('TOTALPCJ78');
+    
+    if (!vrPCJ18) return 0;
     const total = (vrPCJ78 / vrPCJ18) * 100;
 
     return parseFloat(total.toFixed(2));
@@ -155,7 +158,7 @@ export const ActionListaVendasPCJ = ({ dadosVendasPCJ }) => {
       header: '% PCJ',
       body: row => {
         const pcj = Number(row.pcjTotal) || 0;
-        const cor = pcj >= 30 ? 'blue' : 'red'; 
+        const cor = pcj >= 30 ? 'blue' : 'red';
 
         return (
           <th style={{ color: cor }}>

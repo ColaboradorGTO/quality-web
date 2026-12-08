@@ -34,12 +34,22 @@ export const ActionImprimirEtiquetaModal = ({
     try {
       // Início da página ZPL
       let startPageLabel = `
+         ^XA
+        ^MD10
+        ^FWN
+        ^PW850
+        ^LL320
+        ^CI28
+      `;
+
+      const zplResetConfiguracao = `
         ^XA
         ^MD10
         ^FWN
         ^PW850
         ^LL320
         ^CI28
+        ^XZ
       `;
       let endPageLabel = '^XZ';
       let dataLabelsZPLToPrint = startPageLabel;
@@ -84,7 +94,7 @@ export const ActionImprimirEtiquetaModal = ({
           let positionTamanho = 10 + (contador * 280);
           let positionCodBars = 30 + (contador * 280);
           let fontSizePrice = 35 - ajusteFontSizePrice;
-          let widthBorder = tamanhoProd.length > 3 ? '75' : '50';
+          let widthBorder = 50 + (tamanhoProd.length > 2 ? 10 : 0);
           let abrirMaisUmaPagina = (j + 1) < qtdEtiqueta || (i + 1) < etiquetas.length;
 
 
@@ -154,6 +164,7 @@ export const ActionImprimirEtiquetaModal = ({
       });
     }
   }
+
 
   const listaBase =
     dadosAcumuladorEtiquetas?.length

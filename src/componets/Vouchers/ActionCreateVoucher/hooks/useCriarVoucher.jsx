@@ -165,14 +165,6 @@ export const useCriarVoucher = ({
             },
         });
 
-        /*    if (motivo) {
-               setMotivoTroca(motivo);
-   
-               const cpf = dadosVisualizarProdutos[0]?.venda.DEST_CPF || dadosVisualizarProdutos[0]?.venda.DEST_CNPJ;
-               if (cpf == '') {
-                   await onCpf(callback, row);
-               }
-           } */
 
         if (motivo) {
             motivoTrocaRef.current = motivo;
@@ -409,8 +401,6 @@ export const useCriarVoucher = ({
     const onSubmitVoucher = async (dadosClienteParam = null, motivoTrocaParam = null) => {
         const motivoFinal = motivoTrocaParam || motivoTrocaRef.current || motivoTroca;
 
-        console.log(motivoFinal, 'motivoFinal submit no inicio ')
-
         // Determinar fonte dos dados do cliente (priorizar parâmetro, depois optionsCPF)
         const dadosCliente = dadosClienteParam || optionsCPF?.[0];
         setValidaDados(dadosCliente);
@@ -491,8 +481,6 @@ export const useCriarVoucher = ({
                 VRTOTALLIQUIDO: Number(parseFloat(valorTotalItem).toFixed(2)),
             };
         }) || [];
-
-        console.log(motivoTroca, 'motivoTroca dentro submit')
 
         let putData = {
             /*   IDGRUPOEMPRESARIAL: usuarioLogado?.IDGRUPOEMPRESARIAL,

@@ -82,7 +82,7 @@ export const ActionDocumentacaoCriar = ({ show, handleClose }) => {
                         <h4 style={{ color: "red", fontWeight: "600" }}>
                             Observação: via upload de arquivo, somente pelo N.Item serão inseridos(.csv, .xls, .xlsx).
                             Não funciona com o código de barras e não pode passar de 1000 itens por arquivo.
-                            
+
                         </h4>
                         <li style={{ color: "#000", fontWeight: "600" }}>
                             Para algumas mecânicas, os produtos de origem e destino devem ser iguais:
@@ -132,6 +132,16 @@ export const ActionDocumentacaoCriar = ({ show, handleClose }) => {
                         </li>
                         <li style={{ color: "#000", fontWeight: "600" }}>
                             O status "ativo" ou "inativo" serve apenas para exibição ao usuário, se as datas estiverem dentro do prazo, o PDV continuará aplicando os descontos da promoção.
+                        </li>
+
+                    </ul>
+                    <ul>
+                        <h2 style={{ color: "#7453A6", fontWeight: "bold" }}> 8. Promoção por Estrutura Mercadológica  </h2>
+                        <li style={{ color: "#000", fontWeight: "600" }}>
+                            Ao criar uma promoção por estrutura não pode adicionar produtos.
+                        </li>
+                        <li style={{ color: "#000", fontWeight: "600" }}>
+                            Toda estrutura de produtos será bloqueada para pesquisa e cadastro da promoção.
                         </li>
 
                     </ul>

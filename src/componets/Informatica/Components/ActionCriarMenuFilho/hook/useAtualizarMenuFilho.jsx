@@ -70,10 +70,9 @@ export const useAtualizarMenuFilho = ({
 
   const trocarModuloUrl = (url, modulo) => {
     const nomeAction = url.split("/")[2];
-    console.log(moduloSelecionado, "MODULO SELECIONADO CHANGE");
     const urlFinal = `/${modulo.label.toLowerCase()}/${nomeAction}`
     setUrlFinal(urlFinal);
-    console.log(urlFinal, "URL FINAL");
+
 
   }
 
@@ -96,7 +95,8 @@ export const useAtualizarMenuFilho = ({
     16: "IDMODULOMALOTE",
     17: "IDMODULORESUMOVENDAS",
     18: "IDPERMISSAO",
-    19: "IDMODULOPROMOCAO"
+    19: "IDMODULOPROMOCAO",
+    20: "IDMODULOPROVISAOFINANCEIRA"
   };
 
   const onSubmit = async () => {
@@ -147,6 +147,7 @@ export const useAtualizarMenuFilho = ({
         IDMODULOPROMOCAO: '',
         IDMODULO: '',
         IDPERMISSAO: '',
+        IDMODULOPROVISAOFINANCEIRA: '',
         IDMENU: moduloSelecionado?.value,
         IDMENUFILHO: idMenu,
         CRIAR: 'True',
@@ -156,7 +157,8 @@ export const useAtualizarMenuFilho = ({
         N2: 'False',
         N3: 'False',
         N4: 'False',
-        IDUSERULTIMAALTERACAO: String(usuarioLogado?.id ?? '')
+        IDUSERULTIMAALTERACAO: String(usuarioLogado?.id ?? ''),
+        STATIVO: 'True'
       };
 
       if (campoModulo) {
@@ -188,9 +190,9 @@ export const useAtualizarMenuFilho = ({
       };
 
       const responsePost = await post('/log-web', updateData);
-      handleClose();
-      refetchMenuFilho();
-      refetchModulos();
+      handleClose()
+      refetchMenuFilho()
+      refetchModulos()
 
       return updateData.data;
 

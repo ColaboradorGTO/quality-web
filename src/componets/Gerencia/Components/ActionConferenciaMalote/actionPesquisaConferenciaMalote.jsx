@@ -6,11 +6,10 @@ import { ActionMain } from "../../../Actions/actionMain"
 import { getDataAtual } from "../../../../utils/dataAtual"
 import { Fragment, useEffect, useState } from "react"
 import { useQuery } from "react-query"
-import { animacaoCarregamento, fecharAnimacaoCarregamento } from "../../../../utils/animationCarregamento"
+import { animacaoCarregamento, fecharAnimacaoCarregamento, foiCancelado } from "../../../../utils/animationCarregamento"
 import { get } from "../../../../api/funcRequest"
 import { ActionListaConferenciaMalotes } from "./actionListaConferenciaMalotes"
 import { optionsStatusMalote } from "../../../../../parceiro.json"
-
 
 export const ActionPesquisaConferenciaMalote = ({ usuarioLogado }) => {
     const [dataPesquisaInicio, setDataPesquisaInicio] = useState("");
@@ -35,15 +34,15 @@ export const ActionPesquisaConferenciaMalote = ({ usuarioLogado }) => {
             setMenuFilhoAtual(menuParsed);
         }
     }, []);
-    
+
     const { data: optionsModulos = [], error: errorModulos, isLoading: isLoadingModulos, refetch: refetchModulos } = useQuery(
-    ['menus-usuario-excecao', menuFilhoAtual?.ID],
-    async () => {
-        const response = await get(`/menus-usuario-excecao?idUsuario=${usuarioLogado?.id}&idMenuFilho=${menuFilhoAtual?.ID}`);
-        
-        return response.data;
-    },
-    { enabled: Boolean(usuarioLogado?.id), staleTime: 60 * 60 * 1000,}
+        ['menus-usuario-excecao', menuFilhoAtual?.ID],
+        async () => {
+            const response = await get(`/menus-usuario-excecao?idUsuario=${usuarioLogado?.id}&idMenuFilho=${menuFilhoAtual?.ID}`);
+
+            return response.data;
+        },
+        { enabled: Boolean(usuarioLogado?.id), staleTime: 60 * 60 * 1000, }
     );
 
 
@@ -52,28 +51,36 @@ export const ActionPesquisaConferenciaMalote = ({ usuarioLogado }) => {
         const urlBase = `/malotes-por-loja?idEmpresa=${idEmpresa}&statusMalote=${statusSelecionado}&dataPesquisaInicio=${dataPesquisaInicio}&dataPesquisaFim=${dataPesquisaFim}`;
         let urlApi = urlBase.includes('?') ? urlBase : urlBase + '?';
         urlApi = urlApi.replace('&page=1', '').replace('page=1', '');
+
+        const controller = new AbortController();
+        let allData = [];
+
         try {
-            animacaoCarregamento('Carregando dados...', true);
-                                               
+            animacaoCarregamento('Carregando dados...', true, true, () => controller.abort());
+
             const primeiraPagina = 1;
-            const primeiraResposta = await get(`${urlApi}&page=${primeiraPagina}`);
+            const primeiraResposta = await get(`${urlApi}&page=${primeiraPagina}`, { signal: controller.signal });
             const page = primeiraResposta.page || primeiraPagina;
             const pageSize = primeiraResposta.pageSize || 1000;
             const totalRows = primeiraResposta.rows || primeiraResposta.data?.length || 0;
             const totalPages = Math.ceil(totalRows / pageSize);
-    
-            let allData = [...(primeiraResposta.data || [])];
-    
+
+            allData = [...(primeiraResposta.data || [])];
+
             if (totalPages > 1) {
-            for (let currentPage = 2; currentPage <= totalPages; currentPage++) {
-                animacaoCarregamento(`Página ${currentPage} de ${totalPages}`, true);
-                const responsePage = await get(`${urlApi}&page=${currentPage}`);
-                allData.push(...(responsePage.data || []));
+                for (let currentPage = 2; currentPage <= totalPages; currentPage++) {
+                    if (foiCancelado()) break;
+                    animacaoCarregamento(`Página ${currentPage} de ${totalPages}`, true, true);
+                    const responsePage = await get(`${urlApi}&page=${currentPage}`, { signal: controller.signal });
+                    allData.push(...(responsePage.data || []));
+                }
             }
-            }
-    
+
             return allData;
         } catch (error) {
+            if (error.code === 'ERR_CANCELED') {
+                return allData;
+            }
             console.error('Erro ao buscar dados:', error);
             throw error;
         } finally {
@@ -82,11 +89,11 @@ export const ActionPesquisaConferenciaMalote = ({ usuarioLogado }) => {
     };
 
     const { data: dadosMalotes = [], error: errorMalotes, isLoading: isLoadingMalotes, refetch: refetch } = useQuery(
-        ['malotes-por-loja', ],
+        ['malotes-por-loja',],
         () => fetchListaMalotes(),
         { enabled: false, staleTime: 60 * 60 * 1000, }
     );
-   
+
 
     const handleClick = () => {
         setTabelaVisivel(true);
@@ -101,7 +108,7 @@ export const ActionPesquisaConferenciaMalote = ({ usuarioLogado }) => {
     };
 
 
-    
+
     return (
 
         <Fragment>
@@ -122,7 +129,7 @@ export const ActionPesquisaConferenciaMalote = ({ usuarioLogado }) => {
                 labelInputFieldDTFim={"Data Fim"}
                 valueInputFieldDTFim={dataPesquisaFim}
                 onChangeInputFieldDTFim={(e) => setDataPesquisaFim(e.target.value)}
-                onKeyDownInputFieldDTFim={handleKeyPress} 
+                onKeyDownInputFieldDTFim={handleKeyPress}
 
                 InputSelectEmpresaComponent={InputSelectAction}
                 labelSelectEmpresa={"Status"}
@@ -135,7 +142,7 @@ export const ActionPesquisaConferenciaMalote = ({ usuarioLogado }) => {
                     }))
                 ]}
                 valueSelectEmpresa={statusSelecionado}
-                onChangeSelectEmpresa={(e) => setStatusSelecionado(e.value)}            
+                onChangeSelectEmpresa={(e) => setStatusSelecionado(e.value)}
 
                 ButtonSearchComponent={ButtonType}
                 linkNomeSearch={"Pesquisar"}
@@ -147,11 +154,11 @@ export const ActionPesquisaConferenciaMalote = ({ usuarioLogado }) => {
 
             {tabelaVisivel && (
                 <ActionListaConferenciaMalotes
-                    dadosMalotes={dadosMalotes} 
+                    dadosMalotes={dadosMalotes}
                     handleClick={handleClick}
                     usuarioLogado={usuarioLogado}
-                    optionsModulos={optionsModulos}  
-                    refetch={refetch}  
+                    optionsModulos={optionsModulos}
+                    refetch={refetch}
                 />
             )}
         </Fragment>

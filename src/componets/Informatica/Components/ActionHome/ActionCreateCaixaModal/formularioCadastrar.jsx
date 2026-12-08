@@ -59,7 +59,7 @@ export const FormularioCadastrar = ({ show, handleClose, dadosListaCaixa, refetc
       };
 
       await schema.validate(dadosParaValidar, { abortEarly: false });
-      onSubmit(dadosParaValidar);
+      await onSubmit(dadosParaValidar);
     } catch (validationError) {
       console.error('❌ Erro de validação:', validationError);
 
@@ -95,7 +95,7 @@ export const FormularioCadastrar = ({ show, handleClose, dadosListaCaixa, refetc
                 label="Empresa"
                 readOnly={true}
                 value={dadosListaCaixa[0]?.NOFANTASIA}
-                onChangeModal={(e) => setEmpresa(e.target.value)}
+                onChangeModal={(e) => setDSCaixa(e.target.value.toUpperCase())}
                 placeholder={"0001 - TO - Recanto 1 Matriz"}
               />
             </div>
@@ -297,9 +297,11 @@ export const FormularioCadastrar = ({ show, handleClose, dadosListaCaixa, refetc
 
         <FooterModal
           ButtonTypeCadastrar={ButtonTypeModal}
-          textButtonCadastrar={"Atualizar"}
-          onClickButtonCadastrar={handleValidatedSubmit}
+          textButtonCadastrar={"Cadastrar"}
+          tipoBtnCadastrar={"submit"}
           corCadastrar="success"
+          autoLoadingCadastrar={true}
+          loadingTextCadastrar={"Cadastrando..."}
 
           ButtonTypeFechar={ButtonTypeModal}
           textButtonFechar={"Fechar"}

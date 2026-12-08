@@ -24,13 +24,14 @@ export const ActionImprimirEtiquetaModal = ({ show, handleClose, dadosAcumulador
   const dataTableRef = useRef();
 
 
- const handlePrintZPL = async () => {
+  const handlePrintZPL = async () => {
     try {
       let etiquetasZPL = '';
       const zplResetConfiguracao = `
+        ~SD07
         ^XA
         ^MD0
-        ~SD07
+        ^FWN
         ^JUS
         ^XZ
       `;
@@ -39,7 +40,7 @@ export const ActionImprimirEtiquetaModal = ({ show, handleClose, dadosAcumulador
         let {
           tipoSelecionado: titulo,
           empresaOrigem,
-          empresaDestino,
+          empresaDestinoSelecionada: empresaDestino,
           numeroOR,
           numeroOT,
           descricao,
@@ -47,9 +48,8 @@ export const ActionImprimirEtiquetaModal = ({ show, handleClose, dadosAcumulador
           solicitanteSelecionado,
           quantidade
         } = dadosAcumuladorEtiquetas[itemIndex]
-
-        const empresaDestinoSelecionada = titulo == 'DEVOLUÇÃO' ? " 0101 - TO - CD (DEPÓSITO)" : empresaDestino?.label;
-        
+        console.log(descricao, 'descricao')
+        console.log(categoria, 'categoria')
         const qtd = Number(quantidade) || 1;
 
         for (let i = 0; i < qtd; i++) {
@@ -65,10 +65,11 @@ export const ActionImprimirEtiquetaModal = ({ show, handleClose, dadosAcumulador
           ^CI28
           
           ^FO560,0
-          ^GB150,1000,150^FS
+          ^GB145,980,150^FS
 
-          ^FO550,${titulo == 'REMANEJAMENTO' ? '120' : '250'}
+          ^FO555,${titulo == 'REMANEJAMENTO' ? '120' : '250'}
           ^FR
+          
           ^CF0,100
           ^FD${titulo}^FS
 
@@ -85,10 +86,10 @@ export const ActionImprimirEtiquetaModal = ({ show, handleClose, dadosAcumulador
 
           ^FO180,20^FB980,2,1,L,0^FDREMETENTE: ${empresaOrigem}^FS
 
-          ^FO80,20^FB980,2,1,L,0^FDDESTINATÁRIO: ${empresaDestinoSelecionada}^FS
+          ^FO80,20^FB980,2,1,L,0^FDDESTINATÁRIO: ${empresaDestino}^FS
 
           ^CF0,40
-          ^FO40,550^FDQTD: ${i + 1}/${qtd}^FS
+          ^FO40,750^FDQTD: ${i + 1}/${qtd}^FS
 
           ^XZ
         `;
@@ -105,17 +106,18 @@ export const ActionImprimirEtiquetaModal = ({ show, handleClose, dadosAcumulador
     }
   }
 
-    const etiquetas = dadosAcumuladorEtiquetas.flatMap((item) => {
+
+  const etiquetas = dadosAcumuladorEtiquetas.flatMap((item) => {
     const quantidade = Number(item.quantidade) || 1;
-    
-    
+
+
     return Array.from({ length: quantidade }, (_, i) => ({
       titulo: item.tipoSelecionado,
       descricao: item.descricao,
       categoria: item.categoria,
       numeroOR: item.numeroOR || 'N/A',
       numeroOT: item.numeroOT || 'N/A',
-      empresaDestino: item.tipoSelecionado == 'DEVOLUÇÃO' ? " 0101 - TO - CD (DEPÓSITO)" : item.empresaDestino,
+      empresaDestino: item.tipoSelecionado == 'DEVOLUÇÃO' ? " 0101 - TO - CD (DEPÓSITO)" : item.empresaDestinoSelecionada,
       empresaOrigem: item.empresaOrigem,
       solicitante: item.solicitanteSelecionado,
       quantidade,
@@ -133,8 +135,8 @@ export const ActionImprimirEtiquetaModal = ({ show, handleClose, dadosAcumulador
         size="xl"
         className="modal fade"
         role="dialog"
-        >
-      <Modal.Body>
+      >
+        <Modal.Body>
           <header className="row" style={{ justifyContent: "space-between", marginLeft: "30px" }}>
             <div>
               <h1 className="title-modal">Etiquetas</h1>

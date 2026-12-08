@@ -27,10 +27,10 @@ export const useEditarStatusVoucher = ({
 
         if (!usuarioIP) {
             try {
-            const { data: ipifyData } = await axios.get("https://api.ipify.org?format=json");
-            usuarioIP = ipifyData?.ip;
+                const { data: ipifyData } = await axios.get("https://api.ipify.org?format=json");
+                usuarioIP = ipifyData?.ip;
             } catch (error) {
-            console.error("Erro ao buscar IP via ipify.org:", error);
+                console.error("Erro ao buscar IP via ipify.org:", error);
             }
         }
         setIpUsuario(usuarioIP);
@@ -105,7 +105,7 @@ export const useEditarStatusVoucher = ({
         if (formValues) {
             setIsLoggedIn(true);
             setUsuarioAutorizado(formValues);
-            // await onSubmit();
+            await onSubmit();
         }
 
     }
@@ -185,7 +185,7 @@ export const useEditarStatusVoucher = ({
                 IDFUNCIONARIO: String(usuarioLogado?.id),
                 PATHFUNCAO: textoFuncao,
                 DADOS: textDados,
-                IP: ipUsuario
+                IP: ipUsuario || 'INDISPONIVEL'
             }
 
             await post('/log-web', postData)
@@ -223,7 +223,7 @@ export const useEditarStatusVoucher = ({
                 IDFUNCIONARIO: String(usuarioLogado?.id),
                 PATHFUNCAO: textoFuncao,
                 DADOS: textDados,
-                IP: ipUsuario
+                IP: ipUsuario || 'INDISPONIVEL'
             }
 
             const response = await post('/log-web', postData)
@@ -251,7 +251,7 @@ export const useEditarStatusVoucher = ({
     }
 
     const optionsTroca = [
-        {value: '', label: 'Selecione', color: 'black'},
+        { value: '', label: 'Selecione', color: 'black' },
         { value: 'CORTESIA', label: 'CORTESIA', color: 'blue' },
         { value: 'DEFEITO', label: 'DEFEITO', color: 'red' },
     ]
@@ -288,6 +288,6 @@ export const useEditarStatusVoucher = ({
         statusSelecionado,
         motivoTroca,
         setMotivoTroca,
-        onAuthFuncionario 
+        onAuthFuncionario
     }
 }

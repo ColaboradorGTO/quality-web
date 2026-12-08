@@ -29,7 +29,9 @@ export const ActionEditarStatusVoucherModal = ({ show, handleClose, dadosEditarV
 
   const condicoesVisualizacao =
     statusSelecionado !== dadosEditarVoucher[0]?.voucher?.STSTATUS ||
-      trocaSelecionado !== dadosEditarVoucher[0]?.voucher?.STTIPOTROCA
+      trocaSelecionado !== dadosEditarVoucher[0]?.voucher?.STTIPOTROCA ||
+      motivoTroca.length > 0
+
       ? 'block'
       : 'none';
 

@@ -8,7 +8,6 @@ import FormField from "../../../../Formularios/FormField"
 import { schema } from "./schemaValidationCPF"
 import { useCadastrarClienteCPFVoucher } from "../hooks/useCadastroClienteCPFVoucher"
 
-
 export const FormularioCadastro = ({ handleClose, usuarioLogado, optionsModulos, optionsCPF, onCpf, cpfCliente }) => {
   const { register, handleSubmit, formState: { errors }, clearErrors, setError, control } = useForm({
     mode: "onChange"

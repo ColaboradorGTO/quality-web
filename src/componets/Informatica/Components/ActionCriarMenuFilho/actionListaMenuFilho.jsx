@@ -13,7 +13,6 @@ import HeaderTable from "../../../Tables/headerTable";
 import { ButtonTable } from "../../../ButtonsTabela/ButtonTable";
 import { ActionEditarMenuFilho } from './ActionAtualizarMenuFilho/actionEditarMenuFilho';
 
-
 export const ActionListaMenuFilho = ({
     dadosEmpresas,
     optionsModulos,

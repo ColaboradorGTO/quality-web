@@ -8,7 +8,7 @@ import * as XLSX from 'xlsx';
 import HeaderTable from "../../../Tables/headerTable";
 
 
-export const ActionListaProdutosDestino = ({ 
+export const ActionListaProdutosDestino = ({
   dadosProdutosPesquisa,
   novoProdutoDestino,
   setNovoProdutoDestino,
@@ -16,7 +16,7 @@ export const ActionListaProdutosDestino = ({
   const [globalFilterValue, setGlobalFilterValue] = useState('');
   const dataTableRef = useRef();
 
-  
+
   const handleCheckboxChangeDestino = (produto) => {
     setNovoProdutoDestino((prevState) => {
       const existe = prevState.some(
@@ -62,17 +62,24 @@ export const ActionListaProdutosDestino = ({
   };
 
   const exportToExcel = () => {
-    const worksheet = XLSX.utils.json_to_sheet(dados);
+    const worksheet = XLSX.utils.json_to_sheet(dados.map(item => ({
+      'Nº': item.contador,
+      'N.Itens': item.IDPRODUTO,
+      'Descrição': item.DSNOME,
+      'Código Barras': item.NUCODBARRAS,
+
+    })));
+
     const workbook = XLSX.utils.book_new();
     const header = ['N.Itens', 'Código de Barras', 'Descrição'];
     worksheet['!cols'] = [
       { wpx: 100, caption: 'N.Itens' },
       { wpx: 200, caption: 'Código de Barras' },
       { wpx: 200, caption: 'Descrição' },
-     
+
     ];
     XLSX.utils.sheet_add_aoa(worksheet, [header], { origin: 'A1' });
-    XLSX.utils.book_append_sheet(workbook, worksheet, 'Produtos Promoções Ativas');
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Produtos Origens');
     XLSX.writeFile(workbook, 'produtos_promocoes.xlsx');
   };
 
@@ -97,7 +104,7 @@ export const ActionListaProdutosDestino = ({
       sortable: true,
     },
     {
-      field: 'DPRODUTO',
+      field: 'IDPRODUTO',
       header: 'N.Item',
       body: row => <th>{row.IDPRODUTO}</th>,
       sortable: true,

@@ -43,7 +43,7 @@ export const ActionPesquisaExportarDadosCSVCredSystem = () => {
     }
   );
 
-const fetchListaVendas = async () => {
+  const fetchListaVendas = async () => {
     const urlBase = `/vendas-loja-informatica?status=False&idEmpresa=${empresaSelecionada}&dataPesquisaInicio=${dataPesquisaInicio}&dataPesquisaFim=${dataPesquisaFim}`;
     let urlApi = urlBase.includes('?') ? urlBase : urlBase + '?';
     urlApi = urlApi.replace('&page=1', '').replace('page=1', '');
@@ -587,6 +587,14 @@ const fetchListaVendas = async () => {
       });
     }
   }
+
+  const handleKeyPress = (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      handleClick();
+    }
+  };
+
 
   return (
 

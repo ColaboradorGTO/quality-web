@@ -12,9 +12,9 @@ import { useEditarPermissaoUsuario } from "../componets/ActionPermissoes/hooks/u
 import { AiOutlineClear } from "react-icons/ai";
 import { Menu } from "primereact/menu";
 import { Button } from "primereact/button";
-import {  Departamentos } from '../../parceiro.json';
+import { Departamentos } from '../../parceiro.json';
 
-export const Permissoes = ({}) => {
+export const Permissoes = ({ }) => {
     const {
         moduloSelecionado,
         setModuloSelecionado,
@@ -41,7 +41,7 @@ export const Permissoes = ({}) => {
         administrador,
         setAdministrador,
         usuarioLogado,
-        departamentoSelecionado, 
+        departamentoSelecionado,
         setDepartamentoSelecionado,
         handleSubmit
     } = useEditarPermissaoUsuario();
@@ -54,25 +54,25 @@ export const Permissoes = ({}) => {
     const [selectedModule, setSelectedModule] = useState(null)
     const [moduloUsuario, setModuloUsuario] = useState(null);
     const [empresaSelecionada, setEmpresaSelecionada] = useState('');
-    
+
     const navigate = useNavigate();
     const menuLeft = useRef(null);
 
     useEffect(() => {
         const moduloArmazenado = localStorage.getItem('moduloUsuario');
         if (moduloArmazenado) {
-          const parsedModulo = JSON.parse(moduloArmazenado);
-          setModuloUsuario(parsedModulo);
+            const parsedModulo = JSON.parse(moduloArmazenado);
+            setModuloUsuario(parsedModulo);
         }
-      }, [moduloUsuario]);
-    
-      useEffect(() => {
+    }, [moduloUsuario]);
+
+    useEffect(() => {
         const storedModule = JSON.parse(localStorage.getItem('moduloselecionado'));
         if (storedModule) {
-          setSelectedModule(storedModule);
+            setSelectedModule(storedModule);
         }
-      }, [usuarioLogado, navigate]);
-         
+    }, [usuarioLogado, navigate]);
+
 
     const { data: optionsModulos = [], error: errorModulos, isLoading: isLoadingModulos, refetch: refetchModulos } = useQuery(
         'menus-usuario',
@@ -81,14 +81,14 @@ export const Permissoes = ({}) => {
 
             return response.data;
         },
-        { enabled: Boolean(usuarioLogado?.id), staleTime: 60 * 60 * 1000,}
+        { enabled: Boolean(usuarioLogado?.id), staleTime: 60 * 60 * 1000, }
     );
-    
+
     const { data: optionsEmpresas = [], error: errorEmpresas, isLoading: isLoadingEmpresas } = useQuery(
         'empresas',
         async () => {
-        const response = await get(`/empresas`);
-        return response.data;
+            const response = await get(`/empresas`);
+            return response.data;
         },
         { staleTime: 60 * 60 * 1000 }
     );
@@ -153,7 +153,7 @@ export const Permissoes = ({}) => {
         ['funcionarios-loja', empresaSelecionada?.value],
         () => fetchListaFuncionarios(),
         {
-         enabled: Boolean(empresaSelecionada?.value), staleTime: Infinity, cacheTime: Infinity,
+            enabled: Boolean(empresaSelecionada?.value), staleTime: Infinity, cacheTime: Infinity,
         }
     );
 
@@ -162,26 +162,26 @@ export const Permissoes = ({}) => {
         const moduloEncontrado = modulos.find(modulo => modulo.DSMODULO == moduloURL);
 
         if (moduloEncontrado) {
-        setSelectedModule(moduloEncontrado);
-        localStorage.setItem('moduloselecionado', JSON.stringify(moduloEncontrado));
-        navigate(`/${moduloEncontrado.DSMODULO}`);
+            setSelectedModule(moduloEncontrado);
+            localStorage.setItem('moduloselecionado', JSON.stringify(moduloEncontrado));
+            navigate(`/${moduloEncontrado.DSMODULO}`);
         }
     };
     const modulosDisponiveis = optionsModulos[0]?.modulos || [];
     const menuItems = modulosDisponiveis?.map((modulo) => ({
-        label: modulo.NOME, 
+        label: modulo.NOME,
         icon: modulo.src,
-        command: () => selecioneModulos(modulo.DSMODULO), 
+        command: () => selecioneModulos(modulo.DSMODULO),
     }));
 
- 
+
     return (
 
         <Fragment>
 
             <main className="page-content page-inner bg-brand-gradient overflow-hidden" style={{ overflow: "hidden" }}>
-                <form onSubmit={handleSubmit} style={{ paddingBottom: '4rem'}}>
-                    <div style={{display: "flex", margin: '2rem 0rem 4rem 0rem', alignContent: 'center', textAlign: 'center' }} className="">
+                <form onSubmit={handleSubmit} style={{ paddingBottom: '4rem' }}>
+                    <div style={{ display: "flex", margin: '2rem 0rem 4rem 0rem', alignContent: 'center', textAlign: 'center' }} className="">
                         <div className="text-center" style={{ width: '100%' }}>
 
                             <h1 className=" " style={{ color: "#fff", fontWeight: 600 }}>
@@ -194,16 +194,16 @@ export const Permissoes = ({}) => {
                                 </a>
                             </div>
                         </div>
-                         <div style={{ width: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>  
+                        <div style={{ width: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
                             <Menu model={menuItems} popup ref={menuLeft} />
-                            <Button 
-                                label="Módulos do Usuário" 
+                            <Button
+                                label="Módulos do Usuário"
                                 icon={<FaAngleDown size={20} />}
-                                onClick={(event) => menuLeft.current.toggle(event)} 
+                                onClick={(event) => menuLeft.current.toggle(event)}
                                 style={{
-                                    backgroundColor: '#FFCA5B', 
-                                    color: '#000', 
-                                    fontWeight: 'bold', 
+                                    backgroundColor: '#FFCA5B',
+                                    color: '#000',
+                                    fontWeight: 'bold',
                                     borderRadius: '1rem',
                                     margin: '1rem',
                                     transition: '0.3s ease-in-out',
@@ -212,7 +212,7 @@ export const Permissoes = ({}) => {
                                 className="p-3 surface-0 shadow-2"
                                 type="button"
                             />
-                         </div>
+                        </div>
 
                     </div>
 
@@ -241,7 +241,7 @@ export const Permissoes = ({}) => {
                                             setModuloSelecionado(e.value);
                                         }}
                                     />
-                                    
+
                                 </div>
                                 <div className="col-sm-6 col-md-6 col-lg-6 col-xl-6  ">
                                     <div style={{ width: '100%' }} className="mb-2 ">
@@ -257,7 +257,7 @@ export const Permissoes = ({}) => {
                                         value={departamentoSelecionado}
                                         onChange={(e) => setDepartamentoSelecionado(e)}
                                     />
-                                
+
                                 </div>
 
                                 <div className="col-sm-6 col-md-6 col-lg-6 col-xl-6  ">
@@ -274,9 +274,9 @@ export const Permissoes = ({}) => {
                                         value={empresaSelecionada}
                                         onChange={(e) => setEmpresaSelecionada(e)}
                                     />
-                                
+
                                 </div>
-                               
+
                                 <div className="col-sm-6 col-md-6 col-lg-6 col-xl-6  ">
                                     <div style={{ width: '100%' }} className="mb-2 ">
 
@@ -291,7 +291,7 @@ export const Permissoes = ({}) => {
                                         value={funcionarioSelecionado}
                                         onChange={(e) => setFuncionarioSelecionado(e)}
                                     />
-                                    {console.log(funcionarioSelecionado, 'funcionarioSelecionado')}
+
                                 </div>
                             </div>
 
@@ -418,7 +418,7 @@ export const Permissoes = ({}) => {
                                         iconSize={20}
                                         tipo={"button"}
                                     />
-                                    
+
                                     <ButtonType
                                         textButton="Voltar"
                                         onClickButtonType={() => navigate(-1)}
@@ -428,9 +428,9 @@ export const Permissoes = ({}) => {
                                         iconSize={20}
                                         tipo={"button"}
                                     />
-                                        
-                                   
-                                    
+
+
+
                                 </div>
                             </div>
                         )}

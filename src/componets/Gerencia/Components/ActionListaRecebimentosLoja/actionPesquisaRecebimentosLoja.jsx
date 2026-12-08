@@ -37,7 +37,6 @@ export const ActionPesquisaRecebimentosLoja = ({ usuarioLogado }) => {
 
   }, [])
 
-
   const { data: dadosFormaPagamento = [], error: errorFormaPagamentos, isLoading: isLoadingFormaPagamentos, refetch: refetchFormaPagamentos } = useQuery(
     'forma-pagamentos',
     async () => {
@@ -61,49 +60,6 @@ export const ActionPesquisaRecebimentosLoja = ({ usuarioLogado }) => {
       refetchFuncionarios()
     }
   }, [empresaSelecionada, refetchFuncionarios]);
-
-
-  /*   const fetchListaRecebimentos = async () => {
-      try {
-  
-        const urlApi = `venda-total-forma-pagamento?idEmpresa=${usuarioLogado?.IDEMPRESA}&dataPesquisaInicio=${dataPesquisaInicio}&dataPesquisaFim=${dataPesquisaFim}&idFuncionario=${colaboradorSelecionado}&dsFormaPagamento=${pagamentoSelecionado}&dsParcela=${parcelaSelecionada}`;
-        const response = await get(urlApi);
-  
-        if (response.data.length && response.data.length === pageSize) {
-          let allData = [...response.data];
-          animacaoCarregamento(`Carregando... Página ${currentPage} de ${response.data.length}`, true);
-  
-          async function fetchNextPage(currentPage) {
-            try {
-              currentPage++;
-              const responseNextPage = await get(`${urlApi}&page=${currentPage}`);
-              if (responseNextPage.length) {
-                allData.push(...responseNextPage.data);
-                return fetchNextPage(currentPage);
-              } else {
-                return allData;
-              }
-            } catch (error) {
-              console.error('Erro ao buscar próxima página:', error);
-              throw error;
-            }
-          }
-  
-          await fetchNextPage(currentPage);
-          return allData;
-        } else {
-  
-          return response.data;
-        }
-  
-      } catch (error) {
-        console.error('Error fetching data:', error);
-        throw error;
-      } finally {
-        fecharAnimacaoCarregamento();
-      }
-    };
-   */
 
   const fetchListaRecebimentos = async () => {
     const urlBase = `venda-total-forma-pagamento?idEmpresa=${usuarioLogado?.IDEMPRESA}&dataPesquisaInicio=${dataPesquisaInicio}&dataPesquisaFim=${dataPesquisaFim}&idFuncionario=${colaboradorSelecionado}&dsFormaPagamento=${pagamentoSelecionado}&dsParcela=${parcelaSelecionada}`;
@@ -155,47 +111,6 @@ export const ActionPesquisaRecebimentosLoja = ({ usuarioLogado }) => {
       enabled: false,
     }
   );
-
-/*   const fetchListaRecebimentosOperador = async () => {
-    try {
-
-      const urlApi = `venda-total-recebido-periodo-adm?idEmpresa=${usuarioLogado?.IDEMPRESA}&dataPesquisaInicio=${dataPesquisaInicio}&dataPesquisaFim=${dataPesquisaFim}&idFuncionario=${colaboradorSelecionado}&dsFormaPagamento=${pagamentoSelecionado}&dsParcela=${parcelaSelecionada}&idGrupo=${marcaSelecionada}`;
-      const response = await get(urlApi);
-
-      if (response.data.length && response.data.length === pageSize) {
-        let allData = [...response.data];
-        animacaoCarregamento(`Carregando... Página ${currentPage} de ${response.data.length}`, true);
-
-        async function fetchNextPage(currentPage) {
-          try {
-            currentPage++;
-            const responseNextPage = await get(`${urlApi}&page=${currentPage}`);
-            if (responseNextPage.length) {
-              allData.push(...responseNextPage.data);
-              return fetchNextPage(currentPage);
-            } else {
-              return allData;
-            }
-          } catch (error) {
-            console.error('Erro ao buscar próxima página:', error);
-            throw error;
-          }
-        }
-
-        await fetchNextPage(currentPage);
-        return allData;
-      } else {
-
-        return response.data;
-      }
-
-    } catch (error) {
-      console.error('Error fetching data:', error);
-      throw error;
-    } finally {
-      fecharAnimacaoCarregamento();
-    }
-  }; */
 
 const fetchListaRecebimentosOperador = async () => {
 

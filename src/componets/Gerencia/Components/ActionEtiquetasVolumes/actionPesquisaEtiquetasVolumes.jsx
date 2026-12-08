@@ -21,7 +21,7 @@ export const ActionPesquisaEtiquetasVolumes = ({ usuarioLogado }) => {
   const [quantidade, setQuantidade] = useState(0);
   const [modalImprimir, setModalImprimir] = useState(false);
   const [dadosAcumuladorEtiquetas, setDadosAcumuladorEtiquetas] = useState([]);
- 
+
   const { data: dadosEmpresas = [], error: errorEmpresas, isLoading: isLoadingEmpresas, refetch } = useQuery(
     'empresas',
     async () => {
@@ -33,15 +33,15 @@ export const ActionPesquisaEtiquetasVolumes = ({ usuarioLogado }) => {
   );
 
 
-    const handleImprimir = () => {
-     if(tipoSelecionado == 'REMANEJAMENTO' && (empresaDestinoSelecionada == null || empresaDestinoSelecionada == undefined || empresaDestinoSelecionada == '')){ 
+  const handleImprimir = () => {
+    if (tipoSelecionado == 'REMANEJAMENTO' && (empresaDestinoSelecionada == null || empresaDestinoSelecionada == undefined || empresaDestinoSelecionada == '')) {
       Swal.fire({
         icon: 'error',
         title: 'Erro',
         text: 'Selecione a empresa destino novamente para remanejamento.',
       })
       return;
-    } 
+    }
     const dados = [{
       tipoSelecionado,
       numeroOR,
@@ -69,13 +69,13 @@ export const ActionPesquisaEtiquetasVolumes = ({ usuarioLogado }) => {
     { value: 'Diretoria', label: 'Diretoria' },
   ]
 
-/*   useEffect(() => {
-    if (tipoSelecionado === 'DEVOLUÇÃO') {
-      setSolicitanteSelecionado('');
-      setEmpresaDestinoSelecionada('');
-    }
-  }, [tipoSelecionado, setSolicitanteSelecionado, setEmpresaDestinoSelecionada])
-   */
+  /*   useEffect(() => {
+      if (tipoSelecionado === 'DEVOLUÇÃO') {
+        setSolicitanteSelecionado('');
+        setEmpresaDestinoSelecionada('');
+      }
+    }, [tipoSelecionado, setSolicitanteSelecionado, setEmpresaDestinoSelecionada])
+     */
 
   const handleChangeTipoSelecionado = (e) => {
     setTipoSelecionado(e.value);
@@ -127,9 +127,9 @@ export const ActionPesquisaEtiquetasVolumes = ({ usuarioLogado }) => {
             label: item.NOFANTASIA,
           }))
         ]}
-        valueSelectSubGrupo={empresaDestinoSelecionada}
+        valueSelectSubGrupo={empresaDestinoSelecionada ? { value: empresaDestinoSelecionada, label: empresaDestinoSelecionada } : null}
         defaultValueSelectSubGrupo={{ value: '101', label: '0101 - TO - CD (Depósito)' }}
-        onChangeSelectSubGrupo={(e) => setEmpresaDestinoSelecionada(e.value)}
+        onChangeSelectSubGrupo={(e) => setEmpresaDestinoSelecionada(e)}
         styleSubGrupo={tipoSelecionado == 'DEVOLUÇÃO'}
 
         InputSelectMarcasComponent={InputSelectAction}
@@ -179,7 +179,7 @@ export const ActionPesquisaEtiquetasVolumes = ({ usuarioLogado }) => {
         dadosAcumuladorEtiquetas={dadosAcumuladorEtiquetas}
         tipoSelecionado={tipoSelecionado}
         usuarioLogado={usuarioLogado}
-        />
+      />
 
     </Fragment>
   )

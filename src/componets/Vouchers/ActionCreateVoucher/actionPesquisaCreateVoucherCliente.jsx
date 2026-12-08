@@ -378,13 +378,13 @@ export const ActionPesquisaCreateVoucherCliente = ({
         onCpf={onCpf}
       />
 
-      <ActionCadastroClienteVoucherCPF
+      <ActionCadastroClienteVoucherCPF 
         show={modalCadastroClienteCPFVoucher}
         handleClose={() => setModalCadastroClienteCPFVoucher(false)}
         usuarioLogado={usuarioLogado}
         optionsModulos={optionsModulos}
-        optionsCPF={optionsCPF}
         cpfCliente={cpfCliente}
+        optionsCPF={optionsCPF}
         onCpf={onCpf}
       />
 
