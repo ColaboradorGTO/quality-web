@@ -1,5 +1,61 @@
 import { useState } from "react"
-import { FaCheckDouble, FaClock, FaBan, FaMoneyBillWave } from "react-icons/fa6"
+import { FaCheckDouble, FaClock, FaBan, FaMoneyBillWave, FaCalendarDay, FaCalendarWeek, FaCalendarDays, FaCalendarXmark, FaFileSignature } from "react-icons/fa6"
+import { formatMoeda } from "../../../../../utils/formatMoeda"
+
+// ---- Previsões de pagamento (por DTPAGAMENTO) ----
+// Não entram na previsão os adiantamentos já pagos ou reprovados
+const STATUS_FORA_PREVISAO = ['PAGO', 'REPROVADO', 'PAGAMENTO RECUSADO']
+
+const isoLocal = (d) => {
+    const mm = String(d.getMonth() + 1).padStart(2, '0')
+    const dd = String(d.getDate()).padStart(2, '0')
+    return `${d.getFullYear()}-${mm}-${dd}`
+}
+
+const periodoHoje = () => {
+    const hoje = isoLocal(new Date())
+    return [hoje, hoje]
+}
+
+// Semana de segunda a domingo
+const periodoSemana = () => {
+    const hoje = new Date()
+    const diaSemana = (hoje.getDay() + 6) % 7 // segunda = 0
+    const inicio = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - diaSemana)
+    const fim = new Date(inicio.getFullYear(), inicio.getMonth(), inicio.getDate() + 6)
+    return [isoLocal(inicio), isoLocal(fim)]
+}
+
+const periodoMes = () => {
+    const hoje = new Date()
+    const inicio = new Date(hoje.getFullYear(), hoje.getMonth(), 1)
+    const fim = new Date(hoje.getFullYear(), hoje.getMonth() + 1, 0)
+    return [isoLocal(inicio), isoLocal(fim)]
+}
+
+const previsaoNoPeriodo = (getPeriodo) => (item) => {
+    if (!item.DTPAGAMENTO) return false
+    if (STATUS_FORA_PREVISAO.includes(item.STATUS) || STATUS_FORA_PREVISAO.includes(item.STATUSPAGAMENTO)) return false
+    const data = String(item.DTPAGAMENTO).substring(0, 10)
+    const [inicio, fim] = getPeriodo()
+    return data >= inicio && data <= fim
+}
+
+// Status Final: STATIVO 'False' = FINALIZADO (mesma regra da tabela)
+const isFinalizado = (item) => String(item.STATIVO).toLowerCase() === 'false'
+
+// Pagamento em atraso: só adiantamentos ABERTOS, com data de pagamento já passada e ainda não pagos
+const pagamentoEmAtraso = (item) => {
+    if (isFinalizado(item)) return false
+    if (!item.DTPAGAMENTO) return false
+    if (STATUS_FORA_PREVISAO.includes(item.STATUS) || STATUS_FORA_PREVISAO.includes(item.STATUSPAGAMENTO)) return false
+    return String(item.DTPAGAMENTO).substring(0, 10) < isoLocal(new Date())
+}
+
+const valorItem = (item) => {
+    const v = Number(item.VRSOLICITADO)
+    return Number.isFinite(v) ? v : 0
+}
 
 const CARDS = [
     { title: 'AGUARDANDO FINANCEIRO', label: 'Aguardando Financeiro', cor: '#886ab5', Icon: FaMoneyBillWave },
@@ -12,10 +68,15 @@ const CARDS = [
     { title: 'AGUARDANDO NOTA FISCAL', label: 'Aguardando Nota Fiscal', cor: '#567ebb', Icon: FaMoneyBillWave, inclui: ['COMPROVANTE ANEXADO'] },
     { title: 'NOTA FISCAL EM ATRASO', label: 'Nota Fiscal Em Atraso', cor: '#FB0C06', Icon: FaMoneyBillWave },
     { title: 'NOTA FISCAL ANEXADA', label: 'Nota Fiscal Anexada', cor: '#4de5d5', Icon: FaCheckDouble },
+    { title: 'TERMO ASSINADO', label: 'Termo Assinado', cor: '#009688', Icon: FaFileSignature, filtro: (item) => String(item.ANEXONOTAFISCAL || '').trim().toUpperCase() === 'TERMO ASSINADO' },
+    { title: 'PREVISÃO HOJE', label: 'Previsão Hoje', cor: '#2196F3', Icon: FaCalendarDay, filtro: previsaoNoPeriodo(periodoHoje) },
+    { title: 'PREVISÃO SEMANA', label: 'Previsão Semana', cor: '#3F51B5', Icon: FaCalendarWeek, filtro: previsaoNoPeriodo(periodoSemana) },
+    { title: 'PREVISÃO MÊS', label: 'Previsão Mês', cor: '#673AB7', Icon: FaCalendarDays, filtro: previsaoNoPeriodo(periodoMes) },
+    { title: 'PAGAMENTO EM ATRASO', label: 'Pagamento em Atraso', cor: '#D32F2F', Icon: FaCalendarXmark, filtro: pagamentoEmAtraso },
 ]
 
-const pertenceAoCard = (item, { title, campo = 'STATUS', inclui = [] }) =>
-    item[campo] === title || inclui.includes(item[campo])
+const pertenceAoCard = (item, { title, campo = 'STATUS', inclui = [], filtro }) =>
+    filtro ? filtro(item) : (item[campo] === title || inclui.includes(item[campo]))
 
 // Filtra localmente os dados já carregados, com a mesma regra usada na contagem dos cards
 export const filtrarPorCard = (dados = [], status) => {
@@ -27,15 +88,19 @@ export const filtrarPorCard = (dados = [], status) => {
 
 const resumirPorStatus = (dados) => {
     const resumo = {}
-    CARDS.forEach(c => { resumo[c.title] = { total: 0, departamentos: {} } })
+    CARDS.forEach(c => { resumo[c.title] = { total: 0, valorTotal: 0, departamentos: {} } })
     dados.forEach(item => {
         const dep = item.DEPARTAMENTO || 'Sem departamento'
+        const valor = valorItem(item)
         CARDS.forEach((card) => {
             const { title } = card
             if (!pertenceAoCard(item, card)) return
             const r = resumo[title]
             r.total++
-            r.departamentos[dep] = (r.departamentos[dep] || 0) + 1
+            r.valorTotal += valor
+            const d = r.departamentos[dep] || (r.departamentos[dep] = { qtd: 0, valor: 0 })
+            d.qtd++
+            d.valor += valor
         })
     })
     return resumo
@@ -51,7 +116,7 @@ export const Cards = ({ dados = [], statusSelecionado, onClickCard }) => {
             <div className="row">
                 {CARDS.map(({ title, label, cor, Icon }) => {
                     const ativo = hover === title || statusSelecionado === title
-                    const { total, departamentos } = resumo[title]
+                    const { total, valorTotal, departamentos } = resumo[title]
                     return (
                         <div key={title} className="col-sm-6 col-xl-3 mb-3">
                             <div
@@ -81,9 +146,12 @@ export const Cards = ({ dados = [], statusSelecionado, onClickCard }) => {
                                         {total}
                                         <small className="m-0 l-h-n" style={{ color: 'inherit' }}> {label}</small>
                                     </h3>
+                                    <div className="fw-700 mt-1" style={{ fontSize: '1.1rem', position: 'relative', zIndex: 1 }}>
+                                        Total: {formatMoeda(valorTotal)}
+                                    </div>
                                     <ul className="list-unstyled m-0 mt-2" style={{ fontSize: '.85rem', position: 'relative', zIndex: 1 }}>
-                                        {Object.entries(departamentos).map(([dep, qtd]) => (
-                                            <li key={dep}>{dep}: <strong>{qtd}</strong></li>
+                                        {Object.entries(departamentos).map(([dep, { qtd, valor }]) => (
+                                            <li key={dep}>{dep}: <strong>{qtd} - {formatMoeda(valor)}</strong></li>
                                         ))}
                                     </ul>
                                     <Icon size={90} style={{ position: 'absolute', right: 8, bottom: 8, opacity: .15 }} />

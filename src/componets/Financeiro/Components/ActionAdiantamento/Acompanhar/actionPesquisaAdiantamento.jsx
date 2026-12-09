@@ -17,6 +17,8 @@ import { useState, useEffect, useMemo } from "react"
 export const ActionPesquisaAdiantamento = ({ usuarioLogado, ID }) => {
   const [dataPesquisaInicio, setDataPesquisaInicio] = useState('');
   const [dataPesquisaFim, setDataPesquisaFim] = useState('');
+  const [dataInicioPagamento, setDataInicioPagamento] = useState('')
+  const [dataFimPagamento, setDataFimPagamento] = useState('')
   const [empresaSelecionada, setEmpresaSelecionada] = useState('');
   const [statusSelecionado, setStatusSelecionado] = useState('');
   const [statusCard, setStatusCard] = useState('');
@@ -49,7 +51,7 @@ export const ActionPesquisaAdiantamento = ({ usuarioLogado, ID }) => {
    
     const statusPagamento = status === 'PAGO' ? 'PAGO' : '';
     const statusFiltro = status === 'AGUARDANDO NOTA FISCAL' ? 'COMPROVANTE ANEXADO' : status === 'PAGO' ? '' : status;
-    const urlBase = `/lista-adiantamento-departamento?dataPesquisaInicio=${dataPesquisaInicio}&dataPesquisaFim=${dataPesquisaFim}&status=${statusFiltro}&statusPagamento=${statusPagamento}&departamento=${departamentoSelecionado}`;
+    const urlBase = `/lista-adiantamento-departamento?dataPesquisaInicio=${dataPesquisaInicio}&dataPesquisaFim=${dataPesquisaFim}&dataInicioPagamento=${dataInicioPagamento}&dataFimPagamento=${dataFimPagamento}&status=${statusFiltro}&statusPagamento=${statusPagamento}&departamento=${departamentoSelecionado}`;
     let urlApi = urlBase.includes('?') ? urlBase : urlBase + '?';
     urlApi = urlApi.replace('&page=1', '').replace('page=1', '');
     const controller = new AbortController();
@@ -153,14 +155,24 @@ export const ActionPesquisaAdiantamento = ({ usuarioLogado, ID }) => {
         linkComponent={["Adiantamentos Departamentos"]}
         title="Acompanhar Adiantamentos"
 
+        InputFieldDTInicioAComponent={InputField}
+        labelInputDTInicioA={"Data Início Pagamento"}
+        valueInputFieldDTInicioA={dataInicioPagamento}
+        onChangeInputFieldDTInicioA={(e) => setDataInicioPagamento(e.target.value)}
+
+        InputFieldDTFimAComponent={InputField}
+        labelInputDTFimA={"Data Fim Pagamento"}
+        valueInputFieldDTFimA={dataFimPagamento}
+        onChangeInputFieldDTFimA={(e) => setDataFimPagamento(e.target.value)}
+
         InputFieldDTInicioComponent={InputField}
         valueInputFieldDTInicio={dataPesquisaInicio}
-        labelInputFieldDTInicio={"Data Início"}
+        labelInputFieldDTInicio={"Data Início Solicitação"}
         onChangeInputFieldDTInicio={(e) => setDataPesquisaInicio(e.target.value)}
         onKeyDownInputFieldDTInicio={handleKeyPress}
 
         InputFieldDTFimComponent={InputField}
-        labelInputFieldDTFim={"Data Fim"}
+        labelInputFieldDTFim={"Data Fim Solicitação"}
         valueInputFieldDTFim={dataPesquisaFim}
         onChangeInputFieldDTFim={(e) => setDataPesquisaFim(e.target.value)}
         onKeyDownInputFieldDTFim={handleKeyPress}
