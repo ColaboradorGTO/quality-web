@@ -194,7 +194,6 @@ export const useCadastrarClienteCPF = ({ usuarioLogado, optionsModulos, handleCl
 
       const handleBlurCpf = () => {
         if (cpf?.length >= 8) {
-           // console.log('caiu aqui')
             refetchCPF();
         }
     }
@@ -394,6 +393,7 @@ export const useCadastrarClienteCPF = ({ usuarioLogado, optionsModulos, handleCl
         onSubmit,
         readOnlyCpf,
         setCepDigitado,
-        isUpdateCpf
+        isUpdateCpf,
+        handleBlurCpf 
     }
 }
