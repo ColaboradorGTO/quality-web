@@ -5,7 +5,14 @@ import Swal from "sweetalert2";
 import { registrarLogAuditoria } from "../../../../../services/auditLog";
 
 const DIAS_LIMITE_PENDENCIA = 25;
-const INTERVALO_MONITORAMENTO = 30 * 60 * 1000; // 5 minutos
+const INTERVALO_MONITORAMENTO = 30 * 60 * 1000; // 30 minutos
+const INTERVALO_ALERTA = 30 * 60 * 1000; // intervalo mínimo entre exibições do alerta
+
+const chaveUltimoAlerta = (idUsuario) => `pendenciaAdiantamento:ultimoAlerta:${idUsuario ?? 'anon'}`;
+
+const lerUltimoAlerta = (idUsuario) => Number(localStorage.getItem(chaveUltimoAlerta(idUsuario))) || 0;
+
+const gravarUltimoAlerta = (idUsuario) => localStorage.setItem(chaveUltimoAlerta(idUsuario), String(Date.now()));
 
 const converterData = (data) => {
     if (!data) return null;
@@ -41,7 +48,6 @@ const ehPendente = (item) => {
 export const usePendenciaAdiantamento = ({
     usuarioLogado
 }) => {
-    const idsConfirmados = useRef(new Set());
     const swalAberto = useRef(false);
     const pendentesRef = useRef([]);
     const timerRef = useRef(null);
@@ -69,8 +75,9 @@ export const usePendenciaAdiantamento = ({
             enabled: Boolean(departamentoUsuario),
             refetchInterval: INTERVALO_MONITORAMENTO,
             refetchIntervalInBackground: false,
-            refetchOnWindowFocus: true,
-            refetchOnMount: 'always',
+            refetchOnWindowFocus: false,
+            refetchOnMount: true,
+            staleTime: INTERVALO_MONITORAMENTO,
         }
     );
 
@@ -81,21 +88,26 @@ export const usePendenciaAdiantamento = ({
         timerRef.current = setTimeout(() => exibirPendencias(), delay);
     };
 
-    // Exibe o swal assim que houver pendência; se outro Swal (ex: carregamento) estiver aberto, aguarda ele fechar
+    // Exibe o swal no máximo a cada 30 minutos enquanto houver pendência;
+    // se outro Swal (ex: carregamento) estiver aberto, aguarda ele fechar
     const exibirPendencias = () => {
         if (!montado.current || swalAberto.current) return;
 
-        const naoConfirmados = pendentesRef.current.filter(
-            item => !idsConfirmados.current.has(item.IDADIANTAMENTO)
-        );
-        if (!naoConfirmados.length) return;
+        const pendentes = pendentesRef.current;
+        if (!pendentes.length) return;
+
+        const restante = INTERVALO_ALERTA - (Date.now() - lerUltimoAlerta(usuarioLogado?.id));
+        if (restante > 0) {
+            agendarVerificacao(restante);
+            return;
+        }
 
         if (Swal.isVisible()) {
             agendarVerificacao();
             return;
         }
 
-        onPendencia(naoConfirmados);
+        onPendencia(pendentes);
     };
 
     const onPendencia = async (adiantamentosPendentes) => {
@@ -132,11 +144,14 @@ export const usePendenciaAdiantamento = ({
 
         swalAberto.current = false;
 
-        
         if (!accept) {
             agendarVerificacao();
             return;
         }
+
+        // Marca a ciência: o próximo alerta só aparece após INTERVALO_ALERTA
+        gravarUltimoAlerta(usuarioLogado?.id);
+        agendarVerificacao(INTERVALO_ALERTA);
 
         const listaPostData = adiantamentosPendentes.map(item => ({
             IDADIANTAMENTO: item.IDADIANTAMENTO,
@@ -148,8 +163,6 @@ export const usePendenciaAdiantamento = ({
                 listaPostData.map(postData => post('/adiantamento-pendencia', postData))
             );
 
-            listaPostData.forEach(item => idsConfirmados.current.add(item.IDADIANTAMENTO));
-            refetchPendencias();
 
             await registrarLogAuditoria({
                 idFuncionario: usuarioLogado?.id,
@@ -191,7 +204,7 @@ export const usePendenciaAdiantamento = ({
         }
     };
 
-    // Verifica ao entrar na tela e a cada nova consulta do monitoramento
+    
     useEffect(() => {
         exibirPendencias();
     }, [dataUpdatedAt]);
