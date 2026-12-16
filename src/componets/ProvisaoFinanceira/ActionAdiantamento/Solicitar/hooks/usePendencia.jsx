@@ -159,10 +159,13 @@ export const usePendenciaAdiantamento = ({
         }));
 
         try {
-            const responses = await Promise.all(
-                listaPostData.map(postData => post('/adiantamento-pendencia', postData))
-            );
-
+            // Envia uma pendência por vez (em fila), aguardando a resposta da anterior,
+            // para evitar concorrência de gravação no banco
+            const responses = [];
+            for (const postData of listaPostData) {
+                const response = await post('/adiantamento-pendencia', postData);
+                responses.push(response);
+            }
 
             await registrarLogAuditoria({
                 idFuncionario: usuarioLogado?.id,
