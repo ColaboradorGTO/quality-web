@@ -131,7 +131,7 @@ export const ActionListaEstoqueAtual = ({ dadosEstoqueAtual }) => {
     }
   });
 
-    const filtrarDados = (dados, filtro) => {
+  const filtrarDados = (dados, filtro) => {
     if (!filtro) return dados;
 
     return dados.filter(item => {
@@ -141,7 +141,7 @@ export const ActionListaEstoqueAtual = ({ dadosEstoqueAtual }) => {
       });
     });
   };
-  
+
   const calcularTotalPagina = (field) => {
     return dados.reduce((total, item) => total + parseFloat(item[field] || 0), 0);
   }
