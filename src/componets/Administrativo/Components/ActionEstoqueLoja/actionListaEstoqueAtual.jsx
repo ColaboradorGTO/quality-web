@@ -131,10 +131,21 @@ export const ActionListaEstoqueAtual = ({ dadosEstoqueAtual }) => {
     }
   });
 
+    const filtrarDados = (dados, filtro) => {
+    if (!filtro) return dados;
+
+    return dados.filter(item => {
+      return Object.values(item).some(value => {
+        if (value === null || value === undefined) return false;
+        return value.toString().toLowerCase().includes(filtro.toLowerCase());
+      });
+    });
+  };
+  
   const calcularTotalPagina = (field) => {
     return dados.reduce((total, item) => total + parseFloat(item[field] || 0), 0);
   }
-
+ 
   const calcularTotal = (field) => {
     const dadosFiltrados = filtrarDados(dados, globalFilterValue);
     const firstIndex = first;
