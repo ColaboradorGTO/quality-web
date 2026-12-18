@@ -30,24 +30,25 @@ export const useProdutoPedido = ({ usuarioLogado, handleClick, setDadosDetalhePe
 
     const handleAtivarCancelarProdutoPedido = async (row, status) => {
         
-        let txtAcao = status === 'True' ? 'Cancelar' : 'Ativar';
-        let textoCancelaPedido = status === 'True' ? 'PRODUTO CANCELADO PELO COMPRADOR' : 'COMPRAS/CANCELAR PRODUTO DO PEDIDO';
-        let idAndamento = status === 'True' ? 3 : 1;
-        let msgRetorno = status === 'True' ? 'Cancelado' : 'Ativado';
-        let textoFuncao = status === 'True' ? 'COMPRAS/CANCELAR PEDIDO' : 'COMPRAS/ATIVAR PEDIDO';
+        // legado: modal_Cancelar_Produto_Pedido
+        const stCancelar = status === 'True';
+        let txtAcao = stCancelar ? 'Cancelar' : 'Ativar';
+        let textoCancelaPedido = stCancelar ? 'PRODUTO CANCELADO PELO COMPRADOR' : 'PRODUTO ATIVADO PELO COMPRADOR';
+        let msgRetorno = stCancelar ? 'Cancelado' : 'Ativado';
+        let textoFuncao = stCancelar ? 'COMPRAS/CANCELAR PRODUTO DO PEDIDO' : 'COMPRAS/ATIVAR PRODUTO DO PEDIDO';
 
         const putData = {
-            IDDETALHEPEDIDO: row?.IDDETPEDIDO,
-            STCANCELADO: status, 
-            IDRESPCANCELAMENTO: String(usuarioLogado.id),
+            IDDETALHEPEDIDO: parseInt(row?.IDDETPEDIDO),
+            STCANCELADO: status,
+            IDRESPCANCELAMENTO: parseInt(usuarioLogado.id),
             TXTOBSCANCELAMENTO: textoCancelaPedido,
             IDRESUMOPEDIDO: parseInt(row?.IDPEDIDO),
         }
- 
+
         try {
            const confirmacao = await Swal.fire({
-                title: `Deseja Realmente ${txtAcao} o Pedido?`,
-                text: 'Você não poderá reverter a ação!',
+                title: `Certeza que Deseja ${txtAcao} esse Produto do Pedido?`,
+                text: 'Você não poderá reverter esta ação!',
                 icon: 'warning',
                 showCancelButton: true,
                 showConfirmButton: true,
@@ -80,7 +81,7 @@ export const useProdutoPedido = ({ usuarioLogado, handleClick, setDadosDetalhePe
             
                 try {
                   const responsePedidos = await get(`/lista-pedidos?idPedido=${row?.IDPEDIDO}`)
-                  const responseDetlhe = await get(`/lista-detalhe-pedidos?idPedido=${row?.IDPEDIDO}`)
+                  const responseDetlhe = await get(`/lista-detalhe-pedidos?idPedido=${row?.IDPEDIDO}&somenteGradeAtiva=True`)
                   if (responsePedidos.data && responseDetlhe.data) {
                     setDadosVisualizarPedido(responsePedidos.data)
                     setDadosDetalhePedido(responseDetlhe.data)
@@ -100,7 +101,7 @@ export const useProdutoPedido = ({ usuarioLogado, handleClick, setDadosDetalhePe
             Swal.fire({
                 icon: 'success',
                 title: 'Sucesso',
-                text: `Pedido ${msgRetorno} com Sucesso!`,
+                text: `Produto ${msgRetorno} do Pedido: ${row?.IDPEDIDO} com Sucesso!`,
             });
        
             return response.data;
@@ -119,7 +120,7 @@ export const useProdutoPedido = ({ usuarioLogado, handleClick, setDadosDetalhePe
             Swal.fire({
                 icon: 'error',
                 title: 'Erro',
-                text: 'Erro ao atualizar status do pedido, mas o log de erro foi registrado com sucesso.',
+                text: 'Erro ao tentar excluir o produto, recarregue e tente novamente!',
             });
 
             return responsePost.data;

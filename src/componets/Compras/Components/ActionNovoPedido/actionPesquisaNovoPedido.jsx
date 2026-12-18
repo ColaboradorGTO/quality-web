@@ -1,34 +1,30 @@
-import { Fragment, useEffect, useState, useRef } from "react"
+import { Fragment } from "react"
 import { ButtonType } from "../../../Buttons/ButtonType";
 import { useQuery } from "react-query";
 import { MdMenu, MdOutlineCheck, MdOutlinePayment, MdOutlinePictureAsPdf, MdOutlineVisibility } from "react-icons/md";
 import { ResultadoResumo } from "../../../ResultadoResumo/ResultadoResumo";
 import { ActionListaNovoPedidos } from "./actionListaNovoPedidos";
 import { formatMoeda } from "../../../../utils/formatMoeda";
-import { GrDocumentTxt } from "react-icons/gr";
 import { get } from "../../../../api/funcRequest";
 // import { ActionListaProdutosParaCadastro } from "./actionListaProdutosParaCadastro";
 import { toFloat } from "../../../../utils/toFloat";
 // import { ActionPDFPedido } from "./ActionPDF/actionPDFPedido";
-import Swal from "sweetalert2";
 import { ActionMainNovoPedido } from "../../../Actions/ActionMainNovoPedido";
 import { InputSelectActionPedido } from "../../../Inputs/InputSelectActionPedido";
 import { InputFieldPedido } from "../../../Buttons/InputActionPedido";
-import { ActionIncluirProdutoPedidoModal } from "./IncluirProdutoPedido/actionIncluirProdutoPedidoModal";
+import { ModalItemPedido } from "../ItemPedido/ModalItemPedido";
+import { MODO_ITEM } from "../ItemPedido/itemPedidoUtils";
 import { InputFieldCheckBox } from "../../../Inputs/InputChekBox";
-import { useIncluirProutoPedido } from "./hooks/useIncluirProdutoPedido";
+import { usePedidoCompras } from "../../hooks/usePedidoCompras";
 import { optionsTipoFrete, optionsTipoPedido, optionsEnviar, optionsFiscal } from "../../../../../parceiro.json"
 import { Alert } from "../../../Inputs/alert";
 import { AiOutlineSave } from "react-icons/ai";
-import { CiLock } from "react-icons/ci";
-import { FaCheck } from "react-icons/fa";
 
 export const ActionPesquisaNovoPedido = ({
   usuarioLogado,
-  ID,
-  dadosVisualizarPedido, 
-  dadosDetalhePedido
+  ID
 }) => {
+  // Novo Pedido começa em branco: o pedido de origem (Editar/Visualizar) não é carregado aqui.
   
   const { data: optionsModulos = [], error: errorModulos, isLoading: isLoadingModulos, refetch: refetchModulos } = useQuery(
     'menus-usuario-excecao',
@@ -41,82 +37,38 @@ export const ActionPesquisaNovoPedido = ({
   );
   
   const {
-    tabelaVisivel,
     setTabelaVisivel,
-    tabelaCadastroProduto,
     setTabelaCadastroProduto,
-    marcaSelecionada,
-    setMarcaSelecionada,
-    fornecedorSelecionado,
-    setFornecedorSelecionado,
-    compradorSelecionado,
-    setCompradorSelecionado,
-    fiscalSelecionado,
-    setFiscalSelecionado,
-    enviarSelecionado,
-    setEnviarSelecionado,
-    condicoesPagamentosSelecionado,
-    setCondicoesPagamentosSelecionado,
-    obsFornecedor,
-    setObsFornecedor,
-    obsInterna,
-    setObsInterna,
-    tipoPedidoSelecionado,
-    setTipoPedidoSelecionado,
-    vendedor,
-    setVendedor,
-    emailVendedor,
-    setEmailVendedor,
-    desconto1,
-    setDesconto1,
-    desconto2,
-    setDesconto2,
-    desconto3,
-    setDesconto3,
-    totalLiq,
-    setTotalLiq,
-    comissao,
-    setComissao,
-    transportadoraSelecionada,
-    setTransportadoraSelecionada,
-    freteSelecionado,
-    setFreteSelecionado,
-    modalPedidoNota,
+    marcaSelecionada, setMarcaSelecionada,
+    fornecedorSelecionado, setFornecedorSelecionado,
+    compradorSelecionado, setCompradorSelecionado,
+    fiscalSelecionado, setFiscalSelecionado,
+    enviarSelecionado, setEnviarSelecionado,
+    condicoesPagamentosSelecionado, setCondicoesPagamentosSelecionado,
+    obsFornecedor, setObsFornecedor,
+    obsInterna, setObsInterna,
+    tipoPedidoSelecionado, setTipoPedidoSelecionado,
+    vendedor, setVendedor,
+    emailVendedor, setEmailVendedor,
+    desconto1, setDesconto1,
+    desconto2, setDesconto2,
+    desconto3, setDesconto3,
+    totalLiq, setTotalLiq,
+    comissao, setComissao,
+    transportadoraSelecionada, setTransportadoraSelecionada,
+    freteSelecionado, setFreteSelecionado,
     setModalPedidoNota,
-    modalPedidoNotaSemPreco,
     setModalPedidoNotaSemPreco,
-    arquivoGerado,
     setArquivoGerado,
-    currentPage,
     setCurrentPage,
-    pageSize,
-    setPageSize,
-    dataPesquisaFim,
-    setDataPesquisaFim,
-    dataPesquisaInicio,
-    setDataPesquisaInicio,
-    idResumoPedido,
-    setIdResumoPedido,
-    checked,
-    setChecked,
-    disabledChecked, 
+    dataPedido, setDataPedido,
+    dataPrevisaoEntrega, setDataPrevisaoEntrega,
+    idResumoPedido, setIdResumoPedido,
+    checked, setChecked,
     setDisabledChecked,
-    modalIncluirProdutoPedido,
-    setModalIncluirProdutoPedido,
+    checkboxIntermediario, setCheckboxIntermediario,
+    modalIncluirProdutoPedido, setModalIncluirProdutoPedido,
     setIdPedidoPrimario,
-    idPedidoPrimario,
-    setBtnIncluir,
-    btnIncluir,
-    setBtnSalvar,
-    btnSalvar,
-    setBtnFechar,
-    btnFechar,
-    setBtnClonar,
-    btnClonar,
-    setBtnClonarCabecalho,
-    btnClonarCabecalho,
-    setBtnNovoPedido,
-    onIncluirProdutoPedido,
     verificaDadosDoFornecedorSelecionado,
     pendenciasFornecedor,
     dadosFornecedores,
@@ -124,199 +76,19 @@ export const ActionPesquisaNovoPedido = ({
     dadosMarcas,
     dadosPagamentos,
     dadosTransportador,
-    dadosDetalhe, 
+    dadosPedido,
+    dadosDetalhe,
     setDadosDetalhe,
-    dadosDetalhesPedidos,
-    dadosProdutosPedidos,
     dadosUltimosPedidos,
-    dadosCabecalhoClonado,
     handleIncluir,
     handleSalvarPedido,
-    refetchListaDetalhePedidos,
-    refetchListaCadastroProdutoPedidos,
-    refetchListaProdutoPedidos,
     handleFecharPedido,
     handleClonarCabecalhoPedido,
-    titleSubheader,
-    setTituloSubheader,
-    tituloSubheader,
-    camposHabilitados,
+    tituloSubheader, setTituloSubheader,
     setCamposHabilitados,
-    checkboxIntermediario,
-    setCheckboxIntermediario
-  } = useIncluirProutoPedido({ usuarioLogado, optionsModulos });
-
-  const [botoesVisiveis, setBotoesVisiveis] = useState({
-    incluir: true,
-    fechar: true,
-    salvar: false,
-    clonar: false,
-    clonarCabecalho: true,
-    novoPedido: true
-  });
-  
-  useEffect(() => {
-      const origemDados =
-        Array.isArray(dadosVisualizarPedido) && dadosVisualizarPedido.length > 0
-          ? dadosVisualizarPedido
-          : dadosCabecalhoClonado;
-
-      if (!Array.isArray(origemDados) || origemDados.length === 0) {
-        console.log('❌ Nenhum dado disponível');
-        return;
-      }
-
-      const totalLiquidoCalculado = (dadosDetalhe || []).reduce( (acc, item) => acc + toFloat(item?.VRTOTALDETALHEPEDIDO),0);
-      
-      setTotalLiq(totalLiquidoCalculado)
-
-      const dados = origemDados[0];
-      // console.log('📋 Dados do pedido:', dados); // DEBUG
-  
-      // ========== VARIÁVEIS COM VALIDAÇÃO ==========
-      const IdAndamentoPedido = parseInt(dados?.IDANDAMENTO || '0', 10);
-      const StCancelaPedido = String(dados?.STCANCELADO || 'False').trim();
-      const IDPEDIDORESUMO = String(dados?.IDPEDIDO || '');
-      const dsSetorAndamentoPedido = String(dados?.DSSETOR || '');
-      const stCancelado = dados?.STCANCELADO == 'True';
-      const stMigradoSap = dados?.STMIGRADOSAP == 'True';
-      const stPedidoPorIntermediario = String(dados?.STPEDIDOPRIMARIO || 'False') === 'True';
-      const idPedidoPrimario = parseInt(dados?.IDPEDIDOPRIMARIO || 0);
-      const isPedidoSecundario = idPedidoPrimario > 0;
-      const isPedidoRN = dados?.STPEDIPRIMARIO == 'True';
-
-      // console.log('🎯 Variáveis processadas:', {
-      //   IdAndamentoPedido,
-      //   StCancelaPedido,
-      //   IDPEDIDORESUMO,
-      //   stMigradoSap,
-      //   stPedidoPorIntermediario,
-      //   idPedidoPrimario
-      // }); // DEBUG
-  
-      // ========== LÓGICA PRINCIPAL ==========
-      // const clonarVisivelPadrao = !(stCancelado && IdAndamentoPedido !== 2 && IdAndamentoPedido !== 5);
-         const clonarVisivelPadrao = stMigradoSap
-        ? false
-        : stCancelado
-          ? (IdAndamentoPedido === 2 || IdAndamentoPedido === 5)
-          : dsSetorAndamentoPedido !== 'COMPRAS';
-  
-      let novosBotoesVisiveis = {
-        incluir: false,
-        fechar: false,
-        salvar: false,
-        clonar: clonarVisivelPadrao,
-        clonarCabecalho: true,
-        novoPedido: true // SEMPRE VISÍVEL
-      };
-      
-      let camposDevemEstarHabilitados = false;
-      let novoTitulo = '';
-  
-      // ========== CONDIÇÃO 1: Pedido cancelado OU em andamento (2-14) ==========
-      if (StCancelaPedido === 'True' || (IdAndamentoPedido >= 2 && IdAndamentoPedido < 15)) {
-        novosBotoesVisiveis = {
-          ...novosBotoesVisiveis,
-        };
-        
-        camposDevemEstarHabilitados = false;
-        
-        if (IdAndamentoPedido >= 2 && IdAndamentoPedido < 15) {
-          novoTitulo = `Visualizar Pedido Nº: ${IDPEDIDORESUMO}`;
-        }
-      } 
-      // ========== CONDIÇÃO 2: Inclusão (1) OU Alteração (15) ==========
-      else if (IdAndamentoPedido === 1 || IdAndamentoPedido === 15) {
-        novosBotoesVisiveis = {
-          ...novosBotoesVisiveis,
-          incluir: true,
-          fechar: true,
-          salvar: true,
-          clonarCabecalho: true
-        };
-        
-        camposDevemEstarHabilitados = true;
-        
-        const tipoOperacao = IdAndamentoPedido === 1 ? 'Inclusão' : 'Alteração';
-        novoTitulo = `${tipoOperacao} - Pedido Nº: ${IDPEDIDORESUMO}`;
-      }
-  
-      // ========== CONDIÇÃO 3: Se migrado para SAP ==========
-      if (stMigradoSap) {
-        camposDevemEstarHabilitados = false;
-      }
-      
-      // ========== CONDIÇÃO 4: Pedido secundário ==========
-      if (idPedidoPrimario > 0) {
-        novosBotoesVisiveis = {
-          incluir: false,
-          fechar: false,
-          salvar: false,
-          clonar: false,
-          clonarCabecalho: false,
-          novoPedido: true 
-        };
-        camposDevemEstarHabilitados = false;
-      }
-  
-      let statusTitleSubHeader = stCancelado
-        ? (
-          <span className="text-danger fw-900 pl-1">
-            CANCELADO <i className="fal fa-times ml-1"></i>
-          </span>
-        )
-        : (
-          <>
-            <span className="text-warning fw-900 pl-1">
-              Bloqueado <CiLock />
-            </span>
-            {` -> Está no Setor: ${dsSetorAndamentoPedido}`}
-          </>
-        );
-  
-      if (!stCancelado && (IdAndamentoPedido === 1 || IdAndamentoPedido === 15)) {
-        statusTitleSubHeader = IdAndamentoPedido === 1
-          ? (
-            <span className="text-primary fw-700 pl-1">
-              Inclusão Liberada <FaCheck />
-            </span>
-          )
-          : (
-            <span className="text-info fw-700 pl-1">
-              Alteração Liberada <FaCheck />
-            </span>
-          );
-      }
-  
-      let prefixoTituloPedido = 'Pedido ';
-  
-      if (isPedidoSecundario) {
-        prefixoTituloPedido += 'Secundário ';
-      } else if (stPedidoPorIntermediario) {
-        prefixoTituloPedido += 'Primário ';
-      }
-  
-      novoTitulo = (
-        <>
-          {`${prefixoTituloPedido}Nº: ${IDPEDIDORESUMO}`}
-          {' - '}
-          {statusTitleSubHeader}
-        </>
-      );
-  
-      setBotoesVisiveis(novosBotoesVisiveis);
-      setCamposHabilitados(camposDevemEstarHabilitados);
-      setTituloSubheader(novoTitulo);
-      
-      setCheckboxIntermediario({
-        disabled: (isPedidoSecundario  || isPedidoRN || stMigradoSap || stCancelado),
-        checked: (isPedidoSecundario || isPedidoRN)
-      });
-      
-      setIdPedidoPrimario(idPedidoPrimario);
-      
-  }, [dadosVisualizarPedido, dadosCabecalhoClonado, dadosDetalhe]);  
+    botoesVisiveis, setBotoesVisiveis
+  } = usePedidoCompras({ usuarioLogado, optionsModulos, novoPedido: true });
+  // botões, travas, título e checkbox vêm do hook (legado: retornoVisualizarPedido)
 
 
   const calcularTotal = (field) => {
@@ -331,29 +103,6 @@ export const ActionPesquisaNovoPedido = ({
   const calcularTotalQuantidade = () => {
     const total = calcularTotal('QTDTOTAL');
     return total;
-  }
-
-  const handleClickPedido = () => {
-    setCurrentPage(prevPage => prevPage + 1);
-    refetchListaProdutoPedidos()
-    setTabelaVisivel(true)
-  }
-
-  const handleClickCadastroPedido = () => {
-    setCurrentPage(prevPage => prevPage + 1);
-    refetchListaCadastroProdutoPedidos()
-    setTabelaCadastroProduto(true)
-  }
-  const handleClickCadstroPedidoPDF = () => {
-    setCurrentPage(prevPage => prevPage + 1);
-    refetchListaPedidos()
-    setModalPedidoNota(true)
-  }
-
-  const handleClickDetalhePedido = () => {
-    refetchListaDetalhePedidos()
-    handleFinalizarCadastro(dadosVisualizarPedido[0]?.IDRESUMOPEDIDIO)
-    
   }
 
   const handleNovoPedido = () => {
@@ -410,138 +159,6 @@ export const ActionPesquisaNovoPedido = ({
     window.location.replace('/DashBoardCompras#');
   }
 
-  const handleClickPedidoTXT = async () => {    
-    Swal.fire({
-      title: "Gerando arquivo...",
-      html: "Aguarde um momento...",
-      showCancelButton: false,
-      showConfirmButton: false,
-      allowOutsideClick: false,
-      allowEscapeKey: false,
-    });
-
-    try {
-    
-      const remessaData = await refetchListaCadastroProdutoPedidos();
-      await gerarArquivoTxt(remessaData);
-      setArquivoGerado(true);
-      Swal.close();
-    } catch (error) {
-      Swal.fire("Erro", "Erro ao gerar arquivo", "error");
-    }
-  };
-
-
-  const gerarArquivoTxt = (data) => {
-    let textoFinalTXT = "";
-    textoFinalTXT = "DESCRIÇÃO;COR;TAMANHO;CÓDIGO BARRAS;QUANTIDADE;PREÇO VENDA;PEDIDO;ESTILO;LOCAL;";
-
-    const txtData = data.map(item => JSON.stringify(item)).join('\n');
-    const blob = new Blob([txtData, textoFinalTXT], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${dadosVisualizarPedido[0]?.IDPEDIDO}.txt`;
-    a.click();
-    URL.revokeObjectURL(url);
-  };
-
-  const handleFinalizarCadastro = async (IDRESUMOPEDIDIO) => {
-    if (dadosDetalhesPedidos != 0) {
-      Swal.fire({
-        icon: "warning",
-        title: `Existe Itens do Pedido: ${IDRESUMOPEDIDIO} que não foram Transformados em Produtos`,
-        showConfirmButton: false,
-        timer: 3000
-      });
-      return;
-    }
-
-    try {
-
-      Swal.fire({
-        title: 'Certeza que Deseja Finalizar o Pedido?',
-        text: 'Você não poderá reverter esta ação!',
-        icon: 'warning',
-        showCancelButton: true,
-        showConfirmButton: true,
-        cancelButtonText: 'Cancelar',
-        confirmButtonText: 'OK',
-        customClass: {
-          confirmButton: 'btn btn-primary',
-          cancelButton: 'btn btn-danger',
-          loader: 'custom-loader'
-        },
-        buttonsStyling: false
-      }).then(async (result) => {
-        if (result.isConfirmed) {
-          try {
-            const putData = {  
-              IDRESUMOPEDIDIO: parseInt(IDRESUMOPEDIDIO),
-      
-            }
-            const response = await put('/cadastrar_produtos/:id', putData)
-            
-            const textDados = JSON.stringify(putData)
-            let textoFuncao = 'FINALIZAR CADASTRO DE TODOS PRODUTOS';
-          
-            const postData = {  
-              IDFUNCIONARIO: usuarioLogado.id,
-              PATHFUNCAO:  textoFuncao,
-              DADOS: textDados,
-              IP: ipUsuario
-            }
-    
-            const responsePost = await post('/log-web', postData)
-        
-            Swal.fire({
-              title: 'Sucesso', 
-              text: 'Cadastrado com Sucesso', 
-              icon: 'success'
-            })
-  
-            return responsePost;
-          } catch (error) {
-            
-            let textoFuncao = 'ERRO AO CADASTRAR PRODUTO';
-          
-            const postData = {  
-              IDFUNCIONARIO: usuarioLogado.id,
-              PATHFUNCAO:  textoFuncao,
-              DADOS: 'ERRO AO CADASTAR PRODUTO',
-              IP: ipUsuario
-            }
-  
-            const responsePost = await post('/log-web', postData)
-          }
-        }
-      })
-    } catch (error) {
-
-      Swal.fire({
-        icon: "warning",
-        title: `Não Produtos do Pedido: ${IDRESUMOPEDIDIO} para serem cadastrados`,
-        showConfirmButton: false,
-        timer: 3000
-      });
-    }
-  }
-
-  
- const handleVerificar = async () => {
-    const existe = await verificaDadosDoFornecedorSelecionado();
-    if (existe) {
-      console.log('Fornecedor válido!');
-    } else {
-      console.log('Fornecedor não existe!');
-    }
-};
-
-  useEffect(() => {
-    if (fornecedorSelecionado?.value) {
-      verificaDadosDoFornecedorSelecionado ();
-    }
-  }, [fornecedorSelecionado]);
 
 
 
@@ -576,10 +193,14 @@ export const ActionPesquisaNovoPedido = ({
 
         InputCheckBoxPedido={InputFieldCheckBox}
         labelCheckBoxPedido={"Pedido Por Intermediário"}
-        checkedCheckBoxPedido={checked}
+        checkedCheckBoxPedido={checkboxIntermediario.checked}
         valueCheckBoxPedido={checked}
-        onChangeCheckBoxPedido={(e) => setChecked(e.target.checked)}
-        disabledCheckBoxTipoPedido={disabledChecked}
+        onChangeCheckBoxPedido={(e) => {
+          const marcado = e.target.checked;
+          setChecked(marcado);
+          setCheckboxIntermediario(prev => ({ ...prev, checked: marcado }));
+        }}
+        disabledCheckBoxTipoPedido={checkboxIntermediario.disabled}
         
 
         InputSelectFornecedorComponent={InputSelectActionPedido}
@@ -594,20 +215,21 @@ export const ActionPesquisaNovoPedido = ({
         ]}
         valueSelectFornecedor={fornecedorSelecionado}
         onChangeSelectFornecedor={(e) => {
-          setFornecedorSelecionado(e)
-          handleVerificar()
+          // legado: onchange do #idforn → verificaDadosDoFornecedorSelecionado()
+          setFornecedorSelecionado(e);
+          verificaDadosDoFornecedorSelecionado(true, e);
         }}
 
         InputFieldDTInicioComponent={InputFieldPedido}
         labelInputDTInicio={"Data Pedido"}
-        valueInputFieldDTInicio={dataPesquisaInicio}
-        onChangeInputFieldDTInicio={(e) => setDataPesquisaInicio(e.target.value)}
+        valueInputFieldDTInicio={dataPedido}
+        onChangeInputFieldDTInicio={(e) => setDataPedido(e.target.value)}
        
 
         InputFieldDTFimComponent={InputFieldPedido}
         labelInputDTFim={"Data Entrega"}
-        valueInputFieldDTFim={dataPesquisaFim}
-        onChangeInputFieldDTFim={(e) => setDataPesquisaFim(e.target.value)}
+        valueInputFieldDTFim={dataPrevisaoEntrega}
+        onChangeInputFieldDTFim={(e) => setDataPrevisaoEntrega(e.target.value)}
         
         InputSelectFiscalComponent={InputSelectActionPedido}
         labelSelectFiscal={"Tipo Fiscal"}
@@ -784,24 +406,25 @@ export const ActionPesquisaNovoPedido = ({
 
      
       <ActionListaNovoPedidos 
-        dadosVisualizarPedido={dadosVisualizarPedido} 
+        dadosVisualizarPedido={dadosPedido} 
         dadosDetalhe={dadosDetalhe} 
       />
 
-      <ActionIncluirProdutoPedidoModal
+      <ModalItemPedido
+        modo={MODO_ITEM.CRIAR}
         show={modalIncluirProdutoPedido}
-        handleClose={() => setModalIncluirProdutoPedido(false)}
+        onFechar={() => setModalIncluirProdutoPedido(false)}
         usuarioLogado={usuarioLogado}
-        optionsModulos={optionsModulos}
-        tipoPedidoSelecionado={tipoPedidoSelecionado}
-        marcaSelecionada={marcaSelecionada}
-        fornecedorSelecionado={fornecedorSelecionado}
-        idResumoPedido={idResumoPedido}
-        dadosUltimosPedidos={dadosUltimosPedidos}
-        dadosDetalhePedido={dadosDetalhePedido}
-        setDadosDetalhe={setDadosDetalhe}
-        checkboxIntermediario={checkboxIntermediario}
-        checked={checked}
+        pedido={{
+          idPedido: idResumoPedido,
+          tipoPedido: tipoPedidoSelecionado?.value,
+          nomeMarca: marcaSelecionada?.label,
+          idFornecedor: fornecedorSelecionado?.value,
+          porIntermediario: Boolean(checkboxIntermediario?.checked ?? checked),
+          // Enquanto o pedido não tem item a reposição é escolhida no modal; depois fica travada
+          stReposicaoPedido: dadosDetalhe?.[0]?.STREPOSICAO || dadosUltimosPedidos?.[0]?.STREPOSICAO || ''
+        }}
+        onSalvo={setDadosDetalhe}
       />
       
     

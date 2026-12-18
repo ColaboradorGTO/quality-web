@@ -247,10 +247,11 @@ export const ActionListaPedidos = ({
         if (DSSETOR === 'COMPRAS') {
           if (DSANDAMENTO === 'PEDIDO FINALIZADO') cor = 'tomato';
           if (DSANDAMENTO === 'PEDIDO CANCELADO') cor = 'red';
-        } else if (DSSETOR === 'CADASTRO') {
-          cor = DSANDAMENTO === 'PRODUTOS/INCLUSÃO FINALIZADA' ? 'black' : 'blue';
         } else if (DSSETOR === 'COMPRASADM') {
           cor = DSANDAMENTO === 'PEDIDO CANCELADO' ? 'red' : 'green';
+        } else {
+          // legado: qualquer setor diferente de COMPRAS/COMPRASADM
+          cor = DSANDAMENTO === 'PRODUTOS/INCLUSÃO FINALIZADA' ? 'black' : 'blue';
         }
 
         const isPedidoSecundario = IDPEDIDOPRIMARIO > 0;

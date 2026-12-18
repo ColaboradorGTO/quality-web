@@ -9,10 +9,10 @@ import { ActionMain } from "../../../Actions/actionMain"
 import { ActionListaSubGrupoEstrutura } from "./actionListaSubGrupoEstrutura"
 import { ActionCadastroEstruturaModal } from "./ActionCadastro/actionCadastroEstruturaModal"
 import { useQuery } from "react-query"
-import { animacaoCarregamento, fecharAnimacaoCarregamento } from "../../../../utils/animationCarregamento"
+import { animacaoCarregamento, fecharAnimacaoCarregamento, foiCancelado } from "../../../../utils/animationCarregamento"
 import Swal from "sweetalert2"
 
-export const ActionPesquisaSubGrupoEstrutura = ({usuarioLogado }) => {
+export const ActionPesquisaSubGrupoEstrutura = ({ usuarioLogado }) => {
   const [descricao, setDescricao] = useState("")
   const [tabelaVisivel, setTabelaVisivel] = useState(false);
   const [modalVisivel, setModalVisivel] = useState(false);
@@ -27,51 +27,58 @@ export const ActionPesquisaSubGrupoEstrutura = ({usuarioLogado }) => {
       setMenuFilhoAtual(menuParsed);
     }
   }, []);
-  
+
   const { data: optionsModulos = [], error: errorModulos, isLoading: isLoadingModulos, refetch: refetchModulos } = useQuery(
     ['menus-usuario-excecao', menuFilhoAtual?.ID],
     async () => {
       const response = await get(`/menus-usuario-excecao?idUsuario=${usuarioLogado?.id}&idMenuFilho=${menuFilhoAtual?.ID}`);
-      
+
       return response.data;
     },
-    { enabled: Boolean(usuarioLogado?.id), staleTime: 60 * 60 * 1000,}
+    { enabled: Boolean(usuarioLogado?.id), staleTime: 60 * 60 * 1000, }
   );
 
   const fetchListaSubGrupo = async () => {
     const urlBase = `/subGrupoEstrutura?idSubGrupoEstrutura=${subGrupoSelecionado}&descricao=${descricao}`;
     let urlApi = urlBase.includes('?') ? urlBase : urlBase + '?';
     urlApi = urlApi.replace('&page=1', '').replace('page=1', '');
-    try {
 
-      animacaoCarregamento('Carregando dados...', true);
+    const controller = new AbortController();
+    let allData = [];
+
+    try {
+      animacaoCarregamento('Carregando dados...', true, true, () => controller.abort());
 
       const primeiraPagina = 1;
-      const primeiraResposta = await get(`${urlApi}&page=${primeiraPagina}`);
+      const primeiraResposta = await get(`${urlApi}&page=${primeiraPagina}`, { signal: controller.signal });
       const page = primeiraResposta.page || primeiraPagina;
       const pageSize = primeiraResposta.pageSize || 1000;
       const totalRows = primeiraResposta.rows || primeiraResposta.data?.length || 0;
       const totalPages = Math.ceil(totalRows / pageSize);
 
-      let allData = [...(primeiraResposta.data || [])];
+      allData = [...(primeiraResposta.data || [])];
 
       if (totalPages > 1) {
         for (let currentPage = 2; currentPage <= totalPages; currentPage++) {
-          animacaoCarregamento(`Página ${currentPage} de ${totalPages}`, true);
-          const responsePage = await get(`${urlApi}&page=${currentPage}`);
+          if (foiCancelado()) break;
+          animacaoCarregamento(`Página ${currentPage} de ${totalPages}`, true, true);
+          const responsePage = await get(`${urlApi}&page=${currentPage}`, { signal: controller.signal });
           allData.push(...(responsePage.data || []));
         }
       }
 
       return allData;
     } catch (error) {
-      console.error('Erro ao buscar dados da api:', error);
+      if (error.code === 'ERR_CANCELED') {
+        return allData;
+      }
+      console.error('Erro ao buscar dados:', error);
       throw error;
     } finally {
       fecharAnimacaoCarregamento();
     }
   };
-    
+
   const { data: dadosSubGrupo = [], error: errorSubGrupo, isLoading: isLoadingSubGrupo, refetch: refetchListaSubGrupo } = useQuery(
     ['subGrupoEstrutura',],
     () => fetchListaSubGrupo(),
@@ -84,7 +91,7 @@ export const ActionPesquisaSubGrupoEstrutura = ({usuarioLogado }) => {
   }
 
   const handleCriar = () => {
-    if(optionsModulos[0]?.CRIAR == 'False') {
+    if (optionsModulos[0]?.CRIAR == 'False') {
       Swal.fire({
         title: 'Erro!',
         text: `${usuarioLogado?.NOFUNCIONARIO},\nVocê não tem permissão para criar SubGrupo de Estrutura Mercadológica!`,
@@ -101,7 +108,7 @@ export const ActionPesquisaSubGrupoEstrutura = ({usuarioLogado }) => {
   return (
 
     <Fragment>
-      
+
       <ActionMain
         title="SubGrupo de Estruturas Mercadológicas"
         subTitle=""
@@ -117,8 +124,8 @@ export const ActionPesquisaSubGrupoEstrutura = ({usuarioLogado }) => {
         optionsSubGrupos={[
           { value: '', label: 'Selecione...' },
           ...dadosSubGrupo.map((item) => {
-            return { 
-              value: item.IDSUBGRUPOESTRUTURA, 
+            return {
+              value: item.IDSUBGRUPOESTRUTURA,
               label: `${item.DSGRUPOESTRUTURA} - ${item.DSSUBGRUPOESTRUTURA}`
             }
           })
@@ -132,7 +139,7 @@ export const ActionPesquisaSubGrupoEstrutura = ({usuarioLogado }) => {
         onButtonClickSearch={handleClick}
         IconSearch={AiOutlineSearch}
         corSearch={"primary"}
-        
+
         ButtonTypeCadastro={ButtonType}
         linkNome={"Cadastrar SubGrupo Estruturas"}
         onButtonClickCadastro={handleCriar}
@@ -141,16 +148,16 @@ export const ActionPesquisaSubGrupoEstrutura = ({usuarioLogado }) => {
 
       />
 
-      <ActionListaSubGrupoEstrutura 
-        dadosSubGrupo={dadosSubGrupo} 
+      <ActionListaSubGrupoEstrutura
+        dadosSubGrupo={dadosSubGrupo}
         usuarioLogado={usuarioLogado}
-        optionsModulos={optionsModulos} 
-        handleClick={handleClick}  
+        optionsModulos={optionsModulos}
+        handleClick={handleClick}
       />
 
-      <ActionCadastroEstruturaModal 
-        show={modalVisivel} 
-        handleClose={() => setModalVisivel(false)} 
+      <ActionCadastroEstruturaModal
+        show={modalVisivel}
+        handleClose={() => setModalVisivel(false)}
         usuarioLogado={usuarioLogado}
         optionsModulos={optionsModulos}
         handleClick={handleClick}

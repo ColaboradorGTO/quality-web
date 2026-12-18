@@ -4,7 +4,6 @@ import { useQuery } from "react-query";
 import axios from "axios";
 import { toFloat } from "../../../../../../../utils/toFloat";
 import { optionsReposicao, optionsTipoCadastro } from "../../../../../../../../parceiro.json"
-import { removerFormatacaoMoeda } from "../../../../../../../utils/formatMoeda";
 import Swal from "sweetalert2";
 
 
@@ -14,10 +13,19 @@ export const useIncluirProduto = ({
     dadosDetalhePedido,
     setDadosDetalhePedido,
     dadosDetalheGradePedido,
+    dadosPedidosDetalhe,
     dadosVisualizarPedido,
     checkboxIntermediario,
-    handleClickEditarPedido
+    handleClickEditarPedido,
+    handleClose
 }) => {
+    // Item que está sendo editado: retorno de /lista-detalhe-pedidos?idDetalhePedido=<id>
+    // (equivale ao `lista_detalhepedidos.xsjs?id=` do legado). NÃO usar dadosDetalhePedido[0],
+    // que é a lista de todos os itens do pedido.
+    const itemEdicao = dadosDetalheGradePedido?.[0];
+    const idTipoPedido = itemEdicao?.IDTIPOPEDIDO ?? dadosVisualizarPedido?.[0]?.IDTIPOPEDIDO;
+    const idFornecedor = itemEdicao?.IDFORNECEDOR ?? dadosVisualizarPedido?.[0]?.IDFORNECEDOR;
+
     const [ipUsuario, setIpUsuario] = useState('');
     const [nomeMarca, setNomeMarca] = useState('')
     const [referenciaProduto, setReferenciaProduto] = useState('')
@@ -41,7 +49,10 @@ export const useIncluirProduto = ({
     const [localExposicaoSelecionado, setLocalExposicaoSelecionado] = useState('')
     const [ecommerceSelecionado, setEcommerceSelecionado] = useState('')
     const [redeSocialSelecionada, setRedeSocialSelecionada] = useState('')
+    // Valores monetários/percentuais ficam como texto pt-BR ("1.234,56"), igual aos inputs do legado
     const [vrBruto, setVrBruto] = useState('')
+    const [percIpi, setPercIpi] = useState('')
+    const [percEncargos, setPercEncargos] = useState('')
     const [percDescontoI, setPercDescontoI] = useState('')
     const [percDescontoII, setPercDescontoII] = useState('')
     const [percDescontoIII, setPercDescontoIII] = useState('')
@@ -71,16 +82,12 @@ export const useIncluirProduto = ({
     const pendingTamanhoIdRef = useRef(null);
 
 
+    // Legado: vincestilogrupo.xsjs?idEstGrupo=<IDGRUPOESTRUTURA>; recarrega ao trocar a estrutura
+    const idGrupoEstrutura = estruturaSelecionada?.id ?? itemEdicao?.IDGRUPOESTRUTURA;
     const { data: dadosVinculoEstiloGrupo = [], error: errorVinculoEstiloGrupo, isLoading: isLoadingVinculoEstiloGrupo, refetch: refetchVinculoEstiloGrupo } = useQuery(
-        'vinculo-estilo-grupo',
-        async () => { const response = await get(`/vinculo-estilo-grupo?idVinculoEstilo=${dadosDetalhePedido[0]?.IDVINCULOESTILO}`); return response.data },
-        { enabled: true }
-    );
-
-    const { data: dadosCategorias = [], error: errorCategorias, isLoading: isLoadingCategorias, refetch: refetchCategorias } = useQuery(
-        'categoriasProdutos',
-        async () => { const response = await get(`/categoriasProdutos?idTipoPedido=${dadosDetalhePedido[0]?.TPCATEGORIAPRODPEDIDO}`); return response.data },
-        { enabled: true }
+        ['vinculo-estilo-grupo', idGrupoEstrutura],
+        async () => { const response = await get(`/vinculo-estilo-grupo?idVinculoEstilo=${idGrupoEstrutura}`); return response.data },
+        { enabled: Boolean(idGrupoEstrutura) }
     );
 
 
@@ -103,24 +110,21 @@ export const useIncluirProduto = ({
         { enabled: true }
     );
 
+    // Legado #prodcategorias: categorias.xsjs?idtipopedido=<tipoPedido>
     const { data: dadosCategoriaPedidos  = [], error: errorCategoriaPedidos, isLoading: isLoadingCategoriaPedidos, refetch: refetchCategoriaPedidos } = useQuery(
-        'categoriasProdutos',
-        async () => { const response = await get(`/categoriasProdutos?idCategoriaPedido=${dadosDetalhePedido[0]?.IDCATEGORIAPEDIDO}`); return response.data},
-        { enabled: true }
+        ['categoriasProdutos', idTipoPedido],
+        async () => { const response = await get(`/categoriasProdutos?idTipoPedido=${idTipoPedido}`); return response.data},
+        { enabled: Boolean(idTipoPedido) }
+    );
+    const dadosCategoriasProdutos = dadosCategoriaPedidos;
+
+    // Legado #categoriaprod (categoria da grade): categoriapedido.xsjs?idtipopedido=<tipoPedido>
+    const { data: dadosCategoriaPedidoGrade  = [], error: errorCategoriaPedidoGrade, isLoading: isLoadingCategoriaPedidoGrade, refetch: refetchCategoriaPedidoGrade } = useQuery(
+        ['categoria-pedido', idTipoPedido],
+        async () => { const response = await get(`/categoria-pedido?idCategoriaPedido=${idTipoPedido}`); return response.data},
+        { enabled: Boolean(idTipoPedido), staleTime: 60 * 60 * 1000, cacheTime: 5 * 60 * 1000 }
     );
 
-    const { data: dadosCategoriaPedidoGrade  = [], error: errorCategoriaPedidoGrade, isLoading: isLoadingCategoriaPedidoGrade, refetch: refetchCategoriaPedidoGrade } = useQuery(
-        'categoria-pedido',
-        async () => { const response = await get(`/categoria-pedido?idCategoriaPedido=${dadosDetalhePedido[0]?.IDTIPOPEDIDO}`); return response.data},
-        { enabled: true, staleTime: 60 * 60 * 1000, cacheTime: 5 * 60 * 1000 }
-    );
-    
-    const { data: dadosCategoriasProdutos  = [], error: errorCategoriasProdutos, isLoading: isLoadingCategoriasProdutos, refetch: refetchCategoriasProdutos } = useQuery(
-        'categoriasProdutos',
-        async () => { const response = await get(`/categoriasProdutos?idTipoPedido=${dadosDetalhePedido[0]?.IDTIPOPEDIDO}`);  return response.data},
-        { enabled: true }
-    );
-   
     const { data: dadosSubGrupoProduto  = [], error: errorSubGrupoProduto, isLoading: isLoadingSubGrupoProduto, refetch: refetchSubGrupoProduto } = useQuery(
         'subgrupo-produto',
         async () => { const response = await get(`/subgrupo-produto`);  return response.data},
@@ -128,35 +132,28 @@ export const useIncluirProduto = ({
     );
 
     const { data: dadosFabricantePedido  = [], error: errorFabricantePedido, isLoading: isLoadingFabricantePedido, refetch: refetchFabricantePedido } = useQuery(
-        'vincularFabricanteFornecedor',
-        async () => { const response = await get(`/vincularFabricanteFornecedor?idFornecedorPedido=${dadosDetalhePedido[0]?.IDFORNECEDOR}`);  return response.data},
-        { enabled: true }
+        ['vincularFabricanteFornecedor', idFornecedor],
+        async () => { const response = await get(`/vincularFabricanteFornecedor?idFornecedorPedido=${idFornecedor}`);  return response.data},
+        { enabled: Boolean(idFornecedor) }
     );
     const { data: dadosLocalExposicao  = [], error: errorLocalExposicao, isLoading: isLoadingLocalExposicao, refetch: refetchLocalExposicao } = useQuery(
         'localExposicao',
         async () => { const response = await get(`/localExposicao`);  return response.data},
         { enabled: true }
     );
+    // Legado: vinctamcat.xsjs?idCatPeid=<IDCATEGORIAPEDIDO> (categoria da grade)
     const { data: dadosGrade  = [], error: errorGrade, isLoading: isLoadingGrade, refetch: refetchGrade } = useQuery(
-        'vinculo-tamanho-categoria',
-        async () => { 
-            const response = await get(`/vinculo-tamanho-categoria?idCategoriaPedido=${categoriaSelecionada?.value}`);  
+        ['vinculo-tamanho-categoria', categoriaGradeSelecionada?.value],
+        async () => {
+            const response = await get(`/vinculo-tamanho-categoria?idCategoriaPedido=${categoriaGradeSelecionada?.value}`);
 
             return response.data
         },
-        { enabled: Boolean(categoriaSelecionada?.value) }
+        { enabled: Boolean(categoriaGradeSelecionada?.value) }
     );
 
-
-    const { data: dadosPedidoGrade  = [], error: errorPedidoGrade, isLoading: isLoadingPedidoGrade, refetch: refetchPedidoGrade } = useQuery(
-        'lista-detalhe-pedidos-grade',
-        async () => { 
-            const response = await get(`/lista-detalhe-pedidos-grade?idDetalhePedido=${dadosDetalhePedido[0]?.IDDETPEDIDO}`);  
-            // setProdutoDadosGrade(response.data)
-            return response.data
-        },
-        { enabled: true }
-    );
+    // Legado: grade vem aninhada no item (DETALHEPEDIDOGRADE); fallback para /lista-detalhe-pedidos-grade
+    const dadosPedidoGrade = itemEdicao?.DETALHEPEDIDOGRADE ?? dadosPedidosDetalhe ?? [];
 
     const { data: dadosProdutosPedidos  = [], error: errorProdutosPedidos, isLoading: isLoadingProdutosPedidos, refetch: refetchProdutosPedidos } = useQuery(
         'produtos-pedido',
@@ -198,37 +195,42 @@ export const useIncluirProduto = ({
         });
     };
 
+    // Converte texto pt-BR ("1.234,56") ou número JS (12.5) para número
     const converterParaNumero = (valor) => {
-        if (!valor || valor === '') return 0;
-      
-        const valorLimpo = valor.toString().replace(/\./g, '').replace(',', '.');
+        if (valor === null || valor === undefined || valor === '') return 0;
+        if (typeof valor === 'number') return isNaN(valor) ? 0 : valor;
+
+        const valorLimpo = valor.toString().replace(/[^\d,.-]/g, '').replace(/\./g, '').replace(',', '.');
         const numero = parseFloat(valorLimpo);
         return isNaN(numero) ? 0 : numero;
     };
 
+    // legado: mascaraValor(parseFloat(x).toFixed(2))
+    const numeroParaTexto = (valor) => formatarNumero(toFloat(valor)) || '0,00';
+
+    // Equivalente ao atualiza_valor_QtdUnit() do legado
     const atualiza_valor_QtdUnit = (overrides = {}) => {
-        const vrUnitBruto = converterParaNumero(overrides.vrBruto ?? vrBruto) || 0;
-        const qtdProdPedido = converterParaNumero(overrides.quantidade ?? quantidade) || 0;
-        const vrSugFixo = converterParaNumero(overrides.vrSugerigoFixo ?? vrSugerigoFixo) || 0;
+        const vrUnitBruto = converterParaNumero(overrides.vrBruto ?? vrBruto);
+        const qtdProdPedido = converterParaNumero(overrides.quantidade ?? quantidade);
+        const vrSugFixo = converterParaNumero(overrides.vrSugerigoFixo ?? vrSugerigoFixo);
 
-        const descI = overrides.percDescontoI ?? percDescontoI;
-        const descII = overrides.percDescontoII ?? percDescontoII;
-        const descIII = overrides.percDescontoIII ?? percDescontoIII;
-
-        const desc01 = isNaN(converterParaNumero(descI)) ? 0 : converterParaNumero(descI);
-        const desc02 = isNaN(converterParaNumero(descII)) ? 0 : converterParaNumero(descII);
-        const desc03 = isNaN(converterParaNumero(descIII)) ? 0 : converterParaNumero(descIII);
+        const desc01 = converterParaNumero(overrides.percDescontoI ?? percDescontoI);
+        const desc02 = converterParaNumero(overrides.percDescontoII ?? percDescontoII);
+        const desc03 = converterParaNumero(overrides.percDescontoIII ?? percDescontoIII);
 
         const desconto1 = vrUnitBruto - (vrUnitBruto * (desc01 / 100));
         const desconto2 = desconto1 - (desconto1 * (desc02 / 100));
-        const desconto3 = desconto2 - (desconto2 * (desc03 / 100));
+        let desconto3 = desconto2 - (desconto2 * (desc03 / 100));
+
+        // IPI e Encargos: percentual sobre o valor BRUTO, somados ao líquido
+        const vrPercIpi = converterParaNumero(overrides.percIpi ?? percIpi);
+        const vrPercEncargos = converterParaNumero(overrides.percEncargos ?? percEncargos);
+        desconto3 = desconto3 + ((vrUnitBruto * vrPercIpi) / 100) + ((vrUnitBruto * vrPercEncargos) / 100);
 
         setVrLiquido(formatarNumero(desconto3));
+        setVrTotal(formatarNumero(desconto3 * qtdProdPedido));
 
-        const total = desconto3 * qtdProdPedido;
-        setVrTotal(formatarNumero(total));
-
-        if (parseFloat(vrSugFixo) === 0) {
+        if (vrSugFixo === 0) {
             setVrSugerido(formatarNumero(desconto3 * 2.5));
         } else {
             setVrSugerido(formatarNumero(vrSugFixo));
@@ -236,65 +238,82 @@ export const useIncluirProduto = ({
     };
 
     
+    // Equivalente ao retornoEditarItemPedido() do legado (functionPrincipalCompras.js)
     useEffect(() => {
-        if(dadosDetalhePedido && dadosDetalhePedido.length > 0) {
-            
-            
-            setNomeMarca(
-                dadosDetalhePedido[0]?.IDGRUPOEMPRESARIAL == 1 ? 'TO - TESOURA DE OURO' : 
-                dadosDetalhePedido[0]?.IDGRUPOEMPRESARIAL == 2 ? 'MG - MAGAZINE' : 
-                dadosDetalhePedido[0]?.IDGRUPOEMPRESARIAL == 3 ? 'YO - YORUS' : 
-                'FC - FREE CENTER'
-            )
-            setReposicaoSelecionado({
-                value: dadosDetalhePedido[0]?.STREPOSICAO, 
-                label:  dadosDetalhePedido[0]?.STREPOSICAO == 'True' ? 'SIM' : 'NÃO'
-            })
-            setCadastroSelecionado({
-                value: dadosDetalhePedido[0]?.STREPOSICAO, 
-                label:  dadosDetalhePedido[0]?.STREPOSICAO == 'True' ? 'POR REFERÊNCIA' : 'NORMAL'
-            })
-            
-            setDescricaoProduto(dadosDetalhePedido[0]?.DSPRODUTO)
-            setVrCusto(toFloat(dadosDetalhePedido[0]?.VRCUSTOPRODATUAL))
-            setVrVenda(toFloat(dadosDetalhePedido[0]?.VRVENDAPRODATUAL))
-            setQuantidade(toFloat(dadosDetalhePedido[0]?.QTDTOTAL))
-            setQuantidadeCaixa(toFloat(dadosDetalhePedido[0]?.NUCAIXA))
-            setReferencia(dadosDetalhePedido[0]?.NUREF)
-            setFabricanteSelecionado({value: dadosDetalhePedido[0]?.IDFABRICANTE, label: ` ${dadosDetalhePedido[0]?.IDFABRICANTE} - ${dadosDetalhePedido[0]?.DSFABRICANTE}`})
-            setUnidadeSelecionada({value: dadosDetalhePedido[0]?.IDUNIDADEMEDIDA, label: dadosDetalhePedido[0]?.DSSIGLA})
-            setCorSelecionada({value: dadosDetalhePedido[0]?.IDCOR, label: dadosDetalhePedido[0]?.DSCOR})
-            setTipoTecidoSelecionado({value: dadosDetalhePedido[0]?.IDTIPOTECIDO, label: dadosDetalhePedido[0]?.DSTIPOTECIDO})
-            setCategoriaGradeSelecionada({
-                value: dadosDetalhePedido[0]?.IDCATEGORIAGRADE, 
-                label: `${dadosDetalhePedido[0]?.TPCATEGORIAPRODPEDIDO} - ${dadosDetalhePedido[0]?.DSCATEGORIAPEDIDO}`
-            })
-            setEstruturaSelecionada({value: dadosDetalhePedido[0]?.IDSUBGRUPOESTRUTURA, label: dadosDetalhePedido[0]?.DSSUBGRUPOESTRUTURA})
-            setEstiloSelecionado({value: dadosDetalhePedido[0]?.IDESTILO, label: dadosDetalhePedido[0]?.DSESTILO})
-            setCategoriaSelecionada({value: dadosDetalhePedido[0]?.IDCATEGORIAPEDIDO, label: `${dadosDetalhePedido[0]?.CATEGORIAPROD} ${dadosDetalhePedido[0]?.DSCATEGORIAPROD} - ${dadosDetalhePedido[0]?.TPCATEGORIAPROD}`})
-            setLocalExposicaoSelecionado({value: dadosDetalhePedido[0]?.IDLOCALEXPOSICAO, label: dadosDetalhePedido[0]?.DSLOCALEXPOSICAO})
-            setEcommerceSelecionado({value: dadosDetalhePedido[0]?.STECOMMERCE, label: dadosDetalhePedido[0]?.STECOMMERCE == 'True' ? 'SIM' : 'NÃO'})
-            setRedeSocialSelecionada({value: dadosDetalhePedido[0]?.STREDESOCIAL, label: dadosDetalhePedido[0]?.STREDESOCIAL == 'True' ? 'SIM' : 'NÃO'})
-            setVrBruto(toFloat(dadosDetalhePedido[0]?.VRUNITBRUTODETALHEPEDIDO))
-            setPercDescontoI(toFloat(dadosDetalhePedido[0]?.DESC01))
-            setPercDescontoII(toFloat(dadosDetalhePedido[0]?.DESC02))
-            setPercDescontoIII(toFloat(dadosDetalhePedido[0]?.DESC03))
-            setVrLiquido(toFloat(dadosDetalhePedido[0]?.VRUNITLIQDETALHEPEDIDO))
-            setVrSugerido(toFloat(dadosDetalhePedido[0]?.VRVENDADETALHEPEDIDO))
-            setVrTotal(toFloat(dadosDetalhePedido[0]?.VRTOTALDETALHEPEDIDO))
-            setObservacao(dadosDetalhePedido[0]?.OBSPRODUTO)
-            setStPedidoPorIntermediario(dadosDetalhePedido[0]?.STPEDIDOPORINTEMEDIARIO)
-            setObsFornecedor(dadosDetalhePedido[0]?.OBSPEDIDO)
-            setRascunho(dadosDetalhePedido[0]?.STRASCUNHO)
-            setCodBarras(dadosDetalhePedido[0]?.NUCODBARRAS)
-            setIdProduto(dadosDetalhePedido[0]?.IDPRODUTO)
-            setIdResumoPedido(dadosDetalhePedido[0]?.IDPEDIDO)
-        }
-        }, [dadosDetalhePedido]);
+        const dados = itemEdicao;
+        if (!dados) return;
+
+        const stItemReposicao = dados?.STREPOSICAO || 'False';
+        const stItemTransformado = dados?.STTRANSFORMADO || 'False';
+
+        setNomeMarca(
+            dados?.IDGRUPOEMPRESARIAL == 1 ? 'TO - TESOURA DE OURO' :
+            dados?.IDGRUPOEMPRESARIAL == 2 ? 'MG - MAGAZINE' :
+            dados?.IDGRUPOEMPRESARIAL == 3 ? 'YO - YORUS' :
+            'FC - FREE CENTER'
+        )
+        setReposicaoSelecionado({
+            value: stItemReposicao,
+            label: stItemReposicao == 'True' ? 'SIM' : 'NÃO'
+        })
+        setCadastroSelecionado({
+            value: stItemReposicao,
+            label: stItemReposicao == 'True' ? 'POR REFERÊNCIA' : 'NORMAL'
+        })
+        setStReposicao(stItemReposicao)
+        setStTransformado(stItemTransformado)
+
+        setIdResumoPedido(dados?.IDPEDIDO)
+        setCodBarras(dados?.NUCODBARRAS || '')
+        setIdProduto(dados?.IDPRODUTO || '')
+
+        setDescricaoProduto(dados?.DSPRODUTO)
+        setReferencia(dados?.NUREF)
+        setVrCusto(numeroParaTexto(dados?.VRCUSTOPRODATUAL))
+        setVrVenda(numeroParaTexto(dados?.VRVENDAPRODATUAL))
+        setQuantidade(String(toFloat(dados?.QTDTOTAL)))
+        setQuantidadeCaixa(String(toFloat(dados?.NUCAIXA)))
+        setVrBruto(numeroParaTexto(dados?.VRUNITBRUTODETALHEPEDIDO))
+        setPercIpi(numeroParaTexto(dados?.PCIPI))
+        setPercEncargos(numeroParaTexto(dados?.PCENCARGOS))
+        setPercDescontoI(numeroParaTexto(dados?.DESC01))
+        setPercDescontoII(numeroParaTexto(dados?.DESC02))
+        setPercDescontoIII(numeroParaTexto(dados?.DESC03))
+        setVrLiquido(numeroParaTexto(dados?.VRUNITLIQDETALHEPEDIDO))
+        setVrSugerido(numeroParaTexto(dados?.VRVENDADETALHEPEDIDO))
+        // legado: $('#vrunitsugfixo').val(vrVendaProdPedido) — evita que o recálculo sobrescreva com 2,5x
+        setVrSugerigoFixo(numeroParaTexto(dados?.VRVENDADETALHEPEDIDO))
+        setVrTotal(numeroParaTexto(dados?.VRTOTALDETALHEPEDIDO))
+        setObservacao(dados?.OBSPRODUTO)
+
+        setFabricanteSelecionado({value: dados?.IDFABRICANTE, label: `${dados?.IDFABRICANTE} - ${dados?.DSFABRICANTE}`})
+        setUnidadeSelecionada({value: dados?.IDUNIDADEMEDIDA, label: dados?.DSSIGLA})
+        setCorSelecionada({value: dados?.IDCOR, label: dados?.DSCOR})
+        setTipoTecidoSelecionado({value: dados?.IDTIPOTECIDO, label: dados?.DSTIPOTECIDO})
+        // #categoriaprod do legado = IDCATEGORIAPEDIDO (define os tamanhos da grade)
+        setCategoriaGradeSelecionada({
+            value: dados?.IDCATEGORIAPEDIDO,
+            label: `${dados?.TIPOPEDIDO ?? dados?.TPCATEGORIAPRODPEDIDO} - ${dados?.DSCATEGORIAPEDIDO}`
+        })
+        // #estruturaprod do legado = IDGRUPOESTRUTURA:IDSUBGRUPOESTRUTURA
+        setEstruturaSelecionada({value: dados?.IDSUBGRUPOESTRUTURA, id: dados?.IDGRUPOESTRUTURA, label: dados?.DSSUBGRUPOESTRUTURA})
+        setEstiloSelecionado({value: dados?.IDESTILO, label: `${dados?.IDESTILO} - ${dados?.DSESTILO}`})
+        // #prodcategorias do legado = CATEGORIAPROD (IDCATEGORIAS)
+        setCategoriaSelecionada({value: dados?.CATEGORIAPROD, label: `${dados?.CATEGORIAPROD} - ${dados?.DSCATEGORIAPROD} - ${dados?.TPCATEGORIAPROD}`})
+        setLocalExposicaoSelecionado({value: dados?.IDLOCALEXPOSICAO, label: dados?.DSLOCALEXPOSICAO})
+        setEcommerceSelecionado({value: dados?.STECOMMERCE, label: dados?.STECOMMERCE == 'True' ? 'SIM' : 'NÃO'})
+        setRedeSocialSelecionada({value: dados?.STREDESOCIAL, label: dados?.STREDESOCIAL == 'True' ? 'SIM' : 'NÃO'})
+
+        setStPedidoPorIntermediario(dados?.STPEDIDOPORINTEMEDIARIO)
+        setObsFornecedor(dados?.OBSPEDIDO)
+        setRascunho(dados?.STRASCUNHO)
+    }, [itemEdicao]);
 
 
       const handleChangeQuantidade = (idTamanho, valor) => {
-        const valorFormatado = formataValorGrade(valor);
+        // legado: inputs com registro de grade recebem onchange="formataValorGrade(this, stTransformado)"
+        const condicao = gradeDetalhes[String(idTamanho)] !== undefined ? stTransformado : 'False';
+        const valorFormatado = formataValorGrade(valor, condicao);
 
         setQuantidadePorTamanho(prevState => ({
             ...prevState,
@@ -349,17 +368,20 @@ export const useIncluirProduto = ({
     const preencherGradeEdicao = (gradeamentoItem) => {
         const detalhes = {};
         const quantidades = {};
+        const ativos = new Set();
 
         gradeamentoItem.forEach(({ IDTAMANHO, IDDETALHEPEDIDOGRADE, INDICETAMANHO, STATIVO }) => {
             detalhes[String(IDTAMANHO)] = Number(IDDETALHEPEDIDOGRADE) || null;
-            // espelha exatamente o que o jQuery faz: só preenche os STATIVO == 'True'
+            // espelha exatamente o que o jQuery faz: só preenche (e libera, na reposição) os STATIVO == 'True'
             if (STATIVO === 'True') {
                 quantidades[String(IDTAMANHO)] = Number(INDICETAMANHO) || 0;
+                ativos.add(String(IDTAMANHO));
             }
         });
 
         setGradeDetalhes(detalhes);
         setQuantidadePorTamanho(quantidades);
+        setTamanhosAtivosEdicao(ativos);
     };
 
     useEffect(() => {
@@ -465,36 +487,69 @@ export const useIncluirProduto = ({
         }
 
     
+        // legado: na reposição todos os tamanhos ficam bloqueados, exceto os STATIVO == 'True'.
+        // Item transformado não bloqueia a grade (só impede zerar via formataValorGrade).
         if (stReposicao === 'True') {
             const ativo = tamanhosAtivosEdicao?.has(id);
             return { disabled: !ativo, readOnly: !ativo };
         }
 
-    
-        if (stTransformado === 'True') {
-            const temValor = Number(valorAtual || 0) > 0;
-            return { disabled: !temValor, readOnly: !temValor };
-        }
-
-   
         return { disabled: false, readOnly: false };
     };
    
-    const onSubmit = async () => {
-        if (stReposicao == 'False') {
-            const responseProdutoExistente = await get(`/produtos-pedido?referenciaProduto=${descricaoProduto}`);
-            if (responseProdutoExistente.data.length > 0) {
-                Swal.fire({
-                    title: 'Edite e tente novamente!',
-                    text: 'Já existe um produto cadastrado com a mesma descrição digitada!',
-                    icon: 'warning',
-                    customClass: {
-                        container: 'custom-swal',   
-                    },
-                });
-                return;
-            }
+    const validarCamposObrigatorios = () => {
+        const vazio = (v) => v === null || v === undefined || String(v).trim() === '';
+        const selectVazio = (opt) => !opt || vazio(opt?.value);
 
+        const campos = [
+            ['Pedido para a Marca', vazio(nomeMarca)],
+            ['Descrição Produto', vazio(descricaoProduto)],
+            ['Quantidade', converterParaNumero(quantidade) <= 0],
+            ['Referência', vazio(referencia)],
+            ['Fabricante', selectVazio(fabricanteSelecionado)],
+            ['Unidade', selectVazio(unidadeSelecionada)],
+            ['Cor', selectVazio(corSelecionada)],
+            ['Tipo de Material', selectVazio(tipoTecidoSelecionado)],
+            ['Categoria Grade', selectVazio(categoriaGradeSelecionada)],
+            ['Estrutura', selectVazio(estruturaSelecionada)],
+            ['Estilo', selectVazio(estiloSelecionado)],
+            ['Categorias', selectVazio(categoriaSelecionada)],
+            ['Local Exposição', selectVazio(localExposicaoSelecionado)],
+            ['E-commerce', selectVazio(ecommerceSelecionado)],
+            ['Rede Social', selectVazio(redeSocialSelecionada)],
+            ['VR Bruto', vazio(vrBruto)],
+            ['VR Líquido', vazio(vrLiquido)],
+            ['VR Sugerido', vazio(vrSugerido)],
+            ['VR Total', vazio(vrTotal)],
+        ];
+
+        return campos.filter(([, invalido]) => invalido).map(([label]) => label);
+    };
+
+ 
+    const onSubmit = async () => {
+        const camposInvalidos = validarCamposObrigatorios();
+        if (camposInvalidos.length) {
+            await Swal.fire({
+                title: 'Preencha os campos:',
+                text: camposInvalidos.join(', '),
+                icon: 'warning',
+                customClass: { container: 'custom-swal' },
+            });
+            return;
+        }
+
+        if (!validarGradeamento()) {
+            await Swal.fire({
+                title: 'Erro no gradeamento de tamanhos!',
+                text: 'Verifique as mensagens do gradeamento de tamanhos.',
+                icon: 'warning',
+                customClass: { container: 'custom-swal' },
+            });
+            return;
+        }
+
+        if (stReposicao == 'False') {
             const corOriginal = dadosCores.find(c => String(c.ID_COR) === String(corSelecionada?.value));
             const corBloqueada = String(corOriginal?.STBLOQUEADOPARACADASTROPRODUTONOVO) === 'True'
                 || ['NENHUM', 'NENHUMA'].includes((corOriginal?.DS_COR || '').trim().toUpperCase());
@@ -526,54 +581,62 @@ export const useIncluirProduto = ({
             }
         }
 
-        const validarDuplicidadePedido = await get(`/lista-detalhe-pedidos?idPedido=${idResumoPedido}&dsProduto=${descricaoProduto}&refProduto=${referenciaProduto}`);
-        if (validarDuplicidadePedido.data.length > 0) {
-            Swal.fire({
-                title: 'Este Produto já existe no pedido!',
-                text: 'Caso queira incrementar quantidade, volte e edite o item referente!',
-                icon: 'warning',
-                customClass: {
-                    container: 'custom-swal',   
-                },
-            });
-            return;
-        }
+        // Na edição o legado NÃO valida duplicidade de produto/descrição (o próprio item já existe no pedido)
+
+        const confirmacao = await Swal.fire({
+            title: 'Certeza que deseja Editar os dados?',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: 'Sim',
+            cancelButtonText: 'Não',
+            customClass: { container: 'custom-swal' },
+        });
+        if (!confirmacao.isConfirmed) return;
 
         const grade = montarPayloadGrade();
 
+        // legado: VRIPI / VRENCARGOS = percentual aplicado sobre o valor bruto
+        const vrUnitBrutoNum = converterParaNumero(vrBruto);
+        const vrPercIpiNum = converterParaNumero(percIpi);
+        const vrPercEncargosNum = converterParaNumero(percEncargos);
+
         const data = {
-            idDetPedido: parseInt(dadosDetalhePedido[0]?.IDDETPEDIDO),
+            idDetPedido: parseInt(itemEdicao?.IDDETPEDIDO),
             IDCOR: parseInt(corSelecionada?.value),
             IDSUBGRUPOESTRUTURA: parseInt(estruturaSelecionada?.value),
-            IDCATEGORIAPEDIDO: parseInt(categoriaSelecionada?.value),
+            IDCATEGORIAPEDIDO: parseInt(categoriaGradeSelecionada?.value),
             IDTIPOTECIDO: parseInt(tipoTecidoSelecionado?.value),
             IDESTILO: parseInt(estiloSelecionado?.value),
             IDFABRICANTE: parseInt(fabricanteSelecionado?.value),
             IDLOCALEXPOSICAO: parseInt(localExposicaoSelecionado?.value),
-            NUREF: referenciaProduto,
+            NUREF: referencia,
             DSPRODUTO: descricaoProduto,
-            QTDTOTAL: parseInt(quantidade),
-            NUCAIXA: parseInt(quantidadeCaixa),
+            QTDTOTAL: parseInt(converterParaNumero(quantidade)),
+            NUCAIXA: parseInt(converterParaNumero(quantidadeCaixa)),
             UND: parseInt(unidadeSelecionada?.value),
-            VRUNITBRUTO: parseFloat(vrBruto),
-            DESC01: parseFloat(percDescontoI),
-            DESC02: parseFloat(percDescontoII),
-            DESC03: parseFloat(percDescontoIII),
-            VRUNITLIQUIDO: parseFloat(vrLiquido),
-            VRVENDA: parseFloat(vrVenda),
-            VRTOTAL: parseFloat(vrTotal),
+            VRUNITBRUTO: vrUnitBrutoNum,
+            VRPERCIPI: vrPercIpiNum,
+            VRIPI: (vrUnitBrutoNum * vrPercIpiNum) / 100,
+            VRPERCENCARGOS: vrPercEncargosNum,
+            VRENCARGOS: (vrUnitBrutoNum * vrPercEncargosNum) / 100,
+            DESC01: converterParaNumero(percDescontoI),
+            DESC02: converterParaNumero(percDescontoII),
+            DESC03: converterParaNumero(percDescontoIII),
+            VRUNITLIQUIDO: converterParaNumero(vrLiquido),
+            VRVENDA: converterParaNumero(vrSugerido),
+            VRTOTAL: converterParaNumero(vrTotal),
             STECOMMERCE: ecommerceSelecionado?.value,
             STREDESOCIAL: redeSocialSelecionada?.value,
-            VRCUSTOPRODATUAL: removerFormatacaoMoeda(vrCusto),
-            VRVENDAPRODATUAL: removerFormatacaoMoeda(vrVenda),
-            OBSPRODUTO: observacao,
+            VRCUSTOPRODATUAL: converterParaNumero(vrCusto),
+            VRVENDAPRODATUAL: converterParaNumero(vrVenda),
+            OBSPRODUTO: observacao || '',
             IDCATEGORIAS: parseInt(categoriaSelecionada?.value),
-            STREPOSICAO: reposicaoSelecionado?.value,
-            NUCODBARRAS: codBarras ? codBarras : '',
-            IDPRODUTO: idProduto ? idProduto : '',
+            STREPOSICAO: stReposicao,
+            NUCODBARRAS: codBarras ? String(codBarras) : '',
+            IDPRODUTO: idProduto ? String(idProduto) : '',
             IDRESPATUALIZACAO: parseInt(usuarioLogado?.id),
             GRADE: grade,
-            STPEDIDOPORINTEMEDIARIO: checkboxIntermediario ? 'True' : 'False',
+            STPEDIDOPORINTEMEDIARIO: (checkboxIntermediario?.checked ?? checkboxIntermediario === true) ? 'True' : 'False',
         }
         try {
          
@@ -592,19 +655,22 @@ export const useIncluirProduto = ({
 
             await post('/log-web', postData);
 
-            Swal.fire({
+            await Swal.fire({
                 icon: 'success',
-                title: `Item Incluido no Pedido: ${idResumoPedido} com Sucesso!`,
+                title: `Item Editado no Pedido: ${idResumoPedido} com Sucesso!`,
                 showConfirmButton: false,
                 timer: 3000,
                 customClass: {
-                    container: 'custom-swal',   
+                    container: 'custom-swal',
                 },
             });
 
             const responseUltimoPedido = await get(`/lista-detalhe-pedidos?idPedido=${idResumoPedido}&somenteGradeAtiva=True`);
             setDadosPedidoAtual(responseUltimoPedido.data);
             setDadosDetalhePedido(responseUltimoPedido.data);
+
+            // legado: $('#addprodutospedido').modal('hide')
+            handleClose?.();
             return response.data;
         } catch (error) {
             
@@ -622,7 +688,7 @@ export const useIncluirProduto = ({
             Swal.fire({
                 icon: 'error',
                 title: 'Erro',
-                text: 'Erro ao alterar produto no pedido.',
+                text: 'Erro ao tentar editar os dados!',
                 customClass: {
                     container: 'custom-swal',   
                 },
@@ -679,6 +745,10 @@ export const useIncluirProduto = ({
         setRedeSocialSelecionada,
         vrBruto,
         setVrBruto,
+        percIpi,
+        setPercIpi,
+        percEncargos,
+        setPercEncargos,
         percDescontoI,
         setPercDescontoI,
         percDescontoII,
@@ -732,6 +802,9 @@ export const useIncluirProduto = ({
         setTamanhoUnicoId,
         stTransformado,
         setStTransformado,
+        // legado: reposição bloqueia descrição/ref/selects; transformado bloqueia tudo exceto ref, qtd, caixa, bruto, descontos, líquido e grade
+        bloquearCamposReposicao: stReposicao === 'True',
+        bloquearCamposTransformado: stTransformado === 'True',
         gradeDetalhes,
         preencherGradeEdicao,
         onSubmit,

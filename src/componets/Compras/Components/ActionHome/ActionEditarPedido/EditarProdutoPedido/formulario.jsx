@@ -6,7 +6,7 @@ import { ButtonTypeModal } from "../../../../../Buttons/ButtonTypeModal";
 import { useForm, Controller } from "react-hook-form";
 import { schema } from "./schema/useEditarProdutoSchema";
 import FormField from "../../../../../Formularios/FormField";
-import { formatarMoeda, formatMoeda } from "../../../../../../utils/formatMoeda";
+import { mascaraValor } from "../../../../../../utils/mascaraValor";
 import { SelectList } from "../../../../../Buttons/menuList";
  
 
@@ -119,20 +119,40 @@ export const FormularioEditarProdutoPedido = ({
         setStReposicao,
         isDiversos,
         getInputStateGrade,
+        bloquearCamposReposicao,
+        bloquearCamposTransformado,
+        percIpi,
+        setPercIpi,
+        percEncargos,
+        setPercEncargos,
         onSubmit,
-    } = useIncluirProduto({ 
-        usuarioLogado, 
-        optionsModulos, 
-        dadosDetalhePedido, 
-        setDadosDetalhePedido, 
-        dadosDetalheGradePedido, 
-        dadosPedidosDetalhe, 
-        dadosVisualizarPedido, 
+    } = useIncluirProduto({
+        usuarioLogado,
+        optionsModulos,
+        dadosDetalhePedido,
+        setDadosDetalhePedido,
+        dadosDetalheGradePedido,
+        dadosPedidosDetalhe,
+        dadosVisualizarPedido,
         checkboxIntermediario,
-        handleClickEditarPedido 
+        handleClickEditarPedido,
+        handleClose
     });
-    
+
     const distribuicao = calcularDistribuicao();
+
+    // Regras de bloqueio do legado (retornoEditarItemPedido)
+    const bloquearCadastroProduto = bloquearCamposReposicao || bloquearCamposTransformado;
+
+    // Campos de valor recalculados no legado via atualiza_valor_QtdUnit(): aplica a máscara pt-BR e recalcula
+    // mascaraValor removendo zeros à esquerda ("0,005" → "0,05" em vez de "00,05")
+    const mascararValor = (texto) => mascaraValor(String(texto).replace(/\D/g, '').replace(/^0+(?=\d{3})/, ''));
+
+    const handleChangeValorCalculado = (campo, setter) => (e) => {
+        const valor = mascararValor(e.target.value);
+        setter(valor);
+        atualiza_valor_QtdUnit({ [campo]: valor });
+    };
 
     const handleValidatedSubmit = async () => {
         try {
@@ -393,7 +413,7 @@ export const FormularioEditarProdutoPedido = ({
                                         onChange={(e) => setDescricaoProduto(e.target.value)}
                                         errors={errors}
                                         clearErrors={clearErrors}
-                                        
+                                        readOnly={bloquearCadastroProduto}
                                     />
 
                                 )}
@@ -414,7 +434,7 @@ export const FormularioEditarProdutoPedido = ({
                                         label={"VR Custo"}
                                         name="vrHojeCusto"
                                         type="text"
-                                        value={formatMoeda(vrCusto)}
+                                        value={vrCusto}
                                         onChange={(e) => setVrCusto(e.target.value)}
                                         errors={errors}
                                         clearErrors={clearErrors}
@@ -432,7 +452,7 @@ export const FormularioEditarProdutoPedido = ({
                                         label={"VR Venda"}
                                         name="vrVendaHoje"
                                         type="text"
-                                        value={formatMoeda(vrVenda)}
+                                        value={vrVenda}
                                         onChange={(e) => setVrVenda(e.target.value)}
                                         errors={errors}
                                         clearErrors={clearErrors}
@@ -456,8 +476,9 @@ export const FormularioEditarProdutoPedido = ({
                                         type="text"
                                         value={quantidade}
                                         onChange={(e) => {
-                                            setQuantidade(e.target.value);
-                                            atualiza_valor_QtdUnit();
+                                            const val = e.target.value.replace(/\D/g, '');
+                                            setQuantidade(val);
+                                            atualiza_valor_QtdUnit({ quantidade: val });
                                         }}
 
                                         errors={errors}
@@ -476,7 +497,7 @@ export const FormularioEditarProdutoPedido = ({
                                         name="qtdCaixa"
                                         type="text"
                                         value={quantidadeCaixa}
-                                        onChange={(e) => setQuantidadeCaixa(e.target.value)}
+                                        onChange={(e) => setQuantidadeCaixa(e.target.value.replace(/\D/g, ''))}
                                         errors={errors}
                                         clearErrors={clearErrors}
                                     />
@@ -497,7 +518,7 @@ export const FormularioEditarProdutoPedido = ({
                                         onChange={(e) => setReferencia(e.target.value)}
                                         errors={errors}
                                         clearErrors={clearErrors}
-                                        
+                                        readOnly={bloquearCamposReposicao}
                                     />
                                 )}
                             />
@@ -515,6 +536,7 @@ export const FormularioEditarProdutoPedido = ({
                                     }
                                 })}
                                 onChange={(e) => setFabricanteSelecionado(e)}
+                                isDisabled={bloquearCadastroProduto}
                             />
                         </div>
                     </div>
@@ -533,7 +555,7 @@ export const FormularioEditarProdutoPedido = ({
                                     }
                                 })}
                                 onChange={(e) => setUnidadeSelecionada(e)}
-                                
+                                isDisabled={bloquearCadastroProduto}
                             />
                         </div>
                         <div className="col-sm-4 col-xl-4">
@@ -545,6 +567,7 @@ export const FormularioEditarProdutoPedido = ({
                                 menuHeaderTitle={"Selecione"}
                                 menuHeaderStyle={menuHeaderStyle}
                                 onChange={(e) => setCorSelecionada(e)}
+                                isDisabled={bloquearCadastroProduto}
                                 getOptionDisabled={(option) => !!option.isDisabled}
                                 styles={{
                                     option: (base, state) => ({
@@ -568,6 +591,7 @@ export const FormularioEditarProdutoPedido = ({
                                 menuHeaderTitle={"Selecione"}
                                 menuHeaderStyle={menuHeaderStyle}
                                 onChange={(e) => setTipoTecidoSelecionado(e)}
+                                isDisabled={bloquearCadastroProduto}
                                 getOptionDisabled={(option) => !!option.isDisabled}
                                 styles={{
                                     option: (base, state) => ({
@@ -592,14 +616,17 @@ export const FormularioEditarProdutoPedido = ({
                             <Select
                                 id={"categoriaProduto"}
                                 value={categoriaGradeSelecionada}
-                                options={dadosGrade?.map((item) => {
+                                options={dadosCategoriaPedidoGrade?.map((item) => {
                                     return {
                                         value: item.IDCATEGORIAPEDIDO,
                                         label: `${item.TIPOPEDIDO} - ${item.DSCATEGORIAPEDIDO}`
                                     }
                                 })}
-                                onChange={(e) => setCategoriaGradeSelecionada(e)}
-                               
+                                onChange={(e) => {
+                                    setCategoriaGradeSelecionada(e);
+                                    setQuantidadePorTamanho({});
+                                }}
+                                isDisabled={bloquearCadastroProduto}
                             />
 
                         </div>
@@ -612,7 +639,11 @@ export const FormularioEditarProdutoPedido = ({
                                 options={formatSelectGroup(dadosSubGrupoProduto)}
                                 menuHeaderTitle={"Selecione"}
                                 menuHeaderStyle={menuHeaderStyle}
-                                onChange={(e) => setEstruturaSelecionada(e)}
+                                onChange={(e) => {
+                                    setEstruturaSelecionada(e);
+                                    setEstiloSelecionado('');
+                                }}
+                                isDisabled={bloquearCadastroProduto}
                                 styles={{
                                     option: (base) => ({
                                         ...base,
@@ -633,7 +664,7 @@ export const FormularioEditarProdutoPedido = ({
                                     }
                                 })}
                                 onChange={(e) => setEstiloSelecionado(e)}
-                      
+                                isDisabled={bloquearCadastroProduto}
                             />
 
                         </div>
@@ -653,7 +684,7 @@ export const FormularioEditarProdutoPedido = ({
                                     }
                                 })}
                                 onChange={(e) => setCategoriaSelecionada(e)}
-                            
+                                isDisabled={bloquearCadastroProduto}
                             />
                         </div>
                         <div className="col-sm-3 col-xl-3">
@@ -669,7 +700,7 @@ export const FormularioEditarProdutoPedido = ({
                                     }
                                 })}
                                 onChange={(e) => setLocalExposicaoSelecionado(e)}
-                               
+                                isDisabled={bloquearCadastroProduto}
                             />
                         </div>
                         <div className="col-sm-3 col-xl-3">
@@ -685,6 +716,7 @@ export const FormularioEditarProdutoPedido = ({
                                     }
                                 })}
                                 onChange={(e) => setEcommerceSelecionado(e)}
+                                isDisabled={bloquearCamposTransformado}
                             />
                         </div>
                         <div className="col-sm-3 col-xl-3">
@@ -700,6 +732,7 @@ export const FormularioEditarProdutoPedido = ({
                                     }
                                 })}
                                 onChange={(e) => setRedeSocialSelecionada(e)}
+                                isDisabled={bloquearCamposTransformado}
                             />
                         </div>
                     </div>
@@ -715,14 +748,46 @@ export const FormularioEditarProdutoPedido = ({
                                         label={"VR Bruto"}
                                         name="vrBrutoProduto"
                                         type="text"
-                                        value={formatMoeda(vrBruto)}
-                                        onChange={(e) => {
-                                            const val = e.target.value;
-                                            setVrBruto(val);
-                                            atualiza_valor_QtdUnit({ vrBruto: val });
-                                        }}
+                                        value={vrBruto}
+                                        onChange={handleChangeValorCalculado('vrBruto', setVrBruto)}
                                         errors={errors}
                                         clearErrors={clearErrors}
+                                    />
+                                )}
+                            />
+                        </div>
+                        <div className="col-sm-2 col-xl-2">
+                            <Controller
+                                name="vrIpi"
+                                control={control}
+                                render={({ field }) => (
+                                    <FormField
+                                        label={"IPI (%)"}
+                                        name="vrIpi"
+                                        type="text"
+                                        value={percIpi}
+                                        onChange={handleChangeValorCalculado('percIpi', setPercIpi)}
+                                        errors={errors}
+                                        clearErrors={clearErrors}
+                                        readOnly={bloquearCamposTransformado}
+                                    />
+                                )}
+                            />
+                        </div>
+                        <div className="col-sm-2 col-xl-2">
+                            <Controller
+                                name="vrEncargos"
+                                control={control}
+                                render={({ field }) => (
+                                    <FormField
+                                        label={"Encargos (%)"}
+                                        name="vrEncargos"
+                                        type="text"
+                                        value={percEncargos}
+                                        onChange={handleChangeValorCalculado('percEncargos', setPercEncargos)}
+                                        errors={errors}
+                                        clearErrors={clearErrors}
+                                        readOnly={bloquearCamposTransformado}
                                     />
                                 )}
                             />
@@ -737,11 +802,7 @@ export const FormularioEditarProdutoPedido = ({
                                         name="descProdI"
                                         type="text"
                                         value={percDescontoI}
-                                        onChange={(e) => {
-                                            const val = e.target.value;
-                                            setPercDescontoI(val);
-                                            atualiza_valor_QtdUnit({ percDescontoI: val });
-                                        }}
+                                        onChange={handleChangeValorCalculado('percDescontoI', setPercDescontoI)}
                                         errors={errors}
                                         clearErrors={clearErrors}
                                     />
@@ -759,11 +820,7 @@ export const FormularioEditarProdutoPedido = ({
                                         name="descProdII"
                                         type="text"
                                         value={percDescontoII}
-                                        onChange={(e) => {
-                                            const val = e.target.value;
-                                            setPercDescontoII(val);
-                                            atualiza_valor_QtdUnit({ percDescontoII: val });
-                                        }}
+                                        onChange={handleChangeValorCalculado('percDescontoII', setPercDescontoII)}
                                         errors={errors}
                                         clearErrors={clearErrors}
                                     />
@@ -780,11 +837,7 @@ export const FormularioEditarProdutoPedido = ({
                                         name="descProdIII"
                                         type="text"
                                         value={percDescontoIII}
-                                        onChange={(e) => {
-                                            const val = e.target.value;
-                                            setPercDescontoIII(val);
-                                            atualiza_valor_QtdUnit({ percDescontoIII: val });
-                                        }}
+                                        onChange={handleChangeValorCalculado('percDescontoIII', setPercDescontoIII)}
                                         errors={errors}
                                         clearErrors={clearErrors}
                                     />
@@ -801,9 +854,8 @@ export const FormularioEditarProdutoPedido = ({
                                         label={"VR Líquido"}
                                         name="vrUnitLiquidoProduto"
                                         type="text"
-                                        value={formatMoeda(vrLiquido)}
-                                        onChange={(e) => setVrLiquido(formatarMoeda(e.target.value))} 
-
+                                        value={vrLiquido}
+                                        onChange={(e) => setVrLiquido(mascararValor(e.target.value))}
                                         errors={errors}
                                         clearErrors={clearErrors}
                                     />
@@ -820,13 +872,16 @@ export const FormularioEditarProdutoPedido = ({
                                         label={"VR Sugerido"}
                                         name="vrUnitSugeridoProduto"
                                         type="text"
-                                        value={formatMoeda(vrSugerido)}
+                                        value={vrSugerido}
                                         onChange={(e) => {
-                                            setVrSugerido(formatarMoeda(e.target.value));
-                                            setVrSugerigoFixo(e.target.value); 
+                                            // legado: o valor digitado vira o "sugerido fixo" e não é mais recalculado (2,5x)
+                                            const val = mascararValor(e.target.value);
+                                            setVrSugerido(val);
+                                            setVrSugerigoFixo(val);
                                         }}
                                         errors={errors}
                                         clearErrors={clearErrors}
+                                        readOnly={bloquearCamposTransformado}
                                     />
                                 )}
                             />
@@ -844,8 +899,8 @@ export const FormularioEditarProdutoPedido = ({
                                         label={"VR Total"}
                                         name="vrTotalProduto"
                                         type="text"
-                                        value={formatMoeda(vrTotal)}
-                                        onChange={(e) => setVrTotal(formatarMoeda(e.target.value))}
+                                        value={vrTotal}
+                                        onChange={(e) => setVrTotal(mascararValor(e.target.value))}
                                         readOnly
                                         errors={errors}
                                         clearErrors={clearErrors}
@@ -866,6 +921,7 @@ export const FormularioEditarProdutoPedido = ({
                                         onChange={(e) => setObservacao(e.target.value)}
                                         errors={errors}
                                         clearErrors={clearErrors}
+                                        readOnly={bloquearCamposTransformado}
                                     />
                                 )}
                             />

@@ -557,7 +557,7 @@ export const useIncluirProduto = ({
         const rs = optionsReposicao.find(o => String(o.value) === String(produto.STREDESOCIAL));
         setRedeSocialSelecionada(rs ? { value: rs.value, label: rs.label } : null);
     };
-
+    
  
     const onSubmit = async () => {
         if (stReposicao == 'False') {
@@ -655,7 +655,7 @@ export const useIncluirProduto = ({
             IDPRODUTO: idProduto ? idProduto : '',
             IDRESPCADASTRO: parseInt(usuarioLogado?.id),
             GRADE: grade,
-            STPEDIDOPORINTEMEDIARIO: checkboxIntermediario ? 'True' : 'False',
+            STPEDIDOPORINTEMEDIARIO: (checkboxIntermediario?.checked ?? checkboxIntermediario === true) ? 'True' : 'False',
         }
         try {
          

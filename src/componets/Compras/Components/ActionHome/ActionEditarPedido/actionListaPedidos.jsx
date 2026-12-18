@@ -12,10 +12,10 @@ import { jsPDF } from 'jspdf';
 import 'jspdf-autotable';
 import * as XLSX from 'xlsx';
 import { toFloat } from '../../../../../utils/toFloat';
-import { get } from '../../../../../api/funcRequest';
 import { useProdutoPedido } from './hook/useProdutoPedido';
 import Swal from 'sweetalert2';
-import { ActionEditarProdutoPedidoModal } from './EditarProdutoPedido/actionEditarProdutoPedidoModal';
+import { ModalItemPedido } from '../../ItemPedido/ModalItemPedido';
+import { MODO_ITEM } from '../../ItemPedido/itemPedidoUtils';
 
  
 export const ActionListaPedidos = ({
@@ -29,13 +29,13 @@ export const ActionListaPedidos = ({
   dadosUltimosPedidos,
   checkboxIntermediario,
   idResumoPedido,
-  setIdResumoPedido
+  setIdResumoPedido,
+  pedidoParaItem
 }) => {
   const [globalFilterValue, setGlobalFilterValue] = useState('');
   const [rowSelection, setRowSelection] = useState(null);
   const [modalEditar, setModalEditar] = useState(false);
-  const [dadosPedidosDetalhe, setDadosPedidosDetalhe] = useState([]);
-  const [dadosDetalheGradePedido, setDadosDetalheGradePedido] = useState([]);
+  const [idDetalheEmEdicao, setIdDetalheEmEdicao] = useState(null);
   const dataTableRef = useRef();
   const { handleAtivarCancelarProdutoPedido } = useProdutoPedido({ usuarioLogado, status, setDadosDetalhePedido, setDadosVisualizarPedido });
 
@@ -398,29 +398,10 @@ export const ActionListaPedidos = ({
 }
   ]
 
-  const handleEditarPedido = async (IDDETPEDIDO) => {
-    try {
-
-      const response = await get(`/lista-detalhe-pedidos?idDetalhePedido=${IDDETPEDIDO}`)
-      const responseDetalheGrade = await get(`/lista-detalhe-pedidos-grade?idDetalhePedido=${IDDETPEDIDO}`)
-      if (response.data && responseDetalheGrade.data) {
-        setDadosDetalheGradePedido(response.data)
-        setDadosPedidosDetalhe(responseDetalheGrade.data)
-      } else {
-        Swal.fire({
-          icon: 'error',
-          title: 'Erro',
-          text: 'Não foi possível obter os detalhes do pedido para edição.',
-        })
-      }
-    } catch (error) {
-      console.log(error, "não foi possivel pegar os dados da tabela ")
-    }
-  }
-
-  const handleClickEditarPedido = async (row) => {
+  // O modal busca o item e a grade sozinho a partir do id
+  const handleClickEditarPedido = (row) => {
     if (row.IDDETPEDIDO) {
-      handleEditarPedido(row.IDDETPEDIDO)
+      setIdDetalheEmEdicao(row.IDDETPEDIDO)
       setModalEditar(true)
     }
   }
@@ -483,19 +464,14 @@ export const ActionListaPedidos = ({
         </div>
       </div>
 
-      <ActionEditarProdutoPedidoModal
+      <ModalItemPedido
+        modo={MODO_ITEM.EDITAR}
         show={modalEditar}
-        handleClose={() => setModalEditar(false)}
+        onFechar={() => setModalEditar(false)}
         usuarioLogado={usuarioLogado}
-        optionsModulos={optionsModulos}
-        dadosDetalheGradePedido={dadosDetalheGradePedido}
-        dadosPedidosDetalhe={dadosPedidosDetalhe}
-        dadosDetalhePedido={dadosDetalhePedido}
-        setDadosDetalhePedido={setDadosDetalhePedido}
-        dadosVisualizarPedido={dadosVisualizarPedido}
-        dadosUltimosPedidos={dadosUltimosPedidos}
-        checkboxIntermediario={checkboxIntermediario}
-        handleClickEditarPedido={handleClickEditarPedido}
+        pedido={pedidoParaItem}
+        idDetalhePedido={idDetalheEmEdicao}
+        onSalvo={setDadosDetalhePedido}
       />
     </Fragment>
   )

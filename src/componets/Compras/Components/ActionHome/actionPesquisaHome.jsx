@@ -9,11 +9,10 @@ import { ButtonType } from "../../../Buttons/ButtonType";
 import { ActionListaPedidos } from "./actionListaPedidos";
 import { ActionPDFPedidoResumido } from "./comprasActionPDFPedidoResumido";
 import { ActionPDFPedidoDetalhado } from "./comprasActionPDFPedidoDetalhado";
-import { animacaoCarregamento, fecharAnimacaoCarregamento } from "../../../../utils/animationCarregamento";
+import { animacaoCarregamento, fecharAnimacaoCarregamento, foiCancelado } from "../../../../utils/animationCarregamento";
 import { useQuery } from "react-query";
 import { ActionEditarPedido } from "./ActionEditarPedido/actionEditarPedido";
 import { ActionVisualizarPedido } from "./ActionVisualizar/actionVisualizarPedido";
- 
 
 
 export const ActionPesquisaHome = ({ usuarioLogado, ID, menuFilhoAtual }) => {
@@ -40,7 +39,6 @@ export const ActionPesquisaHome = ({ usuarioLogado, ID, menuFilhoAtual }) => {
     setDataPesquisaFim(dataFinal);
   }, [])
 
-
   const { data: optionsModulos = [], error: errorModulos, isLoading: isLoadingModulos, refetch: refetchModulos } = useQuery(
     ['menus-usuario-excecao', menuFilhoAtual?.ID],
     async () => {
@@ -48,7 +46,7 @@ export const ActionPesquisaHome = ({ usuarioLogado, ID, menuFilhoAtual }) => {
 
       return response.data;
     },
-    { enabled: Boolean(usuarioLogado?.id && menuFilhoAtual?.ID), staleTime: 5 * 60 * 1000, }
+    { enabled: Boolean(usuarioLogado?.id), staleTime: 60 * 60 * 1000, }
   );
 
   const { data: dadosFonecedores = [], error: errorFornecedor, isLoading: isLoadingFornecedo } = useQuery(
@@ -92,32 +90,41 @@ export const ActionPesquisaHome = ({ usuarioLogado, ID, menuFilhoAtual }) => {
   );
 
   const fetchListaPedidos = async () => {
-    const urlBase = `/lista-pedidos?dataPesquisaInicio=${dataPesquisaInicio}&dataPesquisaFim=${dataPesquisaFim}&idFornPesquisa=${fornecedorSelecionado}&idMarcaPesquisa=${marcaSelecionada}&NuPedidoPesquisa=${numeroPedido}`;
+    // Mesmos filtros do legado (pesq_pedidos): fornecedor, marca, fabricante, comprador e nº pedido
+    const nuPedido = String(numeroPedido || '').trim();
+    const stRelacao = nuPedido.length > 0;
+    const urlBase = `/lista-pedidos?pageSize=500&dataPesquisaInicio=${dataPesquisaInicio}&dataPesquisaFim=${dataPesquisaFim}&idFornecedor=${fornecedorSelecionado || ''}&idMarca=${marcaSelecionada || ''}&idFabricante=${fabricanteSelecionado || ''}&idComprador=${compradorSelecionado || ''}&idPedido=${nuPedido}&stRelacao=${stRelacao}`;
     let urlApi = urlBase.includes('?') ? urlBase : urlBase + '?';
     urlApi = urlApi.replace('&page=1', '').replace('page=1', '')
-    try {
-      animacaoCarregamento('Carregando dados...', true);
+    const controller = new AbortController();
+    let allData = [];
+      try {
+      animacaoCarregamento('Carregando dados...', true, true, () => controller.abort());
 
       const primeiraPagina = 1;
-      const primeiraResposta = await get(`${urlApi}&page=${primeiraPagina}`);
+      const primeiraResposta = await get(`${urlApi}&page=${primeiraPagina}`, { signal: controller.signal });
       const page = primeiraResposta.page || primeiraPagina;
       const pageSize = primeiraResposta.pageSize || 1000;
       const totalRows = primeiraResposta.rows || primeiraResposta.data?.length || 0;
       const totalPages = Math.ceil(totalRows / pageSize);
 
-      let allData = [...(primeiraResposta.data || [])];
+      allData = [...(primeiraResposta.data || [])];
 
       if (totalPages > 1) {
         for (let currentPage = 2; currentPage <= totalPages; currentPage++) {
-          animacaoCarregamento(`Página ${currentPage} de ${totalPages}`, true);
-          const responsePage = await get(`${urlApi}&page=${currentPage}`);
+          if (foiCancelado()) break;
+          animacaoCarregamento(`Página ${currentPage} de ${totalPages}`, true, true);
+          const responsePage = await get(`${urlApi}&page=${currentPage}`, { signal: controller.signal });
           allData.push(...(responsePage.data || []));
         }
       }
 
       return allData;
     } catch (error) {
-      console.error('Erro ao buscar dados da api:', error);
+      if (error.code === 'ERR_CANCELED') {
+        return allData;
+      }
+      console.error('Erro ao buscar dados:', error);
       throw error;
     } finally {
       fecharAnimacaoCarregamento();
@@ -125,7 +132,7 @@ export const ActionPesquisaHome = ({ usuarioLogado, ID, menuFilhoAtual }) => {
   };
 
   const { data: dadosPedidos = [], error: errorPedidos, isLoading: isLoadingPedidos, refetch: refetchListaPedidos } = useQuery(
-    ['lista-pedidos', ],
+    ['lista-pedidos',],
     () => fetchListaPedidos(),
     { enabled: true, staleTime: 60 * 60 * 1000 }
   )
@@ -134,29 +141,35 @@ export const ActionPesquisaHome = ({ usuarioLogado, ID, menuFilhoAtual }) => {
     const urlBase = `/listaPedidosDetalhado?dataPesquisaInicio=${dataPesquisaInicio}&dataPesquisaFim=${dataPesquisaFim}&idFornecedor=${fornecedorSelecionado}&idMarca=${marcaSelecionada}&idPedido=${numeroPedido}`;
     let urlApi = urlBase.includes('?') ? urlBase : urlBase + '?';
     urlApi = urlApi.replace('&page=1', '').replace('page=1', '')
-    try {
-      animacaoCarregamento('Carregando dados...', true);
+     const controller = new AbortController();
+    let allData = [];
+      try {
+      animacaoCarregamento('Carregando dados...', true, true, () => controller.abort());
 
       const primeiraPagina = 1;
-      const primeiraResposta = await get(`${urlApi}&page=${primeiraPagina}`);
+      const primeiraResposta = await get(`${urlApi}&page=${primeiraPagina}`, { signal: controller.signal });
       const page = primeiraResposta.page || primeiraPagina;
       const pageSize = primeiraResposta.pageSize || 1000;
       const totalRows = primeiraResposta.rows || primeiraResposta.data?.length || 0;
       const totalPages = Math.ceil(totalRows / pageSize);
 
-      let allData = [...(primeiraResposta.data || [])];
+      allData = [...(primeiraResposta.data || [])];
 
       if (totalPages > 1) {
         for (let currentPage = 2; currentPage <= totalPages; currentPage++) {
-          animacaoCarregamento(`Página ${currentPage} de ${totalPages}`, true);
-          const responsePage = await get(`${urlApi}&page=${currentPage}`);
+          if (foiCancelado()) break;
+          animacaoCarregamento(`Página ${currentPage} de ${totalPages}`, true, true);
+          const responsePage = await get(`${urlApi}&page=${currentPage}`, { signal: controller.signal });
           allData.push(...(responsePage.data || []));
         }
       }
 
       return allData;
     } catch (error) {
-      console.error('Erro ao buscar dados da api:', error);
+      if (error.code === 'ERR_CANCELED') {
+        return allData;
+      }
+      console.error('Erro ao buscar dados:', error);
       throw error;
     } finally {
       fecharAnimacaoCarregamento();
@@ -164,7 +177,7 @@ export const ActionPesquisaHome = ({ usuarioLogado, ID, menuFilhoAtual }) => {
   };
 
   const { data: dadosPedidosDetalhados = [], error: errorPedidosDetalhados, isLoading: isLoadingPedidosDetalhados, refetch: refetchListaPedidosDetalhados } = useQuery(
-    ['listaPedidosDetalhado', ],
+    ['listaPedidosDetalhado',],
     () => fetchListaPedidosDetalhados(),
     { enabled: false, staleTime: 60 * 60 * 1000, }
   )
@@ -174,7 +187,7 @@ export const ActionPesquisaHome = ({ usuarioLogado, ID, menuFilhoAtual }) => {
     setActionListaPedidos(true);
     refetchListaPedidos();
   }
-  
+
   const handleClickRelatorioResumido = () => {
     setActionPedidoResumido(true);
     setActionListaPedidos(false);
@@ -190,7 +203,7 @@ export const ActionPesquisaHome = ({ usuarioLogado, ID, menuFilhoAtual }) => {
     refetchListaPedidosDetalhados();
   }
 
-  
+
   return (
     <Fragment>
 
@@ -328,7 +341,7 @@ export const ActionPesquisaHome = ({ usuarioLogado, ID, menuFilhoAtual }) => {
         </Fragment>
       )}
 
-      
+
       {actionPedidoResumido && (
         <ActionPDFPedidoResumido dadosPedidos={dadosPedidos} />
       )}
@@ -353,7 +366,7 @@ export const ActionPesquisaHome = ({ usuarioLogado, ID, menuFilhoAtual }) => {
           setActionHome={setActionHome}
         />
       )}
-     
+
       {actionVisualizarPedido && (
 
         <ActionVisualizarPedido

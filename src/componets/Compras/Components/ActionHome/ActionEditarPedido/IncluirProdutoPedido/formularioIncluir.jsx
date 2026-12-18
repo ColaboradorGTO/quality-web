@@ -136,7 +136,7 @@ export const FormularioIncluirProdutoPedido = ({
         checkboxIntermediario,
         handleClickEditarPedido
     });
-
+        console.log(descricaoProduto, 'descricao do produto')
     const distribuicao = calcularDistribuicao();
 
     const handleValidatedSubmit = async () => {

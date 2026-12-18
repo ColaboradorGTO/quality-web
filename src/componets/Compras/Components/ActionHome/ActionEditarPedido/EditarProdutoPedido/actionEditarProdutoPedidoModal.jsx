@@ -17,9 +17,11 @@ export const ActionEditarProdutoPedidoModal = ({
   checkboxIntermediario,
   handleClickEditarPedido
 }) => {
-  const stReposicao = dadosVisualizarPedido?.[0]?.STREPOSICAO;
-  const tipoCategoriaPedido = dadosVisualizarPedido?.[0]?.TIPOCATEGORIAPEDIDO || dadosVisualizarPedido?.[0]?.TIPOPEDIDO || "tipoPedido";
-  const idResumoPedido = dadosVisualizarPedido?.[0]?.IDPEDIDO;
+  // legado (retornoEditarItemPedido): título usa STREPOSICAO, TIPOPEDIDO e IDPEDIDO do item editado
+  const itemEdicao = dadosDetalheGradePedido?.[0];
+  const stReposicao = itemEdicao?.STREPOSICAO ?? dadosVisualizarPedido?.[0]?.STREPOSICAO;
+  const tipoCategoriaPedido = itemEdicao?.TIPOPEDIDO || dadosVisualizarPedido?.[0]?.TIPOCATEGORIAPEDIDO || dadosVisualizarPedido?.[0]?.TIPOPEDIDO || "";
+  const idResumoPedido = itemEdicao?.IDPEDIDO ?? dadosVisualizarPedido?.[0]?.IDPEDIDO;
 
   return (
 
