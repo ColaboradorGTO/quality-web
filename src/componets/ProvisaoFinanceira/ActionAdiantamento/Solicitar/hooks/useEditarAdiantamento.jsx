@@ -360,6 +360,7 @@ export const useEditarAdiantamento = ({
             UNIDADENEGOCIO: unidadeNegocio,
             CENTROCUSTO: centroCusto,
             DTPAGAMENTO: dtPagamento,
+            STFIMSOLICITACAO: 'True',
             STATIVO: 'True',
         }
 

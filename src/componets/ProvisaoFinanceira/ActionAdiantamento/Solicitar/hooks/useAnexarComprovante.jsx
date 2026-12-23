@@ -119,7 +119,7 @@ export const useAnexarPagamento = ({
         } catch (error) {
             console.error('Erro ao buscar detalhes do adiantamento:', error);
         }
-        console.log(detalhe, 'detalhe')
+        
         if (!detalhe) {
             Swal.fire({
                 position: 'center',
@@ -170,6 +170,7 @@ export const useAnexarPagamento = ({
             UNIDADENEGOCIO: detalhe?.UNIDADENEGOCIO,
             CENTROCUSTO: detalhe?.CENTROCUSTO,
             DTPAGAMENTO: detalhe?.DTPAGAMENTO,
+            STFIMSOLICITACAO: 'False',
             STATIVO: 'True',
         }
 
@@ -284,7 +285,7 @@ export const useAnexarPagamento = ({
             FORMAPAGAMENTO: pagamento?.FORMAPAGAMENTO || '',
             ANEXOCOMPROVANTE: pagamento?.ANEXOCOMPROVANTE || '',
             DSOBSERVACAO: motivo,
-            STATUS: 'PAGAMENTO RECUSADO',
+            STPAGAMENTO: 'PAGAMENTO RECUSADO',
             IDUSUARIOCRIACAO: usuarioLogado?.id
         }
 

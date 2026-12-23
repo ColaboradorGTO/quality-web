@@ -4,7 +4,10 @@ import { get, post } from "../../../../../api/funcRequest";
 import Swal from "sweetalert2";
 import { registrarLogAuditoria } from "../../../../../services/auditLog";
 
-const DIAS_LIMITE_PENDENCIA = 25;
+// Avisa o solicitante quando faltam até X dias (ou já venceu) o fim da prestação de contas (DTFIMSOLICITACAO)
+const DIAS_ANTECEDENCIA_ALERTA = 10;
+// Status em que não há pendência de nota fiscal
+const STATUS_SEM_PENDENCIA = ['AGUARDANDO FINANCEIRO', 'REPROVADO', 'PAGAMENTO RECUSADO'];
 const INTERVALO_MONITORAMENTO = 30 * 60 * 1000; // 30 minutos
 const INTERVALO_ALERTA = 30 * 60 * 1000; // intervalo mínimo entre exibições do alerta
 
@@ -30,19 +33,37 @@ const converterData = (data) => {
     return isNaN(dt.getTime()) ? null : dt;
 };
 
-const diasDesde = (data) => {
-    const dtPagamento = converterData(data);
-    if (!dtPagamento) return null;
+// Dias que faltam até a data (negativo quando já venceu)
+const diasAte = (data) => {
+    const dtFim = converterData(data);
+    if (!dtFim) return null;
     const hoje = new Date();
     hoje.setHours(0, 0, 0, 0);
-    dtPagamento.setHours(0, 0, 0, 0);
-    return Math.floor((hoje - dtPagamento) / (1000 * 60 * 60 * 24));
+    dtFim.setHours(0, 0, 0, 0);
+    return Math.round((dtFim - hoje) / (1000 * 60 * 60 * 24));
 };
 
+const formatarData = (data) => {
+    const dt = converterData(data);
+    return dt ? dt.toLocaleDateString('pt-BR') : '';
+};
+
+const descreverPrazo = (dias) => {
+    if (dias === null) return '';
+    if (dias > 0) return `restam <b>${dias}</b> dia(s)`;
+    if (dias === 0) return 'vence <b>hoje</b>';
+    return `vencido há <b>${Math.abs(dias)}</b> dia(s)`;
+};
+
+// Pendência: nota fiscal/termo ainda não anexados e o fim da prestação de contas (DTFIMSOLICITACAO) está próximo ou vencido
 const ehPendente = (item) => {
     if (item.STATIVO != 'True') return false;
-    const dias = diasDesde(item.DTPAGAMENTO);
-    return dias !== null && dias >= DIAS_LIMITE_PENDENCIA;
+    if (item.STFIMSOLICITACAO == 'False') return false; // solicitante já finalizou
+    if (STATUS_SEM_PENDENCIA.includes(item.STATUS)) return false;
+    if (String(item.ANEXONOTAFISCAL || '').trim() !== '') return false; // nota fiscal ou termo assinado já anexado
+
+    const diasRestantes = diasAte(item.DTFIMSOLICITACAO);
+    return diasRestantes !== null && diasRestantes <= DIAS_ANTECEDENCIA_ALERTA;
 };
 
 export const usePendenciaAdiantamento = ({
@@ -116,7 +137,7 @@ export const usePendenciaAdiantamento = ({
         swalAberto.current = true;
 
         const listaHtml = adiantamentosPendentes
-            .map(item => `<li>Adiantamento <b>${item.DESCRICAO}</b> — pago há <b>${diasDesde(item.DTPAGAMENTO)}</b> dias</li> </b> Após o prazo final de 35 dias, seu usuário será bloqueado para novas solicitações, regularize suas pendências para evitar o bloqueio.`)
+            .map(item => `<li>Adiantamento <b>${item.DESCRICAO}</b> — prazo final da prestação de contas em <b>${formatarData(item.DTFIMSOLICITACAO)}</b> (${descreverPrazo(diasAte(item.DTFIMSOLICITACAO))})</li>`)
             .join('');
 
         const { value: accept } = await Swal.fire({
@@ -124,8 +145,9 @@ export const usePendenciaAdiantamento = ({
             icon: 'warning',
             html: `
                 ${usuarioLogado?.NOFUNCIONARIO || ''}, </br> 
-                você possui adiantamento(s) com pagamento há ${DIAS_LIMITE_PENDENCIA} dias ou mais sem nota fiscal:
+                você possui adiantamento(s) sem nota fiscal com o prazo final da prestação de contas vencendo em até ${DIAS_ANTECEDENCIA_ALERTA} dias:
                 <ul style="text-align: left; margin-top: 10px;">${listaHtml}</ul>
+                Após o prazo final, seu usuário será bloqueado para novas solicitações. Regularize suas pendências para evitar o bloqueio.
             `,
             input: 'checkbox',
             inputValue: 0,

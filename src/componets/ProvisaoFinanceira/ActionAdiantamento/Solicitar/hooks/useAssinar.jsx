@@ -244,6 +244,7 @@ export const useAssinar = ({
             UNIDADENEGOCIO: detalhe?.UNIDADENEGOCIO,
             CENTROCUSTO: detalhe?.CENTROCUSTO,
             DTPAGAMENTO: detalhe?.DTPAGAMENTO,
+            STFIMSOLICITACAO: 'False',
             STATIVO: 'True',
         }
 

@@ -65,6 +65,7 @@ export const useAutorizarPagamento = ({
     const [unidadeNegocio, setUnidadeNegocio] = useState('')
     const [centroCusto, setCentroCusto] = useState('')
     const [dtPagamento, setDtPagamento] = useState('')
+    const [dtPrestacaoContas, setDtPrestacaoContas] = useState('')
 
     // STATES PAGAMENTO
     const [valorPagamento, setValorPagamento] = useState('')
@@ -108,7 +109,11 @@ export const useAutorizarPagamento = ({
             setAnexoComprovante(dadosDetalhePagamento[0]?.ANEXOCOMPROVANTE)
             const statusEncontrada = optionsStatus.find(item => item.value == (dadosDetalhePagamento[0]?.STPAGAMENTO || dadosDetalheAdiantamento[0]?.STATUS))
             setStatusPagamento(statusEncontrada ?? null)
-            
+            // Data fim da prestação de contas definida no pagamento (DTFIMSOLICITACAO)
+            setDtPrestacaoContas(
+                formatarDataInput(dadosDetalhePagamento[0]?.DTFIMSOLICITACAO || dadosDetalheAdiantamento[0]?.DTFIMSOLICITACAO)
+            )
+
         }
     }, [dadosDetalheAdiantamento, dadosDetalhePagamento])
 
@@ -287,6 +292,7 @@ export const useAutorizarPagamento = ({
             IDADIANTAMENTO: dadosDetalheAdiantamento?.[0]?.IDADIANTAMENTO,
             VLPAGAMENTO: parseFloat(valorPagamento),
             DATAPAGAMENTO: dataPagamento,
+            DTFIMSOLICITACAO: dtPrestacaoContas || null,
             FORMAPAGAMENTO: formaPagamento?.value || '',
             ANEXOCOMPROVANTE: anexoComprovante,
             DSOBSERVACAO: observacao,
@@ -427,6 +433,8 @@ export const useAutorizarPagamento = ({
         setStatusPagamento,
         razaoSocial,
         setRazaoSocial,
+        dtPrestacaoContas, 
+        setDtPrestacaoContas,
         optionsFormaPagamento,
         optionsStatus,
         optionsEmpresas,

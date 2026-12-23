@@ -166,6 +166,9 @@ export const ActionListaAdiantamento = ({
     XLSX.writeFile(workbook, 'adiantamento_departamento.xlsx');
   };
 
+   const isTermoAssinado = (row) =>
+    String(row?.ANEXONOTAFISCAL || '').trim().toUpperCase() === 'TERMO ASSINADO';
+
   const dados = dadosAdiantamentos.map((item, index) => {
     let contador = index + 1;
 
@@ -195,15 +198,16 @@ export const ActionListaAdiantamento = ({
       NOMESOLICITANTE: item.NOMESOLICITANTE,
       DSJUSTIFICATIVAPAGAMENTO: item.DSJUSTIFICATIVAPAGAMENTO,
       ANEXOCOMPROVANTEPAGAMENTO: item.ANEXOCOMPROVANTEPAGAMENTO,
-      DTNASCIMENTOBENEFICIARIO: item.DTNASCIMENTOBENEFICIARIO
+      DTNASCIMENTOBENEFICIARIO: item.DTNASCIMENTOBENEFICIARIO,
+      STFIMSOLICITACAO: item.STFIMSOLICITACAO
     }
   });
 
   const colunasAdiantamentos = [
     {
-      field: 'contador',
+      field: 'IDADIANTAMENTO',
       header: 'Nº',
-      body: row => <th style={{ color: 'blue' }}>{row.contador}</th>,
+      body: row => <th style={{ color: 'blue' }}>{row.IDADIANTAMENTO}</th>,
       sortable: true,
       width: "10%"
     },
@@ -326,11 +330,11 @@ export const ActionListaAdiantamento = ({
       ),
     },
     {
-      field: 'STATUS',
+      field: 'STFIMSOLICITACAO',
       header: 'Opções',
       button: true,
       body: (row) => {
-        if(row.STATIVO == 'False') {
+        if(row.STFIMSOLICITACAO == 'False') {
           return (
             <div style={{ justifyContent: "space-between", display: 'flex' }}>
 
@@ -358,7 +362,36 @@ export const ActionListaAdiantamento = ({
                   />
 
               </div>
-              
+                <div className="p-1">
+                  <ButtonTable
+                    titleButton={"Detalhes"}
+                    cor={"primary"}
+                    Icon={GrView}
+                    iconSize={20}
+                    width="35px"
+                    height="35px"
+                    onClickButton={() => handleClickVisualizar(row)}
+                  />
+                </div>
+                 <div className="p-1">
+                  {row.STATUS !== 'AGUARDANDO FINANCEIRO' &&
+                  row.ANEXOCOMPROVANTEPAGAMENTO != null &&
+                  row.ANEXOCOMPROVANTEPAGAMENTO != '' &&
+                  row.ANEXONOTAFISCAL == '' &&
+                  (
+
+                    <ButtonTable
+                      titleButton={"Termos de Compromisso"}
+                      cor={"dark"}
+                      Icon={BsClipboard2Check}
+                      iconSize={20}
+                      width="35px"
+                      height="35px"
+                      onClickButton={() => handleClickImprimir(row)}
+                    />
+                  )}
+
+              </div>
             </div>
           )
         } else {
@@ -395,9 +428,10 @@ export const ActionListaAdiantamento = ({
                 </div>
   
                 <div className="p-1">
-                  {row.STATUS !== 'AGUARDANDO FINANCEIRO' &&
+                  {(row.STATUS === 'AGUARDANDO NOTA FISCAL' ||
+                    (row.STATUS !== 'AGUARDANDO FINANCEIRO' &&
                     row.ANEXOCOMPROVANTEPAGAMENTO != null &&
-                    row.ANEXOCOMPROVANTEPAGAMENTO != '' && 
+                    row.ANEXOCOMPROVANTEPAGAMENTO != '')) &&
                      (
                         <ButtonTable
                             titleButton={"Anexar Nota Fiscal"}
@@ -411,22 +445,24 @@ export const ActionListaAdiantamento = ({
                     )}
                 </div>
                 <div className="p-1">
-                  {row.STATUS !== 'AGUARDANDO FINANCEIRO' &&
+                       {(isTermoAssinado(row) ||
+                  row.STATUS === 'AGUARDANDO NOTA FISCAL' ||
+                  (row.STATUS !== 'AGUARDANDO FINANCEIRO' &&
                   row.ANEXOCOMPROVANTEPAGAMENTO != null &&
                   row.ANEXOCOMPROVANTEPAGAMENTO != '' &&
-                  row.ANEXONOTAFISCAL == '' &&
-                  (
+                  row.ANEXONOTAFISCAL == '')) &&
+                (
 
-                    <ButtonTable
-                      titleButton={"Termos de Compromisso"}
-                      cor={"dark"}
-                      Icon={BsClipboard2Check}
-                      iconSize={20}
-                      width="35px"
-                      height="35px"
-                      onClickButton={() => handleClickImprimir(row)}
-                    />
-                  )}
+                  <ButtonTable
+                    titleButton={"Termos de Compromisso"}
+                    cor={"dark"}
+                    Icon={BsClipboard2Check}
+                    iconSize={20}
+                    width="35px"
+                    height="35px"
+                    onClickButton={() => handleClickImprimir(row)}
+                  />
+                )}
 
               </div>
               <div className="p-1">
@@ -960,3 +996,4 @@ export const ActionListaAdiantamento = ({
     </Fragment>
   )
 }
+

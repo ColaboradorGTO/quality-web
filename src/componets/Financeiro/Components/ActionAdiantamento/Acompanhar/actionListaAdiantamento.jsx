@@ -20,9 +20,11 @@ import { ActionDetalhesModal } from "./DetalhesSolicitacao/actionDetalhesModal";
 import { IoMdDownload } from "react-icons/io";
 import { BASE_URL } from "../../../../../api/api";
 import { useAutorizar } from "./hooks/useAutorizar";
-import { useEditarAdiantamento } from "./hooks/useEditarAdiantamento";
 import { FaCheck } from "react-icons/fa6";
- 
+import { useEditarAdiantamento } from "./hooks/useEditarAdiantamento";
+import { BsClipboard2Check } from "react-icons/bs";
+import { ActionImprimir } from "./Termos/actionImprimir";
+
 export const ActionListaAdiantamento = ({
   dadosAdiantamentos,
   optionsModulos,
@@ -32,7 +34,7 @@ export const ActionListaAdiantamento = ({
   const [rowSelection, setRowSelection] = useState(null);
   const [dadosDetalheAdiantamento, setDadosDetalheAdiantamento] = useState([]);
   const [dadosDetalhePagamento, setDadosDetalhePagamento] = useState([]);
-  const [modalEditarVisivel, setModalEditarVisivel] = useState(false);
+  const [modalImprimir, setModalImprimir] = useState(false);
   const [modalPagamento, setModalPagamento] = useState(false);
   const [globalFilterValue, setGlobalFilterValue] = useState('');
   const [modalDetalhesVisivel, setModaDetalhesVisivel] = useState(false);
@@ -46,6 +48,7 @@ export const ActionListaAdiantamento = ({
   const {
     onSubmit
   } = useEditarAdiantamento({optionsModulos, usuarioLogado, handleClick, dadosDetalheAdiantamento})
+  
 
   const onGlobalFilterChange = (e) => {
     setGlobalFilterValue(e.target.value);
@@ -162,6 +165,9 @@ export const ActionListaAdiantamento = ({
     };
 
 
+  const isTermoAssinado = (row) =>
+    String(row?.ANEXONOTAFISCAL || '').trim().toUpperCase() === 'TERMO ASSINADO';
+
   const dados = dadosAdiantamentos.map((item, index) => {
     let contador = index + 1;
 
@@ -200,9 +206,9 @@ export const ActionListaAdiantamento = ({
 
   const colunasExportacao = [
     {
-      field: 'contador',
+      field: 'IDADIANTAMENTO',
       header: 'Nº',
-      body: row => <th style={{ color: 'blue' }}>{row.contador}</th>,
+      body: row => <th style={{ color: 'blue' }}>{row.IDADIANTAMENTO}</th>,
       sortable: true,
       width: "10%"
     },
@@ -309,7 +315,7 @@ export const ActionListaAdiantamento = ({
             : row.STATUS == 'AGUARDANDO NOTA FISCAL' ? '#567ebb'
             : row.STATUS == 'PAGAMENTO RECUSADO' ? 'black'
             : row.STATUS == 'NOTA FISCAL EM ATRASO' ? '#FB0C06' 
-            : row.STATUS == 'AUTORIZADO' ? '#1DC9B7' 
+            :  row.STATUS == 'AUTORIZADO' ? '#1DC9B7' 
             : row.STATUS == 'NOTA FISCAL ANEXADA POR TERMO ASSINADO' ? '#FD1381' : '',
           fontWeight: 800
         }}>
@@ -344,7 +350,7 @@ export const ActionListaAdiantamento = ({
       field: 'STATIVO',
       header: 'Opções',
       button: true,
-         body: (row) => {
+      body: (row) => {
         if(row.STATIVO == 'True') {
 
           return (
@@ -421,18 +427,54 @@ export const ActionListaAdiantamento = ({
                 )}
               </div>
               <div className="p-1">
-               
+                {['PAGO', 'AUTORIZADO', 'COMPROVANTE ANEXADO', 'AGUARDANDO NOTA FISCAL', 'NOTA FISCAL ANEXADA' ].includes(row.STATUS) && (
                   <ButtonTable
-                    titleButton={"Finalizar Solicitação"}
-                    cor={"success"}
-                    Icon={FaCheck}
-                    iconSize={30}
+                    titleButton={"Exportar Orçamento"}
+                    cor={"danger"}
+                    Icon={IoMdDownload}
+                    iconSize={20}
                     width="35px"
                     height="35px"
-                    onClickButton={() => handleDesativar(row.IDADIANTAMENTO)}
-                    // disabledBTN={row.STATIVO == 'False' ?  true : false}
+                    onClickButton={() => handleNotaFiscal(row.IDADIANTAMENTO)}
                   />
-               
+                )}
+              </div>
+              <div className="p-1">
+                {(isTermoAssinado(row) ||
+                  (row.STATUS !== 'AGUARDANDO FINANCEIRO' &&
+                  row.ANEXOCOMPROVANTEPAGAMENTO != null &&
+                  row.ANEXOCOMPROVANTEPAGAMENTO != '' &&
+                  row.ANEXONOTAFISCAL == '')) &&
+                (
+
+                  <ButtonTable
+                    titleButton={"Termos de Compromisso"}
+                    cor={"dark"}
+                    Icon={BsClipboard2Check}
+                    iconSize={20}
+                    width="35px"
+                    height="35px"
+                    onClickButton={() => handleClickImprimir(row)}
+                  />
+                )}
+
+              </div>
+              <div className="p-1">
+                  {(isTermoAssinado(row) ||
+                    row.STATUS == 'NOTA FISCAL ANEXADA') &&
+                  (
+
+                    <ButtonTable
+                      titleButton={"Finalizar Solicitação"}
+                      cor={"success"}
+                      Icon={FaCheck}
+                      iconSize={30}
+                      width="35px"
+                      height="35px"
+                      onClickButton={() => handleDesativar(row.IDADIANTAMENTO)}
+                      disabledBTN={row.STATIVO == 'False' ?  true : false}
+                    />
+                  )}
               </div>
             </div>
           )
@@ -466,6 +508,36 @@ export const ActionListaAdiantamento = ({
                     />
                   )}
                 </div>
+
+                 <div className="p-1">
+                {['PAGO', 'AUTORIZADO', 'COMPROVANTE ANEXADO', 'AGUARDANDO NOTA FISCAL', 'NOTA FISCAL ANEXADA' ].includes(row.STATUS) && (
+                  <ButtonTable
+                    titleButton={"Exportar Orçamento"}
+                    cor={"danger"}
+                    Icon={IoMdDownload}
+                    iconSize={20}
+                    width="35px"
+                    height="35px"
+                    onClickButton={() => handleNotaFiscal(row.IDADIANTAMENTO)}
+                  />
+                )}
+              </div>
+
+                <div className="p-1">
+                {isTermoAssinado(row) && (
+
+                <ButtonTable
+                  titleButton={"Termos de Compromisso"}
+                  cor={"dark"}
+                  Icon={BsClipboard2Check}
+                  iconSize={20}
+                  width="35px"
+                  height="35px"
+                  onClickButton={() => handleClickImprimir(row)}
+                />
+                )} 
+
+              </div>
             </div>
           )
         }
@@ -612,6 +684,7 @@ export const ActionListaAdiantamento = ({
     }
   }
 
+const handleExportarOrcamento = () => exportarAnexo(dadosDetalheAdiantamento?.[0]?.ANEXOORCAMENTO);
 
   const handleComprovantePagamento = async (IDADIANTAMENTO) => {
     try {
@@ -717,6 +790,55 @@ export const ActionListaAdiantamento = ({
       })
     }
   };
+
+   const handleImprimir = async (IDADIANTAMENTO) => {
+      try {
+        const response = await get(`/lista-adiantamento-departamento?idAdiantamento=${IDADIANTAMENTO}`);
+  
+        if (response.data && response.data.length > 0) {
+          setDadosDetalheAdiantamento(response.data);
+          setModalImprimir(true);
+        } else {
+          Swal.fire({
+            position: 'center',
+            icon: 'error',
+            title: 'Detalhes não encontrados.',
+            customClass: {
+              container: 'custom-swal',
+            }
+          });
+          return;
+        }
+      } catch (error) {
+        console.error('Erro ao buscar detalhes: ', error);
+        Swal.fire({
+          icon: 'info',
+          title: 'Não existe dados nesta solicitação'
+        })
+      }
+    };
+  
+    const handleClickImprimir = (row) => {
+      if (optionsModulos[0]?.ALTERAR == 'True') {
+        if (row && row.IDADIANTAMENTO) {
+          handleImprimir(row.IDADIANTAMENTO);
+        }
+  
+      } else {
+        Swal.fire({
+          position: 'center',
+          icon: 'error',
+          title: 'Acesso Negado!',
+          html: `${usuarioLogado?.NOFUNCIONARIO} <br> Você não tem permissão.`,
+          showConfirmButton: true,
+          timer: 30000,
+          customClass: {
+            container: 'custom-swal',
+          }
+        })
+      }
+    };
+
   const headerGrupo = (
     <ColumnGroup  >
       <Row>
@@ -920,6 +1042,15 @@ export const ActionListaAdiantamento = ({
           show={modalDetalhesVisivel}
           handleClose={() => setModaDetalhesVisivel(false)}
           dadosDetalheAdiantamento={dadosDetalheAdiantamento}
+        />
+
+        <ActionImprimir  
+          show={modalImprimir}
+          handleClose={() => setModalImprimir(false)}
+          dadosDetalheAdiantamento={dadosDetalheAdiantamento}       
+          handleClick={handleClick}
+          optionsModulos={optionsModulos}
+          usuarioLogado={usuarioLogado}
         />
       </div>
     </Fragment>

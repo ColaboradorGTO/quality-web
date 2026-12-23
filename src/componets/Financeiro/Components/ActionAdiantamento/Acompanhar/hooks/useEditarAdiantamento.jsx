@@ -280,6 +280,52 @@ export const useEditarAdiantamento = ({
         if (caminhoArquivo) setAnexoNotaFiscal(caminhoArquivo);
     }
 
+    async function exportarAnexo(caminhoArquivo) {
+        if (!caminhoArquivo) {
+            Swal.fire({
+                position: 'center',
+                icon: 'info',
+                title: 'Nenhum arquivo anexado.',
+                showConfirmButton: false,
+                timer: 3000,
+                customClass: { container: 'custom-swal' },
+            });
+            return;
+        }
+
+        const url = caminhoArquivo.startsWith('/files/')
+            ? `${BASE_URL}${caminhoArquivo}`
+            : `${BASE_URL}/download-anexo-adiantamento?path=${encodeURIComponent(caminhoArquivo)}`;
+
+        try {
+            const response = await fetch(url);
+
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+            const blob = await response.blob();
+            const nomeArquivo = caminhoArquivo.substring(caminhoArquivo.lastIndexOf('/') + 1).replace(/^\d+-/, '');
+
+            const blobUrl = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = blobUrl;
+            link.download = nomeArquivo;
+            link.click();
+            URL.revokeObjectURL(blobUrl);
+        } catch (error) {
+            console.error('Erro ao baixar anexo:', error);
+            Swal.fire({
+                position: 'center',
+                icon: 'error',
+                title: 'Não foi possível baixar o arquivo. Por favor, tente novamente.',
+                showConfirmButton: false,
+                timer: 3000,
+                customClass: { container: 'custom-swal' },
+            });
+        }
+    }
+
+    const handleExportarOrcamento = () => exportarAnexo(dadosDetalheAdiantamento?.[0]?.ANEXOORCAMENTO);
+
     const onSubmit = async (data) => {
         if (optionsModulos[0]?.CRIAR == 'False') {
             Swal.fire({
@@ -359,6 +405,7 @@ export const useEditarAdiantamento = ({
             UNIDADENEGOCIO: detalhe?.UNIDADENEGOCIO,
             CENTROCUSTO: detalhe?.CENTROCUSTO,
             DTPAGAMENTO: detalhe?.DTPAGAMENTO,
+            STFIMSOLICITACAO: 'False',
             STATIVO: 'False',
         }
 

@@ -98,6 +98,8 @@ export const Formulario = ({
     setStatusPagamento,
     razaoSocial,
     setRazaoSocial,
+    dtPrestacaoContas, 
+    setDtPrestacaoContas,
     handleUploadComprovante,
     handleExportarOrcamento,
     handleExportarNotaFiscal,
@@ -115,6 +117,7 @@ export const Formulario = ({
       const dadosParaValidar = {
         valorPagamentoDigitado: valorPagamento,
         dataPagamentoSelecionada: dataPagamento,
+        dataFimPrestacaoSelecionada: dtPrestacaoContas,
         anexoComprovanteAnexado: anexoComprovante,
         statusPagamentoSelecionada: statusPagamento
       }
@@ -845,6 +848,25 @@ export const Formulario = ({
                     type="date"
                     value={dataPagamento}
                     onChange={(e) => setDataPagamento(e.target.value)}
+                    errors={errors}
+                    clearErrors={clearErrors}
+                  />
+                )}
+              />
+            </div>
+
+            <div className="col-sm-6 col-xl-3">
+              <Controller
+                name="dataFimPrestacaoSelecionada"
+                control={control}
+                render={({ field }) => (
+                  <FormField
+                    label={"Data Fim da Prestação de contas *"}
+                    name="dataFimPrestacaoSelecionada"
+                    type="date"
+                    min={dataPagamento}
+                    value={dtPrestacaoContas}
+                    onChange={(e) => setDtPrestacaoContas(e.target.value)}
                     errors={errors}
                     clearErrors={clearErrors}
                   />
