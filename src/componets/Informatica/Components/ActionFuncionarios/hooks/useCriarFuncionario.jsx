@@ -277,7 +277,7 @@ export const useCriarFuncionario = ({ handleClose, usuarioLogado, optionsModulos
     const putData = {
       ID: idFuncionario,
       DATA_ADMISSAO: dataAdmissao,
-      IDFUNCIONARIOULTALTERACAO: usuarioLogado.id,
+      IDFUNCALTERACAO: usuarioLogado.id,
       NOFUNCIONARIO: nomeFuncionario,
       NUCPF: cpfSemMascara,
       NOLOGIN: noLogin,
@@ -295,7 +295,6 @@ export const useCriarFuncionario = ({ handleClose, usuarioLogado, optionsModulos
       STDESCONTOFOLHA: String(categoriaContratacao) === 'CLT' ? "True" : "False",
       STATIVO: situacaoSelecionada.value == 'Ativo' ? "True" : "False",
       STLOJA: localizacaoSelcionada.value == 'Loja' ? "True" : "False",
-      IDFUNCALTERACAO: usuarioLogado.id,
       TELEFONE: removerMascaraTelefone(telefone),
       DEPARTAMENTO: departamentoSelecionado?.value
     }

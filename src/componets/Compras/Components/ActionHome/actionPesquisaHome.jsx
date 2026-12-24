@@ -9,30 +9,28 @@ import { ButtonType } from "../../../Buttons/ButtonType";
 import { ActionListaPedidos } from "./actionListaPedidos";
 import { ActionPDFPedidoResumido } from "./comprasActionPDFPedidoResumido";
 import { ActionPDFPedidoDetalhado } from "./comprasActionPDFPedidoDetalhado";
-import { useFetchData } from "../../../../hooks/useFetchData";
-import { animacaoCarregamento, fecharAnimacaoCarregamento } from "../../../../utils/animationCarregamento";
+import { animacaoCarregamento, fecharAnimacaoCarregamento, foiCancelado } from "../../../../utils/animationCarregamento";
 import { useQuery } from "react-query";
 import { ActionEditarPedido } from "./ActionEditarPedido/actionEditarPedido";
+import { ActionVisualizarPedido } from "./ActionVisualizar/actionVisualizarPedido";
 
 
-export const ActionPesquisaHome = ({usuarioLogado, ID}) => {
+export const ActionPesquisaHome = ({ usuarioLogado, ID, menuFilhoAtual }) => {
   const [actionHome, setActionHome] = useState(true)
   const [actionListaPedidos, setActionListaPedidos] = useState(true)
   const [actionPedidoResumido, setActionPedidoResumido] = useState(false)
   const [actionPedidoDetalhado, setActionPedidoDetalhado] = useState(false)
   const [dataPesquisaInicio, setDataPesquisaInicio] = useState('');
   const [dataPesquisaFim, setDataPesquisaFim] = useState('');
-  const [dadosPedidoResumido, setDadosPedidoResumido] = useState([]);
   const [fornecedorSelecionado, setFornecedorSelecionado] = useState('');
   const [fabricanteSelecionado, setFabricanteSelecionado] = useState('');
   const [marcaSelecionada, setMarcaSelecionada] = useState('');
   const [compradorSelecionado, setCompradorSelecionado] = useState('');
   const [numeroPedido, setNumeroPedido] = useState('');
-  const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(1000);
   const [dadosVisualizarPedido, setDadosVisualizarPedido] = useState([]);
   const [dadosDetalhePedido, setDadosDetalhePedido] = useState([]);
-  const [actionVisualizarPedido, setActionVisualizarPedido] = useState(false); 
+  const [actionVisualizarPedido, setActionVisualizarPedido] = useState(false);
+  const [actionEditarPedido, setActionEditarPedido] = useState(false);
 
   useEffect(() => {
     const dataInicial = getDataDoisMesesAtras();
@@ -40,137 +38,156 @@ export const ActionPesquisaHome = ({usuarioLogado, ID}) => {
     setDataPesquisaInicio(dataInicial);
     setDataPesquisaFim(dataFinal);
   }, [])
- 
-  
+
   const { data: optionsModulos = [], error: errorModulos, isLoading: isLoadingModulos, refetch: refetchModulos } = useQuery(
-    'menus-usuario-excecao',
+    ['menus-usuario-excecao', menuFilhoAtual?.ID],
     async () => {
-      const response = await get(`/menus-usuario-excecao?idUsuario=${usuarioLogado?.id}&idMenuFilho=${ID}`);
+      const response = await get(`/menus-usuario-excecao?idUsuario=${usuarioLogado?.id}&idMenuFilho=${menuFilhoAtual?.ID}`);
 
       return response.data;
     },
     { enabled: Boolean(usuarioLogado?.id), staleTime: 60 * 60 * 1000, }
   );
 
-  const { data: dadosFonecedores = [], error: errorFornecedor, isLoading: isLoadingFornecedor } = useFetchData('fornecedores', '/fornecedores');
-  const { data: dadosFabricantes = [], error: errorFabricantes, isLoading: isLoadingFabricantes } = useFetchData('fabricantes', '/fabricantes');
-  const { data: dadosMarcas = [], error: errorMarcas, isLoading: isLoadingMarcas } = useFetchData('marcasLista', '/marcasLista');
-  const { data: dadosCompradores = [], error: errorCompradores, isLoading: isLoadingCompradores } = useFetchData('compradores', '/compradores');
+  const { data: dadosFonecedores = [], error: errorFornecedor, isLoading: isLoadingFornecedo } = useQuery(
+    'fornecedores',
+    async () => {
+      const response = await get(`/fornecedores`);
+
+      return response.data;
+    },
+    { enabled: true, staleTime: 60 * 60 * 1000, }
+  );
+
+  const { data: dadosFabricantes = [], error: errorFabricantes, isLoading: isLoadingFabricante } = useQuery(
+    'fabricantes',
+    async () => {
+      const response = await get(`/fabricantes`);
+
+      return response.data;
+    },
+    { enabled: true, staleTime: 60 * 60 * 1000, }
+  );
+
+  const { data: dadosMarcas = [], error: errorMarcas, isLoading: isLoadingMarcas } = useQuery(
+    'marcasLista',
+    async () => {
+      const response = await get(`/marcasLista`);
+
+      return response.data;
+    },
+    { enabled: true, staleTime: 60 * 60 * 1000, }
+  );
+
+  const { data: dadosCompradores = [], error: errorCompradores, isLoading: isLoadingCompradores } = useQuery(
+    'compradores',
+    async () => {
+      const response = await get(`/compradores`);
+
+      return response.data;
+    },
+    { enabled: true, staleTime: 60 * 60 * 1000, }
+  );
 
   const fetchListaPedidos = async () => {
-    try {
-    
-      const urlApi = `/lista-pedidos?dataPesquisaInicio=${dataPesquisaInicio}&dataPesquisaFim=${dataPesquisaFim}&idFornPesquisa=${fornecedorSelecionado}&idMarcaPesquisa=${marcaSelecionada}&NuPedidoPesquisa=${numeroPedido}`;
-      const response = await get(urlApi);
-      
-      if (response.data.length && response.data.length === pageSize) {
-        let allData = [...response.data];
-        animacaoCarregamento(`Carregando... Página ${currentPage} de ${response.data.length}`, true);
-  
-        async function fetchNextPage(currentPage) {
-          try {
-            currentPage++;
-            const responseNextPage = await get(`${urlApi}&page=${currentPage}`);
-            if (responseNextPage.length) {
-              allData.push(...responseNextPage.data);
-              return fetchNextPage(currentPage);
-            } else {
-              return allData;
-            }
-          } catch (error) {
-            console.error('Erro ao buscar próxima página:', error);
-            throw error;
-          }
+    // Mesmos filtros do legado (pesq_pedidos): fornecedor, marca, fabricante, comprador e nº pedido
+    const nuPedido = String(numeroPedido || '').trim();
+    const stRelacao = nuPedido.length > 0;
+    const urlBase = `/lista-pedidos?pageSize=500&dataPesquisaInicio=${dataPesquisaInicio}&dataPesquisaFim=${dataPesquisaFim}&idFornecedor=${fornecedorSelecionado || ''}&idMarca=${marcaSelecionada || ''}&idFabricante=${fabricanteSelecionado || ''}&idComprador=${compradorSelecionado || ''}&idPedido=${nuPedido}&stRelacao=${stRelacao}`;
+    let urlApi = urlBase.includes('?') ? urlBase : urlBase + '?';
+    urlApi = urlApi.replace('&page=1', '').replace('page=1', '')
+    const controller = new AbortController();
+    let allData = [];
+      try {
+      animacaoCarregamento('Carregando dados...', true, true, () => controller.abort());
+
+      const primeiraPagina = 1;
+      const primeiraResposta = await get(`${urlApi}&page=${primeiraPagina}`, { signal: controller.signal });
+      const page = primeiraResposta.page || primeiraPagina;
+      const pageSize = primeiraResposta.pageSize || 1000;
+      const totalRows = primeiraResposta.rows || primeiraResposta.data?.length || 0;
+      const totalPages = Math.ceil(totalRows / pageSize);
+
+      allData = [...(primeiraResposta.data || [])];
+
+      if (totalPages > 1) {
+        for (let currentPage = 2; currentPage <= totalPages; currentPage++) {
+          if (foiCancelado()) break;
+          animacaoCarregamento(`Página ${currentPage} de ${totalPages}`, true, true);
+          const responsePage = await get(`${urlApi}&page=${currentPage}`, { signal: controller.signal });
+          allData.push(...(responsePage.data || []));
         }
-  
-        await fetchNextPage(currentPage);
-        return allData;
-      } else {
-        
-        return response.data;
       }
-  
+
+      return allData;
     } catch (error) {
-      console.error('Error fetching data:', error);
+      if (error.code === 'ERR_CANCELED') {
+        return allData;
+      }
+      console.error('Erro ao buscar dados:', error);
       throw error;
     } finally {
       fecharAnimacaoCarregamento();
     }
   };
-    
+
   const { data: dadosPedidos = [], error: errorPedidos, isLoading: isLoadingPedidos, refetch: refetchListaPedidos } = useQuery(
-    ['lista-pedidos', dataPesquisaInicio, dataPesquisaFim, fornecedorSelecionado, marcaSelecionada, numeroPedido, currentPage, pageSize],
-    () => fetchListaPedidos(dataPesquisaInicio, dataPesquisaFim, fornecedorSelecionado, marcaSelecionada, numeroPedido, currentPage, pageSize),
-    { enabled: false, staleTime: 5 * 60 * 1000, cacheTime: 5 * 60 * 1000 }
+    ['lista-pedidos',],
+    () => fetchListaPedidos(),
+    { enabled: true, staleTime: 60 * 60 * 1000 }
   )
 
   const fetchListaPedidosDetalhados = async () => {
-    try {
-    
-      const urlApi = `/lista-pedidosDetalhado?dataPesquisaInicio=${dataPesquisaInicio}&dataPesquisaFim=${dataPesquisaFim}&idFornecedor=${fornecedorSelecionado}&idMarca=${marcaSelecionada}&idPedido=${numeroPedido}`;
-      const response = await get(urlApi);
-      
-      if (response.data.length && response.data.length === pageSize) {
-        let allData = [...response.data];
-        animacaoCarregamento(`Carregando... Página ${currentPage} de ${response.data.length}`, true);
-  
-        async function fetchNextPage(currentPage) {
-          try {
-            currentPage++;
-            const responseNextPage = await get(`${urlApi}&page=${currentPage}`);
-            if (responseNextPage.length) {
-              allData.push(...responseNextPage.data);
-              return fetchNextPage(currentPage);
-            } else {
-              return allData;
-            }
-          } catch (error) {
-            console.error('Erro ao buscar próxima página:', error);
-            throw error;
-          }
+    const urlBase = `/listaPedidosDetalhado?dataPesquisaInicio=${dataPesquisaInicio}&dataPesquisaFim=${dataPesquisaFim}&idFornecedor=${fornecedorSelecionado}&idMarca=${marcaSelecionada}&idPedido=${numeroPedido}`;
+    let urlApi = urlBase.includes('?') ? urlBase : urlBase + '?';
+    urlApi = urlApi.replace('&page=1', '').replace('page=1', '')
+     const controller = new AbortController();
+    let allData = [];
+      try {
+      animacaoCarregamento('Carregando dados...', true, true, () => controller.abort());
+
+      const primeiraPagina = 1;
+      const primeiraResposta = await get(`${urlApi}&page=${primeiraPagina}`, { signal: controller.signal });
+      const page = primeiraResposta.page || primeiraPagina;
+      const pageSize = primeiraResposta.pageSize || 1000;
+      const totalRows = primeiraResposta.rows || primeiraResposta.data?.length || 0;
+      const totalPages = Math.ceil(totalRows / pageSize);
+
+      allData = [...(primeiraResposta.data || [])];
+
+      if (totalPages > 1) {
+        for (let currentPage = 2; currentPage <= totalPages; currentPage++) {
+          if (foiCancelado()) break;
+          animacaoCarregamento(`Página ${currentPage} de ${totalPages}`, true, true);
+          const responsePage = await get(`${urlApi}&page=${currentPage}`, { signal: controller.signal });
+          allData.push(...(responsePage.data || []));
         }
-  
-        await fetchNextPage(currentPage);
-        return allData;
-      } else {
-        
-        return response.data;
       }
-  
+
+      return allData;
     } catch (error) {
-      console.error('Error fetching data:', error);
+      if (error.code === 'ERR_CANCELED') {
+        return allData;
+      }
+      console.error('Erro ao buscar dados:', error);
       throw error;
     } finally {
       fecharAnimacaoCarregamento();
     }
   };
-    
+
   const { data: dadosPedidosDetalhados = [], error: errorPedidosDetalhados, isLoading: isLoadingPedidosDetalhados, refetch: refetchListaPedidosDetalhados } = useQuery(
-    ['lista-pedidosDetalhado', dataPesquisaInicio, dataPesquisaFim, fornecedorSelecionado, marcaSelecionada, numeroPedido, currentPage, pageSize],
-    () => fetchListaPedidosDetalhados(dataPesquisaInicio, dataPesquisaFim, fornecedorSelecionado, marcaSelecionada, numeroPedido, currentPage, pageSize),
-    { enabled: false, staleTime: 5 * 60 * 1000, cacheTime: 5 * 60 * 1000 }
+    ['listaPedidosDetalhado',],
+    () => fetchListaPedidosDetalhados(),
+    { enabled: false, staleTime: 60 * 60 * 1000, }
   )
-  
-  const handleSelectFornecedor = (e) => {
-    setFornecedorSelecionado(e.value);
-  }
 
-  const handleSelectFabricante = (e) => {
-    setFabricanteSelecionado(e.value);
-  }
-
-  const handleSelectMarca = (e) => {
-    setMarcaSelecionada(e.value);
-  }
-
-  const handleSelectComprador = (e) => {
-    setCompradorSelecionado(e.value);
-  }
 
   const handleClick = () => {
     setActionListaPedidos(true);
     refetchListaPedidos();
   }
+
   const handleClickRelatorioResumido = () => {
     setActionPedidoResumido(true);
     setActionListaPedidos(false);
@@ -185,6 +202,7 @@ export const ActionPesquisaHome = ({usuarioLogado, ID}) => {
     setActionHome(false);
     refetchListaPedidosDetalhados();
   }
+
 
   return (
     <Fragment>
@@ -216,7 +234,7 @@ export const ActionPesquisaHome = ({usuarioLogado, ID}) => {
             }))
           ]}
           valueSelectMarcas={marcaSelecionada}
-          onChangeSelectMarcas={handleSelectMarca}
+          onChangeSelectMarcas={(e) => setMarcaSelecionada(e.value)}
 
           InputSelectEmpresaComponent={InputSelectAction}
           labelSelectEmpresa={"Fornecedor"}
@@ -228,7 +246,7 @@ export const ActionPesquisaHome = ({usuarioLogado, ID}) => {
             }))
           ]}
           valueSelectEmpresa={fornecedorSelecionado}
-          onChangeSelectEmpresa={handleSelectFornecedor}
+          onChangeSelectEmpresa={(e) => setFornecedorSelecionado(e.value)}
 
           InputSelectGrupoComponent={InputSelectAction}
           labelSelectGrupo={"Comprador"}
@@ -240,7 +258,7 @@ export const ActionPesquisaHome = ({usuarioLogado, ID}) => {
             }))
           ]}
           valueSelectGrupo={compradorSelecionado}
-          onChangeSelectGrupo={handleSelectComprador}
+          onChangeSelectGrupo={(e) => setCompradorSelecionado(e.value)}
 
 
           InputSelectFabricanteComponent={InputSelectAction}
@@ -253,7 +271,7 @@ export const ActionPesquisaHome = ({usuarioLogado, ID}) => {
             }))
           ]}
           valueSelectFabricantes={fabricanteSelecionado}
-          onChangeSelectFabricantes={handleSelectFabricante}
+          onChangeSelectFabricantes={(e) => setFabricanteSelecionado(e.value)}
 
           InputFieldComponent={InputField}
           labelInputField={"Nº Pedido"}
@@ -269,79 +287,100 @@ export const ActionPesquisaHome = ({usuarioLogado, ID}) => {
         />
       )}
 
- 
+
       {!actionPedidoResumido && actionListaPedidos && actionHome && (
         <Fragment>
-        <div className="panel" style={{width: "100%", marginTop: '0' }}>
-          <div className="panel-hdr">
-            <h2>
-              Lista de Pedidos <span class="fw-300"><i>Por Período</i></span>
-            </h2>
-          </div>
-          <div style={{display: "flex",  width: '100%', marginBottom: '1rem'}}>
-  
-            <ButtonType
-              textButton="Relatório Resumido"
-              onClickButtonType={handleClickRelatorioResumido}
-              cor="primary"
-              Icon={AiOutlineSearch}
-              iconColor="white"
-              iconSize={25}
-            />
-      
-  
-            <ButtonType
-              textButton="Relatório Detalhado"
-              onClickButtonType={handleClickRelatorioDetalhado}
-              cor="info"
-              Icon={AiOutlineSearch}
-              iconColor="white"
-              iconSize={25}
-            />
-          </div>
-  
-          <ActionListaPedidos 
-            dadosPedidos={dadosPedidos} 
-            dadosVisualizarPedido={dadosVisualizarPedido} 
-            setDadosVisualizarPedido={setDadosVisualizarPedido}
-            setDadosDetalhePedido={setDadosDetalhePedido}
-            dadosDetalhePedido={dadosDetalhePedido} 
-            setActionVisualizarPedido={setActionVisualizarPedido}
-            actionVisualizarPedido={actionVisualizarPedido}
-            setActionPedidoResumido={setActionPedidoResumido}
-            actionHome={actionHome}
-            setActionHome={setActionHome}
-            actionListaPedidos={actionListaPedidos}
-            setActionListaPedidos={setActionListaPedidos}
+          <div className="panel" style={{ width: "100%", marginTop: '0' }}>
+            <div className="panel-hdr">
+              <h2>
+                Lista de Pedidos <span class="fw-300"><i>Por Período</i></span>
+              </h2>
+            </div>
+            <div style={{ display: "flex", width: '100%', marginBottom: '1rem' }}>
 
-          />
-        </div>
+              <ButtonType
+                textButton="Relatório Resumido"
+                onClickButtonType={handleClickRelatorioResumido}
+                cor="primary"
+                Icon={AiOutlineSearch}
+                iconColor="white"
+                iconSize={25}
+              />
+
+
+              <ButtonType
+                textButton="Relatório Detalhado"
+                onClickButtonType={handleClickRelatorioDetalhado}
+                cor="info"
+                Icon={AiOutlineSearch}
+                iconColor="white"
+                iconSize={25}
+              />
+            </div>
+
+            <ActionListaPedidos
+              dadosPedidos={dadosPedidos}
+              dadosVisualizarPedido={dadosVisualizarPedido}
+              setDadosVisualizarPedido={setDadosVisualizarPedido}
+              setDadosDetalhePedido={setDadosDetalhePedido}
+              dadosDetalhePedido={dadosDetalhePedido}
+              setActionVisualizarPedido={setActionVisualizarPedido}
+              actionVisualizarPedido={actionVisualizarPedido}
+              actionEditarPedido={actionEditarPedido}
+              setActionEditarPedido={setActionEditarPedido}
+              setActionPedidoResumido={setActionPedidoResumido}
+              actionHome={actionHome}
+              setActionHome={setActionHome}
+              actionListaPedidos={actionListaPedidos}
+              setActionListaPedidos={setActionListaPedidos}
+              handleClick={handleClick}
+              usuarioLogado={usuarioLogado}
+              optionsModulos={optionsModulos}
+            />
+          </div>
         </Fragment>
       )}
 
-      {/* preciso que ActionPDFPedidoResumido esteja visivel as outras não esteja visivel quando for clicado no button resumo relatorio */}
+
       {actionPedidoResumido && (
         <ActionPDFPedidoResumido dadosPedidos={dadosPedidos} />
       )}
 
       {actionPedidoDetalhado && (
-        <ActionPDFPedidoDetalhado dadosPedidosDetalhados={dadosPedidosDetalhados}/>
+        <ActionPDFPedidoDetalhado dadosPedidosDetalhados={dadosPedidosDetalhados} />
+      )}
+
+      {actionEditarPedido && (
+
+        <ActionEditarPedido
+          usuarioLogado={usuarioLogado}
+          optionsModulos={optionsModulos}
+          dadosVisualizarPedido={dadosVisualizarPedido}
+          setDadosVisualizarPedido={setDadosVisualizarPedido}
+          dadosDetalhePedido={dadosDetalhePedido}
+          setDadosDetalhePedido={setDadosDetalhePedido}
+          actionEditarPedido={actionEditarPedido}
+          setActionEditarPedido={setActionEditarPedido}
+          setActionVisualizarPedido={setActionVisualizarPedido}
+          actionHome={actionHome}
+          setActionHome={setActionHome}
+        />
       )}
 
       {actionVisualizarPedido && (
 
-        <ActionEditarPedido
+        <ActionVisualizarPedido
           usuarioLogado={usuarioLogado}
-          ID={ID}
-          dadosVisualizarPedido={dadosVisualizarPedido} 
+          optionsModulos={optionsModulos}
+          dadosVisualizarPedido={dadosVisualizarPedido}
           dadosDetalhePedido={dadosDetalhePedido}
           actionVisualizarPedido={actionVisualizarPedido}
           setActionVisualizarPedido={setActionVisualizarPedido}
+          setActionEditarPedido={setActionEditarPedido}
           actionHome={actionHome}
           setActionHome={setActionHome}
         />
       )}
     </Fragment>
   )
-
 }

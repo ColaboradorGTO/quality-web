@@ -9,64 +9,57 @@ import { useReactToPrint } from "react-to-print";
 export const ActionPDFPedido = ({ show, handleClose, dadosPedido, dadosDetalhePedido }) => {
 
   const dataTableRef = useRef(null);
-  
-   const handlePrint = useReactToPrint({
-     content: () => dataTableRef.current,
-     documentTitle: 'Nota Fiscal de Pedido',
-   });
+
+  const handlePrint = useReactToPrint({
+    content: () => dataTableRef.current,
+    documentTitle: 'Nota Fiscal de Pedido',
+  });
+
 
   return (
     <Fragment>
       <Modal
         show={show}
         onHide={handleClose}
-        class="modal-content"
-        size="xl"
-        centered
+        dialogClassName="modal-tela-cheia"
       >
-
         <HeaderModal
           title={"Impressão Pedido"}
           subTitle={""}
           handleClose={handleClose}
         />
+        <Modal.Body
 
+        >
 
-        <Modal.Body>
-          {/* <div>
+          <div ref={dataTableRef} style={{ padding: "10px", width: "100%", }}>
+            <div>
 
-            <ButtonTypeModal
-              onClickButtonType={() => handlePrint()}
-              textButton={"Imprimir"}
-              cor={"info"}
-            />
-          </div> */}
-          <div ref={dataTableRef} style={{ marginTop: "1rem" }}>
+              <ActionNotaPDF dadosPedido={dadosPedido} dadosDetalhePedido={dadosDetalhePedido} />
+            </div>
 
-            <ActionNotaPDF dadosPedido={dadosPedido} dadosDetalhePedido={dadosDetalhePedido} />
-           
-            <div className="row" style={{ 
-                marginTop: "3.1rem", 
-              
-                textAlign: "center", 
-                width: '100%',
-                justifyContent: "center", 
-                display: "flex",
+            <div className="row" style={{
+              marginTop: "3.1rem",
+
+              textAlign: "center",
+              width: '100%',
+              justifyContent: "center",
+              display: "flex",
             }} >
 
-              <div style={{  width: '50%'}} >
-                <hr size="1" style={{border: "1px dashed black", width: "300px"}} />
-                <p style={{ fontSize: "14px" }}> Assinatura Vendedor  </p> 
+              <div style={{ width: '50%' }} >
+                <hr size="1" style={{ border: "1px dashed black", width: "300px" }} />
+                <p style={{ fontSize: "14px" }}> Assinatura Vendedor  </p>
               </div>
-              <div style={{  width: '50%' }} >
-                <hr size="1" style={{border: "1px dashed black", width: "300px"}} />
+              <div style={{ width: '50%' }} >
+                <hr size="1" style={{ border: "1px dashed black", width: "300px" }} />
                 <p style={{ fontSize: "14px" }}> Assinatura Comprador </p>
               </div>
 
             </div>
           </div>
-
         </Modal.Body>
+
         <FooterModal
           ButtonTypeFechar={ButtonTypeModal}
           onClickButtonFechar={handleClose}
@@ -77,9 +70,10 @@ export const ActionPDFPedido = ({ show, handleClose, dadosPedido, dadosDetalhePe
           onClickButtonCadastrar={() => handlePrint()}
           textButtonCadastrar={"Imprimir"}
           corCadastrar={"info"}
+          loadingTextCadastrar={"Cadastrando..."}
+          autoLoadingCadastrar={true}
         />
       </Modal>
-
 
     </Fragment>
   )

@@ -28,7 +28,7 @@ export const ActionListaPromocoesAtivas = ({
   const [globalFilterValue, setGlobalFilterValue] = useState('');
   const [editingRows, setEditingRows] = useState({});
   const [tabelaVisivel, setTabelaVisivel] = useState(true);
-  
+
   const dataTableRef = useRef();
 
 
@@ -96,80 +96,113 @@ export const ActionListaPromocoesAtivas = ({
       STDETPROMOORIGEM: item.STDETPROMOORIGEM,
       STDETPROMODESTINO: item.STDETPROMODESTINO,
       STATIVO: item.STATIVO === 'True' ? 'ATIVO' : 'INATIVO',
-      STPRODUTO: item.STPRODUTO == 'False' ? 'Por Estrutura' : 'Por Produto',
+      STPRODUTO: item.STPRODUTO,
+      STESTRUTURA: item.STESTRUTURA,
+      STESTRUTURAPRODUTO: item.STESTRUTURAPRODUTO,
+      NUTIPOPROMOCAO: item.NUTIPOPROMOCAO
     }
   });
 
-    const colunasListaPromocao = [
-      {
-        field: 'IDRESUMOPROMOCAOMARKETING',
-        header: 'ID',
-        body: row => <th>{row.IDRESUMOPROMOCAOMARKETING}</th>,
-        style: { width: '10%' },
-        sortable: true,
-      },
-      {
-        field: 'DSPROMOCAOMARKETING',
-        header: 'Descrição',
-        body: row => <th>{row.DSPROMOCAOMARKETING}</th>,
-        style: { width: '30%' },
-        sortable: true,
-      },
-  
-      {
-        field: 'DTHORAINICIO',
-        header: 'Data Início',
-        body: row => <th>{row.DTHORAINICIO}</th>,
-        style: { width: '20%' },
-        sortable: true,
-      },
-      {
-        field: 'DTHORAFIM',
-        header: 'Data Fim',
-        body: row => <th>{row.DTHORAFIM}</th>,
-        style: { width: '20%' },
-        sortable: true,
-      },
-      {
-        field: 'STATIVO',
-        header: 'Status',
-        body: row => <th style={{ color: row.STATIVO === 'ATIVO' ? 'blue' : 'red', fontWeight: 'bold' }} >{row.STATIVO}</th>,
-        style: { width: '10%' },
-        bodyStyle: { textAlign: 'center' },
-        sortable: true,
-      },
-      {
-        field: 'STPRODUTO',
-        header: 'Promoção',
-        body: row => <p style={{width: '100px', color: row.STPRODUTO === 'Por Produto' ? '#3D9CE8' : '#FD61AA', fontWeight: 'bold' }} >{row.STPRODUTO}</p>,
-        bodyStyle: { textAlign: 'center' },
-        sortable: true,
-      },
-      {
-        field: 'IDRESUMOPROMOCAOMARKETING',
-        header: 'Opções',
-        width: "15%",
-        body: row => {
-  
+  const colunasListaPromocao = [
+    {
+      field: 'IDRESUMOPROMOCAOMARKETING',
+      header: 'ID',
+      body: row => <th>{row.IDRESUMOPROMOCAOMARKETING}</th>,
+      style: { width: '10%' },
+      sortable: true,
+    },
+    {
+      field: 'item.NUTIPOPROMOCAO',
+      header: 'item.NUTIPOPROMOCAO',
+      body: row => <th>{row.NUTIPOPROMOCAO}</th>,
+      style: { width: '10%' },
+      sortable: true,
+    },
+    {
+      field: 'DSPROMOCAOMARKETING',
+      header: 'Descrição',
+      body: row => <th>{row.DSPROMOCAOMARKETING}</th>,
+      style: { width: '30%' },
+      sortable: true,
+    },
+
+    {
+      field: 'DTHORAINICIO',
+      header: 'Data Início',
+      body: row => <th>{row.DTHORAINICIO}</th>,
+      style: { width: '20%' },
+      sortable: true,
+    },
+    {
+      field: 'DTHORAFIM',
+      header: 'Data Fim',
+      body: row => <th>{row.DTHORAFIM}</th>,
+      style: { width: '20%' },
+      sortable: true,
+    },
+    {
+      field: 'STATIVO',
+      header: 'Status',
+      body: row => <th style={{ color: row.STATIVO === 'ATIVO' ? 'blue' : 'red', fontWeight: 'bold' }} >{row.STATIVO}</th>,
+      style: { width: '10%' },
+      bodyStyle: { textAlign: 'center' },
+      sortable: true,
+    },
+    {
+      field: 'STPRODUTO',
+      header: 'Promoção',
+      body: row => {
+        if (row.STPRODUTO == 'True') {
           return (
-            <div >
-              <ButtonTable
-                titleButton={"Editar "}
-                onClickButton={() => handleEdit(row)}
-                Icon={CiEdit}
-                iconSize={25}
-                width="35px"
-                height="35px"
-                iconColor={"#fff"}
-                cor={"primary"}
-  
-              />
-            </div>
-          )
-        },
-        sortable: true,
+            <p style={{ width: '150px', color: '#3D9CE8', fontWeight: 'bold' }}>Por Produto</p>
+          );
+        }
+
+        if (row.STESTRUTURA == 'True') {
+          return (
+            <p style={{ width: '150px', color: '#1DC9B7', fontWeight: 'bold' }}>Por Estrutura</p>
+          );
+        }
+
+        if (row.STESTRUTURAPRODUTO == 'True') {
+          return (
+            <p style={{ width: '150px', color: '#7A59AD', fontWeight: 'bold' }}>Estrutura / Produto</p>
+          );
+        }
+
+        return (
+          <p style={{ width: '150px', color: '#3D9CE8', fontWeight: 'bold' }}>Por Produto</p>
+        );
       },
-    ]
+
+      bodyStyle: { textAlign: 'center' },
+      sortable: true,
+    },
+    {
+      field: 'IDRESUMOPROMOCAOMARKETING',
+      header: 'Opções',
+      width: "15%",
+      body: row => {
+
+        return (
+          <div >
+            <ButtonTable
+              titleButton={"Editar "}
+              onClickButton={() => handleEdit(row)}
+              Icon={CiEdit}
+              iconSize={25}
+              width="35px"
+              height="35px"
+              iconColor={"#fff"}
+              cor={"primary"}
+
+            />
+          </div>
+        )
+      },
+      sortable: true,
+    },
+  ]
 
 
   const handleEdit = async (row) => {
@@ -226,7 +259,7 @@ export const ActionListaPromocoesAtivas = ({
           >
             {colunasListaPromocao.map((coluna, index) => (
               <Column
-  
+
                 key={coluna.field}
                 field={coluna.field}
                 header={coluna.header}

@@ -48,14 +48,25 @@ export const useAuthFuncionarioPrint = ({ usuarioLogado }) => {
                     const response = await post('/auth-funcionario-print-voucher', data);
 
                     if (response.data) {
-                        console.log(response.data, 'response.data');
+                        //console.log(response.data, 'response.data');
                         return response.data;
                     } else {
                         Swal.showValidationMessage(`Credenciais inválidas`);
                     }
                 } catch (error) {
-                    console.log(error, 'response.data')
-                    Swal.showValidationMessage(`Erro ao autenticar: ${error.message}`);
+                    //console.log(error, 'response.data')
+                    //Swal.showValidationMessage(`Erro ao autenticar: ${error.message}`);
+                    let errorMessage = 'Erro desconhecido';
+
+                    if (typeof error.response.data.error === 'string') {
+                        errorMessage = error.response.data.error;
+                    } else if (error.response.data.error?.error) {
+                        errorMessage = error.response.data.error.error;
+                    } else if (typeof error.response.data.error === 'object') {
+                        errorMessage = JSON.stringify(error.response.data.error);
+                    }
+
+                    Swal.showValidationMessage(`Erro ao autenticar: ${errorMessage}`);
                 }
             }
         });

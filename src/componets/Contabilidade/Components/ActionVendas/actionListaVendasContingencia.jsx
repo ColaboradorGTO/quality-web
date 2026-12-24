@@ -1,5 +1,4 @@
-import { Fragment, useEffect, useRef, useState } from "react"
-import { CiEdit } from "react-icons/ci"
+import { Fragment, useRef, useState } from "react"
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { ButtonTable } from "../../../ButtonsTabela/ButtonTable";
@@ -88,7 +87,10 @@ export const ActionListaVendasContingencia = ({ dadosVendasContigencia, optionsM
       VRTOTALPAGO: item.VRTOTALPAGO,
       PROTNFE_INFPROT_XMOTIVO: item.PROTNFE_INFPROT_XMOTIVO,
       IDCHAVENFE: item.IDCHAVENFE,
-      DTHORAFECHAMENTO: item.DTHORAFECHAMENTO
+      DTHORAFECHAMENTO: item.DTHORAFECHAMENTO,
+      DEST_CNPJ: item.DEST_CNPJ,
+      DEST_CPF: item.DEST_CPF,
+
     }
 
   })
@@ -119,6 +121,20 @@ export const ActionListaVendasContingencia = ({ dadosVendasContigencia, optionsM
       sortable: true,
     },
     {
+      field: 'DEST_CPF',
+      header: 'CPF',
+      body: row => <th style={{}}>{row.DEST_CPF}</th>,
+      sortable: true,
+    },
+    {
+      field: 'DEST_CNPJ',
+      header: 'CNPJ',
+      body: row => <th style={{}}>{row.DEST_CNPJ}</th>,
+      sortable: true,
+    },
+
+
+    {
       field: 'SERIE',
       header: 'Série',
       body: row => <th>{row.SERIE}</th>,
@@ -130,10 +146,10 @@ export const ActionListaVendasContingencia = ({ dadosVendasContigencia, optionsM
       body: row => <th>{row.NF}</th>,
       sortable: true,
     },
-    {
+  {
       field: 'CHAVENFE',
       header: 'Chave NF',
-      body: row => <th>{row.CHAVENFE}</th>,
+      body: row => <th>{row.IDCHAVENFE.replace('NFe', '')}</th>,
       sortable: true,
     },
     {
@@ -171,6 +187,7 @@ export const ActionListaVendasContingencia = ({ dadosVendasContigencia, optionsM
 
         </div>
       ),
+      sortable: true
     }
   ]
 
@@ -251,6 +268,7 @@ export const ActionListaVendasContingencia = ({ dadosVendasContigencia, optionsM
             currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} Registros"
             filterDisplay="menu"
             showGridlines
+            cellMemo={false}
             stripedRows
             emptyMessage={<div className="dataTables_empty">Nenhum resultado encontrado</div>}
           >

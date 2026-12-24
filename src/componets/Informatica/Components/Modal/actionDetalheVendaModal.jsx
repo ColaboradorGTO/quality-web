@@ -30,13 +30,6 @@ export const ActionDetalheVendaModal = ({show, handleClose,dadosVendas}) => {
           />
 
           <Modal.Body>
-          {/* <header>
-            <h3><b> Venda Nº {dadosVendas[0]?.IDVENDA} </b></h3>
-            <p>Operador: {dadosVendas[0]?.NOFUNCIONARIO}</p>
-            <p>Cliente: Consumidor Final</p>
-            <p>CPF: Não Informado</p>
-          </header> */}
-            
 
             <div class="form-group">
               <div class="row">

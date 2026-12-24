@@ -1,28 +1,27 @@
 import { Fragment, useRef } from "react"
 import { Modal } from "react-bootstrap"
-import { HeaderModal } from "../../../../Modais/HeaderModal/HeaderModal";
 import { ButtonTypeModal } from "../../../../Buttons/ButtonTypeModal";
 import { FooterModal } from "../../../../Modais/FooterModal/footerModal";
 import { ActionNotaPDFSemPreco } from "./actionNotaPDFSemPreco";
 import { useReactToPrint } from "react-to-print";
+import { HeaderModal } from "../../../../Modais/HeaderModal/HeaderModal";
+
 
 export const ActionPDFPedidoSemPreco = ({ show, handleClose, dadosPedidoSemPreco, dadosDetalhePedido }) => {
 
   const dataTableRef = useRef(null);
-  
-   const handlePrint = useReactToPrint({
-     content: () => dataTableRef.current,
-     documentTitle: 'Nota Fiscal de Pedido',
-   });
+
+  const handlePrint = useReactToPrint({
+    content: () => dataTableRef.current,
+    documentTitle: `Nota Fiscal de Pedido`,
+  });
 
   return (
     <Fragment>
       <Modal
         show={show}
         onHide={handleClose}
-        class="modal-content"
-        size="xl"
-        centered
+        dialogClassName="modal-tela-cheia"
       >
 
         <HeaderModal
@@ -34,25 +33,27 @@ export const ActionPDFPedidoSemPreco = ({ show, handleClose, dadosPedidoSemPreco
 
         <Modal.Body>
 
-          <div ref={dataTableRef} style={{ marginTop: "1rem" }}>
+          <div ref={dataTableRef} style={{ marginTop: "10px", width: "100%", }}>
+            <div>
 
-            <ActionNotaPDFSemPreco dadosPedidoSemPreco={dadosPedidoSemPreco} dadosDetalhePedido={dadosDetalhePedido} />
-           
-            <div className="row" style={{ 
-                marginTop: "3.1rem", 
-              
-                textAlign: "center", 
-                width: '100%',
-                justifyContent: "center", 
-                display: "flex",
+              <ActionNotaPDFSemPreco dadosPedidoSemPreco={dadosPedidoSemPreco} dadosDetalhePedido={dadosDetalhePedido} />
+            </div>
+
+            <div className="row" style={{
+              marginTop: "3.1rem",
+
+              textAlign: "center",
+              width: '100%',
+              justifyContent: "center",
+              display: "flex",
             }} >
 
-              <div style={{  width: '50%'}} >
-                <hr size="1" style={{border: "1px dashed black", width: "300px"}} />
-                <p style={{ fontSize: "14px" }}> Assinatura Vendedor  </p> 
+              <div style={{ width: '50%' }} >
+                <hr size="1" style={{ border: "1px dashed black", width: "300px" }} />
+                <p style={{ fontSize: "14px" }}> Assinatura Vendedor  </p>
               </div>
-              <div style={{  width: '50%' }} >
-                <hr size="1" style={{border: "1px dashed black", width: "300px"}} />
+              <div style={{ width: '50%' }} >
+                <hr size="1" style={{ border: "1px dashed black", width: "300px" }} />
                 <p style={{ fontSize: "14px" }}> Assinatura Comprador </p>
               </div>
 
@@ -70,8 +71,11 @@ export const ActionPDFPedidoSemPreco = ({ show, handleClose, dadosPedidoSemPreco
           onClickButtonCadastrar={() => handlePrint()}
           textButtonCadastrar={"Imprimir"}
           corCadastrar={"info"}
+          loadingTextCadastrar={"Cadastrando..."}
+          autoLoadingCadastrar={true}
         />
       </Modal>
+
     </Fragment>
   )
 }

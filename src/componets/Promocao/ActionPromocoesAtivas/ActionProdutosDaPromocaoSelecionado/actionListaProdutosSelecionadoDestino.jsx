@@ -48,7 +48,13 @@ export const ActionListaProdutosSelecionadoDestino = ({
   };
 
   const exportToExcel = () => {
-    const worksheet = XLSX.utils.json_to_sheet(dados);
+       const worksheet = XLSX.utils.json_to_sheet(produtoDestinoSelecionado?.map(item => ({
+      'Nº': item.contador,
+      'N.Itens': item.IDPRODUTO,
+      'Descrição': item.DSNOME,
+      'Código Barras': item.NUCODBARRAS,
+
+    })));
     const workbook = XLSX.utils.book_new();
     const header = ['N.Itens', 'Código de Barras', 'Descrição'];
     worksheet['!cols'] = [
@@ -58,8 +64,8 @@ export const ActionListaProdutosSelecionadoDestino = ({
 
     ];
     XLSX.utils.sheet_add_aoa(worksheet, [header], { origin: 'A1' });
-    XLSX.utils.book_append_sheet(workbook, worksheet, 'Produtos Promoções Ativas');
-    XLSX.writeFile(workbook, 'produtos_promocoes.xlsx');
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Produtos Destino');
+    XLSX.writeFile(workbook, 'produtos_destino.xlsx');
   };
 
   useEffect(() => {

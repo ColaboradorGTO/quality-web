@@ -20,12 +20,13 @@ export const ActionListaVendasVendedor = ({ dadosVendasVendedor }) => {
   const dataTableRef = useRef();
 
   const onPageChange = (event) => {
-      setFirst(event.first);
-      setRows(event.rows);
+    setFirst(event.first);
+    setRows(event.rows);
   };
 
   const onGlobalFilterChange = (e) => {
     setGlobalFilterValue(e.target.value);
+    setFirst(0);
   };
 
   const handlePrint = useReactToPrint({
@@ -36,7 +37,7 @@ export const ActionListaVendasVendedor = ({ dadosVendasVendedor }) => {
   const exportToPDF = () => {
     const doc = new jsPDF();
     doc.autoTable({
-      head: [['Nº', 'Empresa', 'Matrícula', 'Funcionário', 'QTD Vendas', 'QTD Produtos', 'Valor Total Vendas', 'Valor Total Venda Liq', 'Valor Total Custo' ]],
+      head: [['Nº', 'Empresa', 'Matrícula', 'Funcionário', 'QTD Vendas', 'QTD Produtos', 'Valor Total Vendas', 'Valor Total Venda Liq', 'Valor Total Custo']],
       body: dados.map(item => [
         item.contador,
         item.NOFANTASIA,
@@ -58,7 +59,7 @@ export const ActionListaVendasVendedor = ({ dadosVendasVendedor }) => {
   const exportToExcel = () => {
     const worksheet = XLSX.utils.json_to_sheet(dados);
     const workbook = XLSX.utils.book_new();
-    const header = ['Nº', 'Empresa', 'Matrícula', 'Funcionário', 'QTD Vendas', 'QTD Produtos', 'Valor Total Vendas', 'Valor Total Venda Liq', 'Valor Total Custo' ]
+    const header = ['Nº', 'Empresa', 'Matrícula', 'Funcionário', 'QTD Vendas', 'QTD Produtos', 'Valor Total Vendas', 'Valor Total Venda Liq', 'Valor Total Custo']
     worksheet['!cols'] = [
       { wpx: 100, caption: 'Nº' },
       { wpx: 200, caption: 'Empresa' },
@@ -84,7 +85,7 @@ export const ActionListaVendasVendedor = ({ dadosVendasVendedor }) => {
   const dados = dadosVendasVendedor.map((item, index) => {
     let contador = index + 1;
     const valorTotalVendaLiquida = calcularValorTotalVendaLiquida(item);
-    
+
     return {
       contador,
       NOFANTASIA: item.NOFANTASIA,
@@ -98,7 +99,7 @@ export const ActionListaVendasVendedor = ({ dadosVendasVendedor }) => {
       PRECO_COMPRA: item.PRECO_COMPRA,
     }
   });
-  
+
   const colunasVendasVendedor = [
     {
       field: 'contador',
@@ -109,7 +110,7 @@ export const ActionListaVendasVendedor = ({ dadosVendasVendedor }) => {
     {
       field: 'NOFANTASIA',
       header: 'Empresa',
-      body: row => <p style={{margin: 0, width: '200px', fontWeight: 600}}>{row.NOFANTASIA}</p>,
+      body: row => <p style={{ margin: 0, width: '200px', fontWeight: 600 }}>{row.NOFANTASIA}</p>,
       sortable: true
     },
     {
@@ -121,7 +122,7 @@ export const ActionListaVendasVendedor = ({ dadosVendasVendedor }) => {
     {
       field: 'VENDEDOR_NOME',
       header: 'Funcionário',
-      body: row => <p style={{margin: 0, width: '200px', fontWeight: 600}}>{row.VENDEDOR_NOME}</p>,
+      body: row => <p style={{ margin: 0, width: '200px', fontWeight: 600 }}>{row.VENDEDOR_NOME}</p>,
       sortable: true
     },
     {
@@ -133,7 +134,7 @@ export const ActionListaVendasVendedor = ({ dadosVendasVendedor }) => {
     {
       field: 'QTD_PRODUTOS',
       header: 'Quantidade Produtos',
-      body: row =><th >{row.QTD_PRODUTOS}</th>,
+      body: row => <th >{row.QTD_PRODUTOS}</th>,
       sortable: true
     },
     {
@@ -161,46 +162,59 @@ export const ActionListaVendasVendedor = ({ dadosVendasVendedor }) => {
       sortable: true
     }
   ]
- 
+
+  const filtrarDados = (dados, filtro) => {
+    if (!filtro) return dados;
+
+    return dados.filter(item => {
+      return Object.values(item).some(value => {
+        if (value === null || value === undefined) return false;
+        return value.toString().toLowerCase().includes(filtro.toLowerCase());
+      });
+    });
+  };
+
   const calcularTotalPagina = (field) => {
-    return dados.reduce((total, item) => total + parseFloat(item[field]), 0);
+    const dadosFiltrados = filtrarDados(dados, globalFilterValue);
+    return dadosFiltrados.reduce((total, item) => total + toFloat(item[field] || 0), 0);
   };
 
   const calcularTotal = (field) => {
-    const firstIndex = first * rows;
-    const lastIndex = firstIndex + rows;
-    const dataPaginada = dados.slice(firstIndex, lastIndex); 
+    const dadosFiltrados = filtrarDados(dados, globalFilterValue);
+    const firstIndex = first;
+    const lastIndex = first + rows;
+    const dataPaginada = dadosFiltrados.slice(firstIndex, lastIndex);
     return dataPaginada.reduce((total, item) => total + toFloat(item[field] || 0), 0);
   };
 
   const calcularTotalValorCusto = () => {
     const totalPagina = calcularTotal('PRECO_COMPRA');
-    const total = calcularTotalPagina('PRECO_COMPRA' );
+    const total = calcularTotalPagina('PRECO_COMPRA');
     return `${formatMoeda(totalPagina)}   (${formatMoeda(total)} total)`;
   };
   const calcularTotalVendaLiquidaVendasVendedor = () => {
     const totalPagina = calcularTotal('valorTotalVendaLiquida');
-    const total = calcularTotalPagina('valorTotalVendaLiquida' );
+    const total = calcularTotalPagina('valorTotalVendaLiquida');
     return `${formatMoeda(totalPagina)}   (${formatMoeda(total)} total)`;
   };
   const calcularTotalValorVoucher = () => {
     const totalPagina = calcularTotal('VRRECVOUCHER');
-    const total = calcularTotalPagina('VRRECVOUCHER' );
+    const total = calcularTotalPagina('VRRECVOUCHER');
     return `${formatMoeda(totalPagina)}   (${formatMoeda(total)} total)`;
   };
   const calcularTotalVendaBrutaVendasVendedor = () => {
     const totalPagina = calcularTotal('VRTOTALVENDA');
-    const total = calcularTotalPagina('VRTOTALVENDA' );
+    const total = calcularTotalPagina('VRTOTALVENDA');
     return `${formatMoeda(totalPagina)}   (${formatMoeda(total)} total)`;
   };
   const calcularTotalQuantidadeProdutos = () => {
     const totalPagina = calcularTotal('QTD_PRODUTOS');
-    const total = calcularTotalPagina('QTD_PRODUTOS' );
+    const total = calcularTotalPagina('QTD_PRODUTOS');
     return `${formatMoeda(totalPagina)}   (${formatMoeda(total)} total)`;
   };
   const calcularTotalQuantidadeVendas = () => {
     const totalPagina = calcularTotal('QTD_VENDAS');
-    const total = calcularTotalPagina('QTD_VENDAS' );
+    const total = calcularTotalPagina('QTD_VENDAS');
     return `${formatMoeda(totalPagina)}   (${formatMoeda(total)} total)`;
   };
 
@@ -208,7 +222,7 @@ export const ActionListaVendasVendedor = ({ dadosVendasVendedor }) => {
   const footerGroup = (
     <ColumnGroup>
 
-      <Row> 
+      <Row>
         <Column footer="Total " colSpan={4} footerStyle={{ color: '#212529', backgroundColor: "#e9e9e9", border: '1px solid #ccc', fontSize: '0.8rem', textAlign: 'center' }} />
         <Column footer={calcularTotalQuantidadeVendas()} footerStyle={{ color: '#212529', backgroundColor: "#e9e9e9", border: '1px solid #ccc', fontSize: '0.8rem' }} />
         <Column footer={calcularTotalQuantidadeProdutos()} footerStyle={{ color: '#212529', backgroundColor: "#e9e9e9", border: '1px solid #ccc', fontSize: '0.8rem' }} />
@@ -216,7 +230,6 @@ export const ActionListaVendasVendedor = ({ dadosVendasVendedor }) => {
         <Column footer={calcularTotalValorVoucher()} footerStyle={{ color: '#212529', backgroundColor: "#e9e9e9", border: '1px solid #ccc', fontSize: '0.8rem' }} />
         <Column footer={calcularTotalVendaLiquidaVendasVendedor()} footerStyle={{ color: '#212529', backgroundColor: "#e9e9e9", border: '1px solid #ccc', fontSize: '0.8rem' }} />
         <Column footer={calcularTotalValorCusto()} footerStyle={{ color: '#212529', backgroundColor: "#e9e9e9", border: '1px solid #ccc', fontSize: '0.8rem' }} />
-        <Column footer={""} colSpan={''}  footerStyle={{ color: '#212529', backgroundColor: "#e9e9e9", border: '1px solid #ccc', fontSize: '0.8rem' }}/>
       </Row>
     </ColumnGroup>
   )
@@ -273,7 +286,7 @@ export const ActionListaVendasVendedor = ({ dadosVendasVendedor }) => {
                 footer={coluna.footer}
                 sortable={coluna.sortable}
                 headerStyle={{ color: 'white', backgroundColor: "#7a59ad", border: '1px solid #e9e9e9', fontSize: '0.8rem' }}
-                footerStyle={{ color: '#212529', backgroundColor: "#e9e9e9", border: '1px solid #ccc', fontSize: '0.8rem'}}
+                footerStyle={{ color: '#212529', backgroundColor: "#e9e9e9", border: '1px solid #ccc', fontSize: '0.8rem' }}
                 bodyStyle={{ fontSize: '0.8rem' }}
 
               />

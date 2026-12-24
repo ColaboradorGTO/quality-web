@@ -171,7 +171,6 @@ export const ActionPesquisaCreateVoucher = ({ usuarioLogado, optionsEmpresas }) 
     }
   };
 
-
   const { data: dadosVoucherProcessamento = [], error: errorVouchersProcessando, isLoading: isLoadingVouchersProcessando, refetch: refetchListaVouchersProcessando } = useQuery(
     ['detalheVoucherDados'],
     () => fetchListaVouchersProcessando(),

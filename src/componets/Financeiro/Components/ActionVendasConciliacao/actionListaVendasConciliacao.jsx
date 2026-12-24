@@ -7,8 +7,6 @@ import { jsPDF } from 'jspdf';
 import 'jspdf-autotable';
 import * as XLSX from 'xlsx';
 import HeaderTable from "../../../Tables/headerTable";
-import { ButtonType } from "../../../Buttons/ButtonType";
-import { BiSolidFileTxt } from "react-icons/bi";
 import { CSVLink } from "react-csv";
 import { toFloat } from "../../../../utils/toFloat";
 
@@ -32,21 +30,24 @@ export const ActionListaVendasConciliacao = ({ dadosVendasConciliacao }) => {
   };
 
 
-  const exportToTXT = () => {
-  const linhas = dadosVendasConciliacao.map(item => [
-    item.contador,
-    item.IDEMPRESA,
-    item.NOFANTASIA,
-    item.IDVENDA,
-    item.DATA,
-    toFloat(item.VRTOTALPAGO),
-    toFloat(item.VRTOTALDESCONTO),
-    toFloat(item.VRPAGO),
-    item.DSTIPOPAGAMENTO,
-    item.NSU,
-    item.NUAUTORIZACAO,
-    item.DSADQUIRENTE
-  ].join(';'));
+  const exportToTXTComPonto = () => {
+    const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const dec = (v) => Number(toFloat(v) || 0).toFixed(2);
+
+    const linhas = dadosVendasConciliacao.map(item => [
+      q(item.IDEMPRESA),
+      q(item.NOFANTASIA),
+      q(item.IDVENDA),
+      q(item.DATA),
+      q(dec(item.VRTOTALPAGO)),
+      q(dec(item.VRTOTALDESCONTO)),
+      q(dec(item.VRPAGO)),
+      q(item.DSTIPOPAGAMENTO),
+      q(item.NSU),
+      q(item.NUAUTORIZACAO),
+      q(item.DSADQUIRENTE)
+    ].join(';'));
+
 
     const conteudo = linhas.join('\n');
 
@@ -58,7 +59,7 @@ export const ActionListaVendasConciliacao = ({ dadosVendasConciliacao }) => {
 
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'vendas_conciliacao.txt';
+    link.download = 'conciliacao_ponto.txt';
 
     document.body.appendChild(link);
     link.click();
@@ -92,7 +93,20 @@ export const ActionListaVendasConciliacao = ({ dadosVendasConciliacao }) => {
   };
 
   const exportToExcel = () => {
-    const worksheet = XLSX.utils.json_to_sheet(dados);
+    const worksheet = XLSX.utils.json_to_sheet(dados.map(item => ({
+      "Nº": item.contador,
+      "ID EMPRESA": item.IDEMPRESA,
+      "EMPRESA": item.NOFANTASIA,
+      "ID VENDA": item.IDVENDA,
+      "DT VENDA": item.DATA,
+      "VR TOTAL": toFloat(item.VRTOTALPAGO),
+      "DESCONTO": toFloat(item.VRTOTALDESCONTO),
+      "VR PAGO": toFloat(item.VRPAGO),
+      "TP PAGAMENTO": item.DSTIPOPAGAMENTO,
+      "NSU": item.NSU,
+      "Nº AUTORIZAÇÃO": item.NUAUTORIZACAO,
+      "ADQUIRENTE": item.DSADQUIRENTE,
+    })));
     const workbook = XLSX.utils.book_new();
 
     const header = ['Nº', 'ID EMPRESA', 'EMPRESA', 'ID VENDA', 'DT VENDA', 'VR TOTAL', 'DESCONTO', 'VR PAGO', 'TP PAGAMENTO', 'NSU', 'Nº AUTORIZÇÃO', 'ADQUIRENTE'];
@@ -132,24 +146,26 @@ export const ActionListaVendasConciliacao = ({ dadosVendasConciliacao }) => {
       NSU: item.NSU || "",
       NUAUTORIZACAO: item.NUAUTORIZACAO,
       DSADQUIRENTE: item.DSADQUIRENTE,
+      DEST_CNPJ: item.DEST_CNPJ,
+      DEST_CPF: item.DEST_CPF,
       contador
     }
   });
 
-    const csvData = dados?.map(item => ({
+  const csvData = dados?.map(item => ({
 
-      "ID EMPRESA": item.IDEMPRESA,
-      "EMPRESA": item.NOFANTASIA,
-      "ID VENDA": item.IDVENDA,
-      "DT VENDA": item.DATA,
-      "VR TOTAL": toFloat(item.VRTOTALPAGO),
-      "DESCONTO": toFloat(item.VRTOTALDESCONTO),
-      "VR PAGO": toFloat(item.VRPAGO),
-      "TP PAGAMENTO": item.DSTIPOPAGAMENTO,
-      "NSU": item.NSU,
-      "Nº AUTORIZAÇÃO": item.NUAUTORIZACAO,
-      "ADQUIRENTE": item.DSADQUIRENTE,
-    }));
+    "ID EMPRESA": item.IDEMPRESA,
+    "EMPRESA": item.NOFANTASIA,
+    "ID VENDA": item.IDVENDA,
+    "DT VENDA": item.DATA,
+    "VR TOTAL": toFloat(item.VRTOTALPAGO),
+    "DESCONTO": toFloat(item.VRTOTALDESCONTO),
+    "VR PAGO": toFloat(item.VRPAGO),
+    "TP PAGAMENTO": item.DSTIPOPAGAMENTO,
+    "NSU": item.NSU,
+    "Nº AUTORIZAÇÃO": item.NUAUTORIZACAO,
+    "ADQUIRENTE": item.DSADQUIRENTE,
+  }));
 
 
   const colunasVendasLoja = [
@@ -177,6 +193,19 @@ export const ActionListaVendasConciliacao = ({ dadosVendasConciliacao }) => {
       body: row => <th style={{}}>{row.IDVENDA}</th>,
       sortable: true,
     },
+    {
+      field: 'DEST_CPF',
+      header: 'CPF',
+      body: row => <th style={{}}>{row.DEST_CPF}</th>,
+      sortable: true,
+    },
+    {
+      field: 'DEST_CNPJ',
+      header: 'CNPJ',
+      body: row => <th style={{}}>{row.DEST_CNPJ}</th>,
+      sortable: true,
+    },
+
     {
       field: 'DATA',
       header: 'DT VENDA',
@@ -235,14 +264,14 @@ export const ActionListaVendasConciliacao = ({ dadosVendasConciliacao }) => {
         <div className="panel-hdr">
           <h2>Vendas Conciliação</h2>
         </div>
-          <CSVLink
-            data={csvData}
-            filename="vendas_conciliacao.csv"
-            ref={csvLinkRef}
-            separator=";"
-            enclosingCharacter=""
-            style={{ display: "none" }}
-          />
+        <CSVLink
+          data={csvData}
+          filename="vendas_conciliacao.csv"
+          ref={csvLinkRef}
+          separator=";"
+          enclosingCharacter=""
+          style={{ display: "none" }}
+        />
         <div style={{ marginTop: "1rem", marginBottom: "1rem" }}>
           <HeaderTable
             globalFilterValue={globalFilterValue}
@@ -250,7 +279,7 @@ export const ActionListaVendasConciliacao = ({ dadosVendasConciliacao }) => {
             handlePrint={handlePrint}
             exportToExcel={exportToExcel}
             exportToPDF={exportToPDF}
-            exportTXT={exportToTXT}
+            exportTXTPonto={exportToTXTComPonto}
             exportCSV={exportToCSV}
           />
         </div>

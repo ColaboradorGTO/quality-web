@@ -6,7 +6,7 @@ import { useQuery } from "react-query";
 import { getDataAtual } from "../../../../../utils/dataAtual";
 import { removerFormatacaoMoeda } from "../../../../../utils/formatMoeda";
 
-export const useCadastrarAdiantamentoSalarial = ({ handleClose, optionsModulos, usuarioLogado }) => {
+export const useCadastrarAdiantamentoSalarial = ({ handleClose, optionsModulos, usuarioLogado, handleClick }) => {
   const [textoMotivo, setTextoMotivo] = useState('')
   const [valorDesconto, setValorDesconto] = useState(0)
   const [status, setStatus] = useState('')
@@ -49,7 +49,7 @@ export const useCadastrarAdiantamentoSalarial = ({ handleClose, optionsModulos, 
       const response = await get(`/todos-funcionario?idEmpresa=${usuarioLogado.IDEMPRESA}`);
       return response.data;
     },
-    { enabled: true, staleTime: 60 * 60 * 1000, cacheTime: 10 * 60 * 1000 }
+   { enabled: true, staleTime: 60 * 60 * 1000, cacheTime: 10 * 60 * 1000 }
   );
 
 
@@ -107,6 +107,7 @@ export const useCadastrarAdiantamentoSalarial = ({ handleClose, optionsModulos, 
       setStatus('');
 
       handleClose();
+      handleClick();
 
 
       return response.data;
@@ -114,6 +115,7 @@ export const useCadastrarAdiantamentoSalarial = ({ handleClose, optionsModulos, 
       const textDados = JSON.stringify(postData)
       let textoFuncao = 'GERENCIA/ERRO AO CADASTRAR ADIANTAMENTO SALARIAL';
       const ipUsuario = await getIPUsuario();
+      
       const createData = {
         IDFUNCIONARIO: String(usuarioLogado?.id),
         PATHFUNCAO: textoFuncao,

@@ -11,7 +11,7 @@ import { animacaoCarregamento, fecharAnimacaoCarregamento } from "../../../../ut
 import { getDataAtual } from "../../../../utils/dataAtual";
 import { ActionIncluirOTModal } from "./ActionIncluirModalOT/actionIncluirOTModal";
 
-export const ActionPesquisaOrdemTransferencia = ({ usuarioLogado }) => {
+export const ActionPesquisaOrdemTransferencia = ({ usuarioLogado, menuFilhoAtual }) => {
 
   const [tabelaVisivel, setTabelaVisivel] = useState(false);
   const [dataPesquisaInicio, setDataPesquisaInicio] = useState('')
@@ -20,7 +20,7 @@ export const ActionPesquisaOrdemTransferencia = ({ usuarioLogado }) => {
   const [empresaSelecionadaOrigem, setEmpresaSelecionadaOrigem] = useState('')
   const [empresaSelecionadaDestino, setEmpresaSelecionadaDestino] = useState('')
   const [modalVisivel, setModalVisivel] = useState(false);
-  const [menuFilhoAtual, setMenuFilhoAtual] = useState(null);
+  //const [menuFilhoAtual, setMenuFilhoAtual] = useState(null);
 
   useEffect(() => {
     const dataAtual = getDataAtual();
@@ -29,13 +29,13 @@ export const ActionPesquisaOrdemTransferencia = ({ usuarioLogado }) => {
 
   }, []);
 
-  useEffect(() => {
-    const menuSalvo = localStorage.getItem('menuFilhoSelecionado');
-    if (menuSalvo) {
-      const menuParsed = JSON.parse(menuSalvo);
-      setMenuFilhoAtual(menuParsed);
-    }
-  }, []);
+  /*   useEffect(() => {
+      const menuSalvo = localStorage.getItem('menuFilhoSelecionado');
+      if (menuSalvo) {
+        const menuParsed = JSON.parse(menuSalvo);
+        setMenuFilhoAtual(menuParsed);
+      }
+    }, []); */
 
   const { data: optionsModulos = [], error: errorModulos, isLoading: isLoadingModulos, refetch: refetchModulos } = useQuery(
     ['menus-usuario-excecao', menuFilhoAtual?.ID],
@@ -44,7 +44,7 @@ export const ActionPesquisaOrdemTransferencia = ({ usuarioLogado }) => {
 
       return response.data;
     },
-    { enabled: Boolean(usuarioLogado?.id), staleTime: 60 * 60 * 1000, }
+    { enabled: Boolean(usuarioLogado?.id && menuFilhoAtual?.ID), staleTime: 5 * 60 * 1000, }
   );
 
   const { data: dadosEmpresa = [], error: errorMarcas, isLoading: isLoadingMarcas } = useQuery(
@@ -56,16 +56,8 @@ export const ActionPesquisaOrdemTransferencia = ({ usuarioLogado }) => {
     { staleTime: 5 * 60 * 1000 }
   );
 
-  const handleSelectEmpresaOrigem = (opt) => {
-    setEmpresaSelecionadaOrigem(opt ?? null);
-  }
-
-  const handleSelectEmpresaDestino = (opt) => {
-    setEmpresaSelecionadaDestino(opt ?? null);
-  }
-
   const fetchListaConferencia = async () => {
-    const urlBase = `/listaOrdemTransferenciaConferenciaCega?idEmpresaOrigem=${empresaSelecionadaOrigem.value}&idEmpresaDestino=${empresaSelecionadaDestino.value}&dataPesquisaInicio=${dataPesquisaInicio}&dataPesquisaFim=${dataPesquisaFim}&idtipofiltro=1`;
+    const urlBase = `/listaOrdemTransferenciaConferenciaCega?idEmpresaOrigem=${empresaSelecionadaOrigem}&idEmpresaDestino=${empresaSelecionadaDestino}&dataPesquisaInicio=${dataPesquisaInicio}&dataPesquisaFim=${dataPesquisaFim}`;
     let urlApi = urlBase.includes('?') ? urlBase : urlBase + '?';
     urlApi = urlApi.replace('&page=1', '').replace('page=1', '');
     try {
@@ -103,6 +95,19 @@ export const ActionPesquisaOrdemTransferencia = ({ usuarioLogado }) => {
     { enabled: false, }
   );
 
+  const handleSelectEmpresaOrigem = (e) => {
+    const selectedId = e.value;
+    if (selectedId) {
+      setEmpresaSelecionadaOrigem(selectedId);
+    }
+  }
+
+  const handleSelectEmpresaDestino = (e) => {
+    const selectedId = e.value;
+    if (selectedId) {
+      setEmpresaSelecionadaDestino(selectedId);
+    }
+  }
 
   const handleClick = () => {
     setCurrentPage(prevPage => prevPage + 1);
@@ -145,9 +150,8 @@ export const ActionPesquisaOrdemTransferencia = ({ usuarioLogado }) => {
           ...dadosEmpresa.map((empresa) => ({
             value: empresa.IDEMPRESA,
             label: empresa.NOFANTASIA,
-            isDisabled: empresa.IDEMPRESA === empresaSelecionadaOrigem.value
           }))]}
-        valueSelectEmpresa={empresaSelecionadaDestino}
+        valueSelectEmpresa={empresaSelecionadaOrigem}
         onChangeSelectEmpresa={handleSelectEmpresaDestino}
 
         ButtonSearchComponent={ButtonType}

@@ -3,7 +3,6 @@ import Modal from 'react-bootstrap/Modal';
 import { HeaderModal } from "../../../../Modais/HeaderModal/HeaderModal";
 import { FormularioEditar } from "./formularioEditar";
 
-
 export const ActionEditarFuncionario = ({ 
   show, 
   handleClose, 
@@ -12,7 +11,6 @@ export const ActionEditarFuncionario = ({
   optionsModulos,
   usuarioLogado 
 }) => {
-
 
   return (
     <Fragment>
@@ -26,13 +24,11 @@ export const ActionEditarFuncionario = ({
         aria-hidden="true"
       >
 
-
         <HeaderModal
           title={"Dados do Funcionário"}
           subTitle={" Atualizar Informações do Funcionário"}
           handleClose={handleClose}
         />
-
 
         <Modal.Body>
           <FormularioEditar 

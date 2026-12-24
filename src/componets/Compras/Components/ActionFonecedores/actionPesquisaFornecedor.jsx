@@ -10,8 +10,8 @@ import { ActionListaFornecedores } from "./actionListaFornecedores";
 import { ActionCadastrarFornecedorModal } from "./ActionCadastrar/actionCadastrarFornecedorModal";
 import { useFetchData } from "../../../../hooks/useFetchData";
 import { useQuery } from "react-query";
-import { animacaoCarregamento, fecharAnimacaoCarregamento } from "../../../../utils/animationCarregamento";
-import { useCadastrarVinculoFabricanteFornecedor } from "../ActionVincularFabricanteFornecedor/hooks/useCadastrarViculoFabricanteFornecedor";
+import { animacaoCarregamento, fecharAnimacaoCarregamento, foiCancelado } from "../../../../utils/animationCarregamento";
+import { useCadastrarVinculoFornecedorFabricante } from "./hooks/useCadastrarViculoFornecedorFabricante";
 import Swal from "sweetalert2";
 
 export const ActionPesquisaFornecedor = ({ usuarioLogado }) => {
@@ -22,7 +22,7 @@ export const ActionPesquisaFornecedor = ({ usuarioLogado }) => {
   const [descricaoFornecedor, setDescricaoFornecedor] = useState('');
   const [cnpjFornecedor, setCnpjFornecedor] = useState('');
   const [menuFilhoAtual, setMenuFilhoAtual] = useState(null);
-    
+
   useEffect(() => {
     const menuSalvo = localStorage.getItem('menuFilhoSelecionado');
     if (menuSalvo) {
@@ -30,52 +30,59 @@ export const ActionPesquisaFornecedor = ({ usuarioLogado }) => {
       setMenuFilhoAtual(menuParsed);
     }
   }, []);
-  
+
   const { data: optionsModulos = [], error: errorModulos, isLoading: isLoadingModulos, refetch: refetchModulos } = useQuery(
     ['menus-usuario-excecao', menuFilhoAtual?.ID],
     async () => {
       const response = await get(`/menus-usuario-excecao?idUsuario=${usuarioLogado?.id}&idMenuFilho=${menuFilhoAtual?.ID}`);
-      
+
       return response.data;
     },
-    { enabled: Boolean(usuarioLogado?.id), staleTime: 60 * 60 * 1000,}
+    { enabled: Boolean(usuarioLogado?.id), staleTime: 60 * 60 * 1000, }
   );
-     
+
 
   const fetchListaFabricante = async () => {
     const urlBase = `/fornecedorFabricante?idFabricante=${fabricanteSelecionado}&descFornecedor=${descricaoFornecedor}&idFornecedor=${fornecedorSelecionado}&cnpjFornecedor=${cnpjFornecedor}`;
     let urlApi = urlBase.includes('?') ? urlBase : urlBase + '?';
     urlApi = urlApi.replace('&page=1', '').replace('page=1', '');
-    try {
 
-      animacaoCarregamento('Carregando dados...', true);
+    const controller = new AbortController();
+    let allData = [];
+
+    try {
+      animacaoCarregamento('Carregando dados...', true, true, () => controller.abort());
 
       const primeiraPagina = 1;
-      const primeiraResposta = await get(`${urlApi}&page=${primeiraPagina}`);
+      const primeiraResposta = await get(`${urlApi}&page=${primeiraPagina}`, { signal: controller.signal });
       const page = primeiraResposta.page || primeiraPagina;
       const pageSize = primeiraResposta.pageSize || 1000;
       const totalRows = primeiraResposta.rows || primeiraResposta.data?.length || 0;
       const totalPages = Math.ceil(totalRows / pageSize);
 
-      let allData = [...(primeiraResposta.data || [])];
+      allData = [...(primeiraResposta.data || [])];
 
       if (totalPages > 1) {
         for (let currentPage = 2; currentPage <= totalPages; currentPage++) {
-          animacaoCarregamento(`Página ${currentPage} de ${totalPages}`, true);
-          const responsePage = await get(`${urlApi}&page=${currentPage}`);
+          if (foiCancelado()) break;
+          animacaoCarregamento(`Página ${currentPage} de ${totalPages}`, true, true);
+          const responsePage = await get(`${urlApi}&page=${currentPage}`, { signal: controller.signal });
           allData.push(...(responsePage.data || []));
         }
       }
 
       return allData;
     } catch (error) {
-      console.error('Erro ao buscar dados da api:', error);
+      if (error.code === 'ERR_CANCELED') {
+        return allData;
+      }
+      console.error('Erro ao buscar dados:', error);
       throw error;
     } finally {
       fecharAnimacaoCarregamento();
     }
   };
-    
+
   const { data: dadosFornecedoresFabricantes = [], error: errorFornecedorFabricante, isLoading: isLoadingFornecedorFabricante, refetch: refetchListaFabricante } = useQuery(
     ['fornecedorFabricante'],
     () => fetchListaFabricante(),
@@ -91,9 +98,9 @@ export const ActionPesquisaFornecedor = ({ usuarioLogado }) => {
 
       return response.data;
     },
-    { enabled: Boolean(fabricanteSelecionado && fornecedorSelecionado), staleTime: 60 * 60 * 1000, cacheTime: 60 * 60 * 1000}
+    { enabled: Boolean(fabricanteSelecionado && fornecedorSelecionado), staleTime: 60 * 60 * 1000, cacheTime: 60 * 60 * 1000 }
   );
- 
+
   const handleClick = () => {
     refetchListaFabricante()
     setTabelaVisivel(true)
@@ -114,15 +121,15 @@ export const ActionPesquisaFornecedor = ({ usuarioLogado }) => {
       setModalVisivel(true)
     }
   }
-  const  {
+  const {
     handleCadastrarVinculo
-  } = useCadastrarVinculoFabricanteFornecedor({
-    fornecedorSelecionado, 
-    fabricanteSelecionado, 
-    usuarioLogado, 
+  } = useCadastrarVinculoFornecedorFabricante({
+    fornecedorSelecionado,
+    fabricanteSelecionado,
+    usuarioLogado,
     optionsModulos,
     dadosVinculosFornecedores,
-    refetchVinculos 
+    refetchVinculos
   });
 
   return (
@@ -190,20 +197,20 @@ export const ActionPesquisaFornecedor = ({ usuarioLogado }) => {
       />
 
 
-      <ActionListaFornecedores 
+      <ActionListaFornecedores
         dadosFornecedoresFabricantes={dadosFornecedoresFabricantes}
         usuarioLogado={usuarioLogado}
         optionsModulos={optionsModulos}
         handleClick={handleClick}
       />
 
-      <ActionCadastrarFornecedorModal 
+      <ActionCadastrarFornecedorModal
         show={modalVisivel}
         handleClose={() => setModalVisivel(false)}
         usuarioLogado={usuarioLogado}
         optionsModulos={optionsModulos}
         handleClick={handleClick}
-      />      
+      />
     </Fragment>
   )
 }

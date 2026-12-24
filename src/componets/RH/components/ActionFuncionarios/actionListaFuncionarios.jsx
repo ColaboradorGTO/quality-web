@@ -359,6 +359,7 @@ export const ActionListaFuncionarios = ({ dadosFuncionarios, optionsModulos, usu
                 height="35px"
                 iconColor={"#fff"}
                 cor={"danger"}
+                disabledBTN={optionsModulos[0]?.ADMINISTRADOR == 'True' ? false : true}
               />
 
             </div>
@@ -467,6 +468,7 @@ export const ActionListaFuncionarios = ({ dadosFuncionarios, optionsModulos, usu
             currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} Registros"
             filterDisplay="menu"
             stripedRows
+            cellMemo={false}
             emptyMessage={<div className="dataTables_empty">Nenhum resultado encontrado</div>}
           >
             {colunasFuncionarios.map(coluna => (

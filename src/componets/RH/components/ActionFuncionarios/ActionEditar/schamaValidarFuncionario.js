@@ -1,4 +1,5 @@
 import * as yup from 'yup';
+import { removerFormatacaoMoeda } from '../../../../../utils/formatMoeda';
 
 export const schema = yup.object({
 
@@ -41,15 +42,13 @@ export const schema = yup.object({
     .typeError('Localização Obrigatória'),
 
   salarioFuncionario: yup
-    .number()
-    .transform((value) => {
-      if (typeof value === 'string') {
-        return value.replace(/\./g, '').replace(',', '.');
-      }
-      return value;
-    })
-    .typeError('Salário deve ser um número')
-    .required('Salário Obrigatório'),
+    .mixed()
+    .required('Salário Obrigatório')
+    .test('salario-numerico', 'Salário deve ser um número', (value) => {
+      // mesma conversão usada no envio: "10.000.00" -> 10000.00
+      const numero = removerFormatacaoMoeda(value);
+      return !isNaN(numero) && numero > 0;
+    }),
 
   valorDescontoFuncionario: yup
     .number()

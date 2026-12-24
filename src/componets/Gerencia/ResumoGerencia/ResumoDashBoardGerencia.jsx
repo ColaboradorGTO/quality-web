@@ -24,23 +24,14 @@ import Swal from "sweetalert2";
 import { InputSelectAction } from "../../Inputs/InputSelectAction";
 import { useFetchData } from "../../../hooks/useFetchData";
 
+export const ResumoDashBoardGerencia = ({ usuarioLogado, menuFilhoAtual }) => {
 
-export const ResumoDashBoardGerencia = ({ usuarioLogado }) => {
   const [actionVisivel, setActionVisivel] = useState(true);
   const [resumoVisivel, setResumoVisivel] = useState(false);
   const [dataPesquisa, setDataPesquisa] = useState('');
   const [empresaSelecionada, setEmpresaSelecionada] = useState('');
   const [dadosDespesaLoja, setDadosDespesaLoja] = useState([]);
   const [dadosExtratoLoja, setDadosExtratoLoja] = useState([]);
-  const [menuFilhoAtual, setMenuFilhoAtual] = useState(null);
-
-  useEffect(() => {
-    const menuSalvo = localStorage.getItem('menuFilhoSelecionado');
-    if (menuSalvo) {
-      const menuParsed = JSON.parse(menuSalvo);
-      setMenuFilhoAtual(menuParsed);
-    }
-  }, []);
 
   const { data: optionsModulos = [], error: errorModulos, isLoading: isLoadingModulos, refetch: refetchModulos } = useQuery(
     ['menus-usuario-excecao', menuFilhoAtual?.ID],
@@ -49,7 +40,8 @@ export const ResumoDashBoardGerencia = ({ usuarioLogado }) => {
 
       return response.data;
     },
-    { enabled: Boolean(usuarioLogado?.id), staleTime: 60 * 60 * 1000, }
+    { enabled: Boolean(usuarioLogado?.id && menuFilhoAtual?.ID), staleTime: 5 * 60 * 1000, }
+
   );
 
   useEffect(() => {
@@ -231,7 +223,7 @@ export const ResumoDashBoardGerencia = ({ usuarioLogado }) => {
   const { data: dadosVendasAtivas = [], error: errorVendasAtivas, isLoading: isLoadingVendasAtivas, refetch: refetchVendasAtivas } = useQuery(
     ['resumo-venda-caixa', 'ativas'],
     async () => {
-      
+
       const idEmpresa = optionsModulos[0]?.ADMINISTRADOR == "False" ? usuarioLogado?.IDEMPRESA : empresaSelecionada;
       if (idEmpresa) {
         const response = await get(`/resumo-venda-caixa?idEmpresa=${idEmpresa}&dataFechamento=${dataPesquisa}&status=False`);
@@ -244,7 +236,7 @@ export const ResumoDashBoardGerencia = ({ usuarioLogado }) => {
   const { data: dadosVendasCanceladas = [], error: errorVendasCanceladas, isLoading: isLoadingVendasCanceladas, refetch: refetchVendasCanceladas } = useQuery(
     ['resumo-venda-caixa', 'canceladas'],
     async () => {
-     
+
       const idEmpresa = optionsModulos[0]?.ADMINISTRADOR == "False" ? usuarioLogado?.IDEMPRESA : empresaSelecionada;
       if (idEmpresa) {
         const response = await get(`/resumo-venda-caixa?idEmpresa=${idEmpresa}&dataFechamento=${dataPesquisa}&status=True`);

@@ -7,7 +7,6 @@ import { MenuButton } from "../componets/Buttons/menuButton";
 import { FooterMain } from "../componets/Footer";
 import { useQuery } from "react-query";
 import { get } from "../api/funcRequest";
- 
 
 const ResumoDashBoardContabilidade = lazy(() => import("../componets/Contabilidade/Components/ResumoContabilidade/ResumoDashBoardContabilidade").then(module => ({ default: module.ResumoDashBoardContabilidade })));
 const ActionPesquisaVendasMarca = lazy(() => import("../componets/Contabilidade/Components/ActionVendasMarca/actionPesquisaVendasMarca").then(module => ({ default: module.ActionPesquisaVendasMarca })));
@@ -16,6 +15,7 @@ const ActionPesquisaVendasXML = lazy(() => import("../componets/Contabilidade/Co
 const ActionPesquisaProductoPreco = lazy(() => import("../componets/Contabilidade/Components/ActionProdutoPreco/actionPesquisaProdutosPreco").then(module => ({ default: module.ActionPesquisaProductoPreco })));
 const ActionPesquisaAlvaraEmpresa = lazy(() => import("../componets/Contabilidade/Components/ActionAlvaraEmpresas/actionPesquisaAlvaraEmpresa").then(module => ({ default: module.ActionPesquisaAlvaraEmpresa })));
 const ActionPesquisaNcmExcecao = lazy(() => import("../componets/Contabilidade/Components/ActionNcmExcecao/actionPesquisaNcmExcecao").then(module => ({ default: module.ActionPesquisaNcmExcecao })));
+const ActionPesquisaVendasGnre = lazy(() => import("../componets/Contabilidade/Components/ActionGerarGnre/actionPesquisaVendasGnre").then(module => ({ default: module.ActionPesquisaVendasGnre })));
 
 export const DashBoardContabilidade = () => {
   const [resumoVisivel, setResumoVisivel] = useState(true);
@@ -79,6 +79,10 @@ export const DashBoardContabilidade = () => {
     setComponentToShow(componentName);
   }
 
+  const menuFilhoResumo = selectedModule?.menuPai?.menuFilho?.find(
+    menu => menu.URL === "/contabilidade/ResumoDashBoardContabilidade"
+  );
+
   const permissaoUsuario = selectedModule.menuPai.menuFilho;
   const {
     ID,
@@ -93,7 +97,7 @@ export const DashBoardContabilidade = () => {
 
   switch (componentToShow) {
     case "/contabilidade/ResumoDashBoardContabilidade":
-      component = <ResumoDashBoardContabilidade usuarioLogado={usuarioLogado} />;
+      component = <ResumoDashBoardContabilidade usuarioLogado={usuarioLogado} menuFilhoAtual={menuFilhoResumo} />;
       break;
     case "/contabilidade/ActionPesquisaVendasMarca":
       component = <ActionPesquisaVendasMarca />;
@@ -112,6 +116,9 @@ export const DashBoardContabilidade = () => {
       break;
     case "/contabilidade/ActionPesquisaNcmExecao":
       component = <ActionPesquisaNcmExcecao usuarioLogado={usuarioLogado} ID={ID} />;
+      break;
+    case "/contabilidade/ActionPesquisaGnre":
+      component = <ActionPesquisaVendasGnre usuarioLogado={usuarioLogado} ID={ID} />;
       break;
     default:
       break;
@@ -140,7 +147,7 @@ export const DashBoardContabilidade = () => {
                           <div className="panel-content">
                             <Suspense fallback={<div>Loading...</div>}>
                               {resumoVisivel && !componentToShow && (
-                                <ResumoDashBoardContabilidade usuarioLogado={usuarioLogado} ID={ID} />
+                                <ResumoDashBoardContabilidade usuarioLogado={usuarioLogado} ID={ID} menuFilhoAtual={menuFilhoResumo} />
                               )}
                               {componentToShow && component}
                             </Suspense>

@@ -10,6 +10,8 @@ import { get } from "../api/funcRequest";
 
 const ActionPesquisaPromocao = lazy(() => import("../componets/Promocao/ActionPromocao/actionPesquisaPromocao").then(module => ({ default: module.ActionPesquisaPromocao })));
 const ActionPesquisaPromocoesAtivas = lazy(() => import("../componets/Promocao/ActionPromocoesAtivas/actionPesquisaPromocoesAtivas").then(module => ({ default: module.ActionPesquisaPromocoesAtivas })));
+const ActionPesquisaProdutoClube = lazy(() => import("../componets/Promocao/ProdutoClube/actionPesquisaProdutoClube").then(module => ({ default: module.ActionPesquisaProdutoClube })));
+const ActionPesquisaListaProdutoClube = lazy(() => import("../componets/Promocao/ActionListaProdutoClube/actionPesquisaListaProdutoClube").then(module => ({ default: module.ActionPesquisaListaProdutoClube })));
 
 export const DashBoardPromocao = ({ }) => {
   const [resumoVisivel, setResumoVisivel] = useState(false);
@@ -82,6 +84,9 @@ export const DashBoardPromocao = ({ }) => {
     setComponentToShow(componentName);
   }
 
+  const menuFilhoResumo = selectedModule?.menuPai?.menuFilho?.find(
+    menu => menu.URL === "/promocoes/ActionPesquisaPromocao"
+  );
 
   const permissaoUsuario = selectedModule.menuPai.menuFilho;
   const {
@@ -97,10 +102,16 @@ export const DashBoardPromocao = ({ }) => {
 
   switch (componentToShow) {
     case "/promocoes/ActionPesquisaPromocao":
-      component = <ActionPesquisaPromocao usuarioLogado={usuarioLogado} ID={ID} />;
+      component = <ActionPesquisaPromocao usuarioLogado={usuarioLogado} ID={ID} menuFilhoAtual={menuFilhoResumo} />;
       break;
     case "/promocoes/ActionPesquisaPromocoesAtivas":
       component = <ActionPesquisaPromocoesAtivas usuarioLogado={usuarioLogado} ID={ID} />;
+      break;
+    case "/promocoes/ActionPesquisaProdutoPrecoClube":
+      component = <ActionPesquisaProdutoClube usuarioLogado={usuarioLogado} />
+      break;
+    case "/promocoes/ActionPesquisaListaProdutoClube":
+      component = <ActionPesquisaListaProdutoClube usuarioLogado={usuarioLogado} />
       break;
     default:
       component = null;
@@ -130,7 +141,7 @@ export const DashBoardPromocao = ({ }) => {
                           <div className="panel-content">
                             <Suspense fallback={<div>Loading...</div>}>
                               {actionVisivel && !resumoVisivel && !componentToShow && (
-                                <ActionPesquisaPromocao usuarioLogado={usuarioLogado} />
+                                <ActionPesquisaPromocao usuarioLogado={usuarioLogado} menuFilhoAtual={menuFilhoResumo} />
 
                               )}
 

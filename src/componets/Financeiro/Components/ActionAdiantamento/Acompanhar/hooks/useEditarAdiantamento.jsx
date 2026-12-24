@@ -1,14 +1,16 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import axios from "axios";
 import { get, post, postFile, put } from "../../../../../../api/funcRequest";
-import { BASE_URL } from "../../../../../../api/api";
+import { enviarAnexoAdiantamento, ErroAnexo } from "../../../../../../api/uploadAnexoAdiantamento";
 import Swal from "sweetalert2";
-import { Departamentos, optionsReposicao, optionsNota } from "../../../../../../../parceiro.json";
+import { Departamentos, optionsReposicao, optionsNota, optionsTipoBeneficiario, optionsTipoDespesa, optionsAndamento, optionsFormaPagamento } from "../../../../../../../parceiro.json";
 import { registrarLogAuditoria } from "../../../../../../services/auditLog";
 import { useQuery } from 'react-query';
-import { removeMascaraCNPJ, validarCNPJ } from "../../../../../../utils/mascaraCNPJ";
-import { useEffect } from "react";
+import { removeMascaraCNPJ, validarCNPJ, mascaraCNPJ } from "../../../../../../utils/mascaraCNPJ";
 import { removerFormatacaoMoeda } from "../../../../../../utils/formatMoeda";
+import { removerMascaraCPF, mascaraCPF } from "../../../../../../utils/formatCPF";
+import { removerMascaraTelefone, mascaraTelefone } from "../../../../../../utils/mascaraTelefone";
+
 
 export const useEditarAdiantamento = ({
     dadosDetalheAdiantamento,
@@ -18,6 +20,7 @@ export const useEditarAdiantamento = ({
     handleClose
 }) => {
     const [departamento, setDepartamento] = useState('')
+    const [dataSolicitacao, setDataSolicitacao] = useState('')
     const [razaoSocial, setRazaoSocial] = useState('')
     const [razaoSocialFaturamento, setRazaoSocialFaturamento] = useState('')
     const [cnpj, setCnpj] = useState('')
@@ -30,57 +33,105 @@ export const useEditarAdiantamento = ({
     const [anexoOrcamento, setAnexoOrcamento] = useState('')
     const [anexoNotaFiscal, setAnexoNotaFiscal] = useState('')
     const [proposta, setProposta] = useState('')
+    const [tipoBeneficiario, setTipoBeneficiario] = useState(optionsTipoBeneficiario[0])
+    const [cpfBeneficiario, setCpfBeneficiario] = useState('')
+    const [nomeBeneficiario, setNomeBeneficiario] = useState('')
+    const [rgBeneficiario, setRgBeneficiario] = useState('')
+    const [emailBeneficiario, setEmailBeneficiario] = useState('')
+    const [cepBeneficiario, setCepBeneficiario] = useState('')
+    const [enderecoBeneficiario, setEnderecoBeneficiario] = useState('')
+    const [telefoneBeneficiario, setTelefoneBeneficiario] = useState('')
+    const [dtNascimentoBeneficiario, setDtNascimentoBeneficiario] = useState('')
+    const [tipoDespesa, setTipoDespesa] = useState('')
+    const [nomeFavorecido, setNomeFavorecido] = useState('')
+    const [formaPagamento, setFormaPagamento] = useState('')
+    const [chavePix, setChavePix] = useState('')
+    const [banco, setBanco] = useState('')
+    const [agencia, setAgencia] = useState('')
+    const [conta, setConta] = useState('')
+    const [digitoConta, setDigitoConta] = useState('')
+    const [unidadeNegocio, setUnidadeNegocio] = useState('')
+    const [centroCusto, setCentroCusto] = useState('')
+    const [dtPagamento, setDtPagamento] = useState('')
     const [statatusSelecionado, setStatatusSelecionado] = useState('')
 
     const { data: optionsEmpresas = [], error: errorEmpresas, isLoading: isLoadingEmpresas, refetch: refetchEmpresas } = useQuery(
-        ['empresas', ],
+        ['empresas',],
         async () => {
-        const response = await get(`/empresas`);
-        
-        return response.data;
+            const response = await get(`/empresas`);
+
+            return response.data;
         },
-        {enabled: true, cacheTime: 60 * 60 * 1000,}
+        { enabled: true, cacheTime: 60 * 60 * 1000, }
     );
 
-    const optionsAndamento = [
-        {value: 'APROVADO', label: 'APROVADO' },
-        {value: 'REPROVADO', label: 'REPROVADO' },
-        {value: 'PENDENTE', label: 'PENDENTE' }
-    ]
+    const { data: optionsBancos = [], error: errorBancos, isLoading: isLoadingBancos } = useQuery(
+        'banco',
+        async () => {
+            const response = await get(`/banco`);
+            return response.data;
+        },
+        { enabled: true, staleTime: 60 * 60 * 1000, cacheTime: 60 * 60 * 1000 }
+    );
 
-    useEffect(() => {   
-        if(dadosDetalheAdiantamento.length && dadosDetalheAdiantamento.length > 0) {
-            const departamentoEcontrado = Departamentos?.find(item => String(item.value) == String(dadosDetalheAdiantamento[0]?.DEPARTAMENTO))
-            setDepartamento(departamentoEcontrado ? { value: departamentoEcontrado.value, label: departamentoEcontrado.label } : null)
-            const empresaEncontrada = optionsEmpresas.find(item => item.IDEMPRESA == dadosDetalheAdiantamento[0]?.IDEMPRESA)
+    // Datas do banco podem vir com hora; o input date precisa de AAAA-MM-DD.
+    const formatarDataInput = (data) => data ? String(data).substring(0, 10) : '';
+
+    useEffect(() => {
+        if (dadosDetalheAdiantamento.length && dadosDetalheAdiantamento.length > 0) {
+            const detalhe = dadosDetalheAdiantamento[0]
+
+            setDepartamento(detalhe?.DEPARTAMENTO || '')
+            setDataSolicitacao(formatarDataInput(detalhe?.DATACRIACAO))
+            const empresaEncontrada = optionsEmpresas.find(item => item.IDEMPRESA == detalhe?.IDEMPRESA)
             setEmpresaSelecionada(
-               empresaEncontrada ? { value: empresaEncontrada.IDEMPRESA, label: empresaEncontrada.NOFANTASIA} : null
+                empresaEncontrada ? { value: empresaEncontrada.IDEMPRESA, label: empresaEncontrada.NOFANTASIA } : null
             )
-            setCnpj(dadosDetalheAdiantamento[0]?.NUCNPJEMPRESA)
-            setRazaoSocial(dadosDetalheAdiantamento[0]?.NOFANTASIA)
-            setCNPJFaturado(dadosDetalheAdiantamento[0]?.CNPJFATURAMENTO)
-            setRazaoSocialFaturamento(dadosDetalheAdiantamento[0]?.RAZAOSOCIALFATURAMENTO)
-            setVrAdiantamento(dadosDetalheAdiantamento[0]?.VRSOLICITADO)
-            setDescricao(dadosDetalheAdiantamento[0]?.DESCRICAO)
+            setCnpj(detalhe?.NUCNPJEMPRESA)
+            setRazaoSocial(detalhe?.RAZAOSOCIALEMPRESA || detalhe?.NOFANTASIA || '')
+
+            const tipoBeneficiarioEncontrado = optionsTipoBeneficiario.find(item => item.value == (detalhe?.TPBENEFICIARIO || 'PJ'))
+            setTipoBeneficiario(tipoBeneficiarioEncontrado || optionsTipoBeneficiario[0])
+            setCNPJFaturado(mascaraCNPJ(detalhe?.CNPJFATURAMENTO || ''))
+            setRazaoSocialFaturamento(detalhe?.RAZAOSOCIALFATURAMENTO || '')
+            setCpfBeneficiario(mascaraCPF(detalhe?.NUCPFBENEFICIARIO || ''))
+            setNomeBeneficiario(detalhe?.NOBENEFICIARIO || '')
+            setRgBeneficiario(detalhe?.NURGBENEFICIARIO || '')
+            setEmailBeneficiario(detalhe?.EMAILBENEFICIARIO || '')
+            setCepBeneficiario(String(detalhe?.NUCEPBENEFICIARIO || '').replace(/(\d{5})(\d)/, '$1-$2'))
+            setEnderecoBeneficiario(detalhe?.ENDERECOBENEFICIARIO || '')
+            setTelefoneBeneficiario(mascaraTelefone(detalhe?.TELEFONEBENEFICIARIO || ''))
+            setDtNascimentoBeneficiario(formatarDataInput(detalhe?.DTNASCIMENTOBENEFICIARIO))
+
+            const tipoDespesaEncontrado = optionsTipoDespesa.find(item => item.value == detalhe?.TPDESPESA)
+            setTipoDespesa(tipoDespesaEncontrado || '')
+            setNomeFavorecido(detalhe?.NOFAVORECIDO || detalhe?.RAZAOSOCIALFATURAMENTO || detalhe?.NOBENEFICIARIO || '')
+            const formaPagamentoEncontrada = optionsFormaPagamento.find(item => item.value == detalhe?.FORMAPAGAMENTO)
+            setFormaPagamento(formaPagamentoEncontrada || '')
+            setChavePix(detalhe?.CHAVEPIX || '')
+            const bancoEncontrado = optionsBancos.find(item => item.IDBANCO == detalhe?.IDBANCO)
+            setBanco(bancoEncontrado ? { value: bancoEncontrado.IDBANCO, label: bancoEncontrado.DSBANCO } : '')
+            setAgencia(detalhe?.NUAGENCIA || '')
+            setConta(detalhe?.NUCONTA || '')
+            setDigitoConta(detalhe?.NUDIGITOCONTA || '')
+
+            setVrAdiantamento(detalhe?.VRSOLICITADO)
+            setUnidadeNegocio(detalhe?.UNIDADENEGOCIO || '')
+            setCentroCusto(detalhe?.CENTROCUSTO || '')
+            setDescricao(detalhe?.DESCRICAO)
+            setDtPagamento(formatarDataInput(detalhe?.DTPAGAMENTO))
             setPossuiNota({
-                value: dadosDetalheAdiantamento[0]?.POSSUINOTAFISCAL,
-                label: dadosDetalheAdiantamento[0]?.POSSUINOTAFISCAL == 'True' ? 'SIM' : 'NÃO'
+                value: detalhe?.POSSUINOTAFISCAL,
+                label: detalhe?.POSSUINOTAFISCAL == 'True' ? 'SIM' : 'NÃO'
             })
-            // setNotaFiscal({
-            //     value: dadosDetalheAdiantamento[0]?.
-            // })
-            setAnexoOrcamento(dadosDetalheAdiantamento[0]?.ANEXOORCAMENTO || '')
-            setAnexoNotaFiscal(dadosDetalheAdiantamento[0]?.ANEXONOTAFISCAL || '')
-            setProposta(dadosDetalheAdiantamento[0]?.DSJUSTIFICATIVA || '')
-            const statusEncontrado = optionsAndamento?.find(item => String(item.value) == String(dadosDetalheAdiantamento[0]?.STATUS))
-            setStatatusSelecionado(
-                statusEncontrado ? { value: statusEncontrado.value, label: statusEncontrado.label } : null
-            )
+            setAnexoOrcamento(detalhe?.ANEXOORCAMENTO || '')
+            setAnexoNotaFiscal(detalhe?.ANEXONOTAFISCAL || '')
+            setProposta(detalhe?.DSJUSTIFICATIVA || '')
         }
     }, [
         dadosDetalheAdiantamento,
-        Departamentos,
-        optionsEmpresas
+        optionsEmpresas,
+        optionsBancos
     ])
 
     const handleEmpresaChange = (selected) => {
@@ -89,7 +140,7 @@ export const useEditarAdiantamento = ({
         const empresa = optionsEmpresas.find((item) => item.IDEMPRESA === selected?.value);
 
         setCnpj(empresa?.NUCNPJ || '');
-        setRazaoSocial(empresa?.NOFANTASIA || '');
+        setRazaoSocial(empresa?.NORAZAOSOCIAL || empresa?.NOFANTASIA || '');
     }
 
     const URL_PUBLICAWS = 'https://publica.cnpj.ws/cnpj/{CNPJ}';
@@ -154,13 +205,34 @@ export const useEditarAdiantamento = ({
         const resultado = await refetchCNPJ();
         const fornecedorExistente = resultado?.data?.[0];
 
-        if (fornecedorExistente) {
-            setRazaoSocialFaturamento(fornecedorExistente?.NORAZAOSOCIAL || fornecedorExistente?.NOFANTASIA || '');
-            return;
-        }
+        const razaoSocialEncontrada = fornecedorExistente
+            ? (fornecedorExistente?.NORAZAOSOCIAL || fornecedorExistente?.NOFANTASIA || '')
+            : await buscarRazaoSocialCNPJExterno(cnpjLimpo);
 
-        const razaoSocialExterna = await buscarRazaoSocialCNPJExterno(cnpjLimpo);
-        setRazaoSocialFaturamento(razaoSocialExterna);
+        setRazaoSocialFaturamento(razaoSocialEncontrada);
+
+        if (!nomeFavorecido) setNomeFavorecido(razaoSocialEncontrada);
+    }
+
+    const handleBlurNomeBeneficiario = (nome) => {
+        if (!nomeFavorecido) setNomeFavorecido(nome);
+    }
+
+    const handleBlurCep = async () => {
+        const cepLimpo = cepBeneficiario.replace(/\D/g, '');
+
+        if (cepLimpo.length !== 8 || enderecoBeneficiario) return;
+
+        try {
+            const response = await axios.get(`https://viacep.com.br/ws/${cepLimpo}/json/`);
+
+            if (response.data?.erro) return;
+
+            const { logradouro, bairro, localidade, uf } = response.data;
+            setEnderecoBeneficiario([logradouro, bairro, localidade && `${localidade}/${uf}`].filter(Boolean).join(', '));
+        } catch (error) {
+            console.error('Erro ao consultar CEP na viacep.com.br:', error);
+        }
     }
 
     const tiposArquivoPermitidos = ['application/pdf', 'image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
@@ -181,17 +253,13 @@ export const useEditarAdiantamento = ({
         }
 
         try {
-            const formData = new FormData();
-            formData.append('arquivo', arquivo);
-
-            const response = await postFile('/upload-anexo-adiantamento', formData);
-            return response?.data?.path || '';
+            return await enviarAnexoAdiantamento(arquivo);
         } catch (error) {
             console.error('Erro ao enviar anexo:', error);
             Swal.fire({
                 position: 'center',
                 icon: 'error',
-                title: 'Não foi possível enviar o arquivo. Por favor, tente novamente.',
+                title: error instanceof ErroAnexo ? error.message : 'Não foi possível enviar o arquivo. Por favor, tente novamente.',
                 showConfirmButton: false,
                 timer: 3000,
                 customClass: { container: 'custom-swal' },
@@ -203,69 +271,21 @@ export const useEditarAdiantamento = ({
     const handleUploadOrcamento = async (e) => {
         const arquivo = e.target.files?.[0];
         const caminhoArquivo = await uploadAnexoAdiantamento(arquivo);
-        setAnexoOrcamento(caminhoArquivo);
+        if (caminhoArquivo) setAnexoOrcamento(caminhoArquivo);
     }
 
     const handleUploadNotaFiscal = async (e) => {
         const arquivo = e.target.files?.[0];
         const caminhoArquivo = await uploadAnexoAdiantamento(arquivo);
-        setAnexoNotaFiscal(caminhoArquivo);
+        if (caminhoArquivo) setAnexoNotaFiscal(caminhoArquivo);
     }
-
-    async function exportarAnexo(caminhoArquivo) {
-        if (!caminhoArquivo) {
-            Swal.fire({
-                position: 'center',
-                icon: 'info',
-                title: 'Nenhum arquivo anexado.',
-                showConfirmButton: false,
-                timer: 3000,
-                customClass: { container: 'custom-swal' },
-            });
-            return;
-        }
-
-        const url = caminhoArquivo.startsWith('/files/')
-            ? `${BASE_URL}${caminhoArquivo}`
-            : `${BASE_URL}/download-anexo-adiantamento?path=${encodeURIComponent(caminhoArquivo)}`;
-
-        try {
-            const response = await fetch(url);
-
-            if (!response.ok) throw new Error(`HTTP ${response.status}`);
-
-            const blob = await response.blob();
-            const nomeArquivo = caminhoArquivo.substring(caminhoArquivo.lastIndexOf('/') + 1).replace(/^\d+-/, '');
-
-            const blobUrl = URL.createObjectURL(blob);
-            const link = document.createElement('a');
-            link.href = blobUrl;
-            link.download = nomeArquivo;
-            link.click();
-            URL.revokeObjectURL(blobUrl);
-        } catch (error) {
-            console.error('Erro ao baixar anexo:', error);
-            Swal.fire({
-                position: 'center',
-                icon: 'error',
-                title: 'Não foi possível baixar o arquivo. Por favor, tente novamente.',
-                showConfirmButton: false,
-                timer: 3000,
-                customClass: { container: 'custom-swal' },
-            });
-        }
-    }
-
-    const handleExportarOrcamento = () => exportarAnexo(anexoOrcamento);
-    const handleExportarNotaFiscal = () => exportarAnexo(anexoNotaFiscal);
-
 
     const onSubmit = async (data) => {
         if (optionsModulos[0]?.CRIAR == 'False') {
             Swal.fire({
                 position: 'center',
                 icon: 'error',
-                html: `${usuarioLogado?.NOFUNCIONARIO} <br> Você não tem permissão para cadastrar uma conta bancária.`,
+                html: `${usuarioLogado?.NOFUNCIONARIO} <br> Você não tem permissão para alterar uma solicitação de adiantamento.`,
                 showConfirmButton: true,
                 timer: 3000,
                 customClass: {
@@ -276,7 +296,7 @@ export const useEditarAdiantamento = ({
         }
 
         const confirmResult = await Swal.fire({
-            title: 'Confirmar Cadastro',
+            title: 'Confirmar Alteração',
             text: 'Deseja realmente executar esta ação?',
             icon: 'question',
             showCancelButton: true,
@@ -300,69 +320,92 @@ export const useEditarAdiantamento = ({
             return;
         }
 
+
+        const detalhe = dadosDetalheAdiantamento[0];
+
         const postData = {
-            IDADIANTAMENTO: dadosDetalheAdiantamento[0]?.IDADIANTAMENTO,
-            DEPARTAMENTO: departamento?.value,
-            IDEMPRESA: empresaSelecionada?.value,
-            NUCNPJEMPRESA: cnpj,
-            POSSUINOTAFISCAL: possuiNota?.value,
-            CNPJFATURAMENTO: cnpjFaturado,
-            VRSOLICITADO: removerFormatacaoMoeda(vrAdiantamento),
-            DESCRICAO: descricao,
-            ANEXOORCAMENTO: anexoOrcamento,
-            ANEXONOTAFISCAL: anexoNotaFiscal,
-            RAZAOSOCIALFATURAMENTO: razaoSocialFaturamento,
-            STATUS: statatusSelecionado?.value,
-            DSJUSTIFICATIVA: proposta,
-            IDUSUARIOALTERACAO: usuarioLogado?.id
+            IDADIANTAMENTO: detalhe?.IDADIANTAMENTO,
+            STATUS: detalhe?.STATUS,
+            DEPARTAMENTO: detalhe?.DEPARTAMENTO,
+            IDEMPRESA: detalhe?.IDEMPRESA,
+            NUCNPJEMPRESA: detalhe?.NUCNPJEMPRESA,
+            CNPJFATURAMENTO: detalhe?.CNPJFATURAMENTO,
+            RAZAOSOCIALFATURAMENTO: detalhe?.RAZAOSOCIALFATURAMENTO,
+            VRSOLICITADO: parseFloat(detalhe?.VRSOLICITADO),
+            DESCRICAO: detalhe?.DESCRICAO,
+            POSSUINOTAFISCAL: detalhe?.POSSUINOTAFISCAL,
+            ANEXOORCAMENTO: detalhe?.ANEXOORCAMENTO,
+            ANEXONOTAFISCAL: detalhe?.ANEXONOTAFISCAL,
+            DSJUSTIFICATIVA: detalhe?.DSJUSTIFICATIVA,
+            IDUSUARIOALTERACAO: usuarioLogado?.id,
+            RAZAOSOCIALEMPRESA: detalhe?.RAZAOSOCIALEMPRESA,
+            TPBENEFICIARIO: detalhe?.TPBENEFICIARIO,
+            NUCPFBENEFICIARIO: detalhe?.NUCPFBENEFICIARIO,
+            NOBENEFICIARIO: detalhe?.NOBENEFICIARIO,
+            NURGBENEFICIARIO: detalhe?.NURGBENEFICIARIO,
+            EMAILBENEFICIARIO: detalhe?.EMAILBENEFICIARIO,
+            NUCEPBENEFICIARIO: detalhe?.NUCEPBENEFICIARIO,
+            ENDERECOBENEFICIARIO: detalhe?.ENDERECOBENEFICIARIO,
+            TELEFONEBENEFICIARIO: detalhe?.TELEFONEBENEFICIARIO,
+            DTNASCIMENTOBENEFICIARIO: detalhe?.DTNASCIMENTOBENEFICIARIO,
+            TPDESPESA: detalhe?.TPDESPESA,
+            NOFAVORECIDO: detalhe?.NOFAVORECIDO,
+            FORMAPAGAMENTO: detalhe?.FORMAPAGAMENTO,
+            CHAVEPIX: detalhe?.CHAVEPIX,
+            IDBANCO: detalhe?.IDBANCO,
+            NUAGENCIA: detalhe?.NUAGENCIA,
+            NUCONTA: detalhe?.NUCONTA,
+            NUDIGITOCONTA: detalhe?.NUDIGITOCONTA,
+            UNIDADENEGOCIO: detalhe?.UNIDADENEGOCIO,
+            CENTROCUSTO: detalhe?.CENTROCUSTO,
+            DTPAGAMENTO: detalhe?.DTPAGAMENTO,
+            STATIVO: 'False',
         }
 
-       
         try {
 
             const response = await put('/adiantamento-departamento/:id', postData)
-      
+
             await registrarLogAuditoria({
                 idFuncionario: usuarioLogado.id,
-                pathFuncao: 'FINANCEIRO/EDITAR ADIANTAMENTO PAGAMENTO',
+                pathFuncao: 'FINANCEIRO/FINALIZANDO ADIANTAMENTO',
                 dados: postData
             });
 
-           
+
             Swal.fire({
                 position: 'center',
                 icon: 'success',
-                title: 'Conta bancária cadastrada com sucesso!',
+                title: 'Solicitação de adiantamento alterada com sucesso!',
                 showConfirmButton: false,
                 timer: 3000,
                 customClass: {
                     container: 'custom-swal',
                 },
             })
- 
-            handleClick();
-            handleClose();
-            return response.data;
 
+            handleClick();
+     
+            return response.data;
         } catch (error) {
             const responsePost = await registrarLogAuditoria({
                 idFuncionario: usuarioLogado.id,
-                pathFuncao: 'FINANCEIRO/ERRO AO EDITAR ADIANTAMENTO PAGAMENTO',
+                pathFuncao: 'FINANCEIRO/ERRO AO FINALIZAR ADIANTAMENTO',
                 dados: postData
             });
 
             Swal.fire({
                 position: 'center',
                 icon: 'error',
-                title: 'Ocorreu um erro ao cadastrar. Por favor, tente novamente.',
+                title: 'Ocorreu um erro ao alterar a solicitação. Por favor, tente novamente.',
                 showConfirmButton: false,
                 timer: 3000,
                 customClass: {
                     container: 'custom-swal',
                 },
             });
-            console.error('Erro Cadastrar:', error);
-            return responsePost.data;
+            console.error('Erro Editar Solicitação Adiantamento:', error);
+            return responsePost?.data;
         }
     }
 
@@ -371,6 +414,8 @@ export const useEditarAdiantamento = ({
     return {
         departamento,
         setDepartamento,
+        dataSolicitacao,
+        setDataSolicitacao,
         razaoSocial,
         setRazaoSocial,
         cnpj,
@@ -395,19 +440,63 @@ export const useEditarAdiantamento = ({
         setAnexoNotaFiscal,
         proposta,
         setProposta,
-        statatusSelecionado, 
+        tipoBeneficiario,
+        setTipoBeneficiario,
+        cpfBeneficiario,
+        setCpfBeneficiario,
+        nomeBeneficiario,
+        setNomeBeneficiario,
+        rgBeneficiario,
+        setRgBeneficiario,
+        emailBeneficiario,
+        setEmailBeneficiario,
+        cepBeneficiario,
+        setCepBeneficiario,
+        enderecoBeneficiario,
+        setEnderecoBeneficiario,
+        telefoneBeneficiario,
+        setTelefoneBeneficiario,
+        dtNascimentoBeneficiario,
+        setDtNascimentoBeneficiario,
+        tipoDespesa,
+        setTipoDespesa,
+        nomeFavorecido,
+        setNomeFavorecido,
+        formaPagamento,
+        setFormaPagamento,
+        chavePix,
+        setChavePix,
+        banco,
+        setBanco,
+        agencia,
+        setAgencia,
+        conta,
+        setConta,
+        digitoConta,
+        setDigitoConta,
+        unidadeNegocio,
+        setUnidadeNegocio,
+        centroCusto,
+        setCentroCusto,
+        dtPagamento,
+        setDtPagamento,
+        statatusSelecionado,
         setStatatusSelecionado,
         handleEmpresaChange,
         handleBlurCnpj,
+        handleBlurNomeBeneficiario,
+        handleBlurCep,
         handleUploadOrcamento,
         handleUploadNotaFiscal,
-        handleExportarOrcamento,
-        handleExportarNotaFiscal,
         Departamentos,
         optionsReposicao,
         optionsNota,
         optionsEmpresas,
-        optionsAndamento ,
+        optionsBancos,
+        optionsTipoBeneficiario,
+        optionsTipoDespesa,
+        optionsFormaPagamento,
+        optionsAndamento,
         onSubmit,
     }
 }

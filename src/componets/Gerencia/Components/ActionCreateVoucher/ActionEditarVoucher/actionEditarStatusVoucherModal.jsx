@@ -119,13 +119,17 @@ export const ActionEditarStatusVoucherModal = ({ show, handleClose, dadosEditarV
 
         <Modal.Body>
           <div className="mb-3">
+            {msgUser !== '' &&
+              (
+                <Message
+                  severity="error"
+                  text={msgUser}
+                >
+                </Message>
+              )
+            }
 
-            <Message
-              severity="error"
-              text={msgUser}
-            >
 
-            </Message>
           </div>
           <form onSubmit={onSubmit}>
 
@@ -201,11 +205,12 @@ export const ActionEditarStatusVoucherModal = ({ show, handleClose, dadosEditarV
               dadosEditarVoucher={dadosEditarVoucher}
               usuarioLogado={usuarioLogado}
             />
-
-            <ActionListaVendaDestino
-              dadosEditarVoucher={dadosEditarVoucher}
-              usuarioLogado={usuarioLogado}
-            />
+            {dadosEditarVoucher[0]?.detalhedestino?.length > 0 && (
+              <ActionListaVendaDestino
+                dadosEditarVoucher={dadosEditarVoucher}
+                usuarioLogado={usuarioLogado}
+              />
+            )}
           </div>
         </Modal.Body>
         {stEdicao && (

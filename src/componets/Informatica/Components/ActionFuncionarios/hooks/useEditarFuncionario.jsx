@@ -72,14 +72,14 @@ export const useEditarFuncionario = ({ handleClose, dadosAtualizarFuncionarios, 
   );
 
 
-   useEffect(() => {
+  useEffect(() => {
 
     if (dadosAtualizarFuncionarios[0]) {
       setEmpresaSelecionada({ value: dadosAtualizarFuncionarios[0]?.IDEMPRESA, label: dadosAtualizarFuncionarios[0]?.NOFANTASIA });
       setSubGrupoEmpresarialSelecionado(dadosAtualizarFuncionarios[0]?.IDSUBGRUPOEMPRESARIAL);
       setFuncaoSelecionada({ value: dadosAtualizarFuncionarios[0]?.DSFUNCAO, label: dadosAtualizarFuncionarios[0]?.DSFUNCAO });
       setNomeFuncionario(dadosAtualizarFuncionarios[0]?.NOFUNCIONARIO);
-      setLocalizacaoSelecionada({ value: dadosAtualizarFuncionarios[0]?.STLOJA == 'True' || "False", label: dadosAtualizarFuncionarios[0]?.STLOJA == 'True' ? 'Loja' : 'Escritório' });
+      setLocalizacaoSelecionada({ value: dadosAtualizarFuncionarios[0]?.STLOJA == 'True' ? 'True' : 'False', label: dadosAtualizarFuncionarios[0]?.STLOJA == 'True' ? 'Loja' : 'Escritório' });
       setCategoriaContratacao(dadosAtualizarFuncionarios[0].DSTIPO);
       if (dadosAtualizarFuncionarios[0]?.DATA_ADMISSAO) {
         const dataFormatada = dadosAtualizarFuncionarios[0]?.DATA_ADMISSAO.split('T')[0];
@@ -87,7 +87,7 @@ export const useEditarFuncionario = ({ handleClose, dadosAtualizarFuncionarios, 
       }
       setValorSalario(dadosAtualizarFuncionarios[0].VALORSALARIO);
       setValorDesconto(dadosAtualizarFuncionarios[0].PERC);
-      setSituacaoSelecionada({ value: dadosAtualizarFuncionarios[0]?.STATIVO == 'True' ? 'Ativo' : 'Inativo', label: dadosAtualizarFuncionarios[0]?.STATIVO == 'True' ? 'Ativo' : 'Inativo' });
+      setSituacaoSelecionada({ value: dadosAtualizarFuncionarios[0]?.STATIVO == 'True' ? 'True' : 'False', label: dadosAtualizarFuncionarios[0]?.STATIVO == 'True' ? 'Ativo' : 'Inativo' });
       setTipoSelecionado({ value: dadosAtualizarFuncionarios[0]?.DSTIPO, label: dadosAtualizarFuncionarios[0]?.DSTIPO });
       if (dadosAtualizarFuncionarios[0].STCONVENIO == 'True' && dadosAtualizarFuncionarios[0].STDESCONTOFOLHA == 'True') {
         setIsChecked(true);
@@ -100,9 +100,9 @@ export const useEditarFuncionario = ({ handleClose, dadosAtualizarFuncionarios, 
       setRepitaSenha(dadosAtualizarFuncionarios[0].PWSENHA);
       setCPF(dadosAtualizarFuncionarios[0].NUCPF);
       setTelefone(dadosAtualizarFuncionarios[0].TELEFONE);
-      setDepartamentoSelecionado({value: dadosAtualizarFuncionarios[0].DEPARTAMENTO, label: dadosAtualizarFuncionarios[0].DEPARTAMENTO});
+      setDepartamentoSelecionado({ value: dadosAtualizarFuncionarios[0].DEPARTAMENTO, label: dadosAtualizarFuncionarios[0].DEPARTAMENTO });
     }
-  
+
   }, [dadosAtualizarFuncionarios]);
 
 
@@ -114,7 +114,6 @@ export const useEditarFuncionario = ({ handleClose, dadosAtualizarFuncionarios, 
       setCategoriaContratacao('PJ');
     }
   };
-
 
   const loginConfirmacao = async () => {
     setFormularioVisivelLogin(true);
@@ -135,11 +134,12 @@ export const useEditarFuncionario = ({ handleClose, dadosAtualizarFuncionarios, 
         IDFUNCIONARIO: String(usuarioLogado.id),
         PATHFUNCAO: textoFuncao,
         DADOS: textDados,
-        IP: ipUsuario
+        IP: ipUsuario || 'INDISPONIVEL'
       }
 
       const responsePost = await post('/log-web', createLog)
 
+      setIsChecked(true);
       setFormularioVisivelLogin(false);
       setFormularioVisivel(true);
       setIsLoading(true);
@@ -210,10 +210,10 @@ export const useEditarFuncionario = ({ handleClose, dadosAtualizarFuncionarios, 
       NOFUNCIONARIO: String(nomeFuncionario),
       NUCPF: cpfSemMascara,
       NOLOGIN: dadosAtualizarFuncionarios[0]?.NOLOGIN,
-      PWSENHA: senha,
+      PWSENHA: String(senha),
       IDEMPRESA: parseInt(empresaSelecionada.value),
       IDSUBGRUPOEMPRESARIAL: Number(subGrupoEmpresarialSelecionado),
-      IDFUNCIONARIO: dadosAtualizarFuncionarios[0]?.IDFUNCIONARIO,
+      IDFUNCIONARIO: Number(dadosAtualizarFuncionarios[0]?.IDFUNCIONARIO),
       DSTIPO: tipoSelecionado.value,
       PERC: parseFloat(valorDesconto),
       VALORSALARIO: removerFormatacaoMoeda(valorSalario),
@@ -222,8 +222,8 @@ export const useEditarFuncionario = ({ handleClose, dadosAtualizarFuncionarios, 
       DSFUNCAO: funcaoSelecionada.value,
       STCONVENIO: categoriaContratacao === 'CLT' ? 'True' : 'False',
       STDESCONTOFOLHA: categoriaContratacao === 'CLT' ? 'True' : 'False',
-      STATIVO: situacaoSelecionada.value == 'Ativo' ? "True" : "False",
-      STLOJA: localizacaoSelcionada.value == 'Loja' ? "True" : "False",
+      STATIVO: situacaoSelecionada.value,
+      STLOJA: localizacaoSelcionada.value,
       IDFUNCALTERACAO: usuarioLogado.id,
       MOTIVODESC: '',
       TELEFONE: removerMascaraTelefone(telefone) || '',
@@ -241,7 +241,7 @@ export const useEditarFuncionario = ({ handleClose, dadosAtualizarFuncionarios, 
         IDFUNCIONARIO: String(usuarioLogado.id),
         PATHFUNCAO: textoFuncao,
         DADOS: textDados,
-        IP: ipUsuario
+        IP: ipUsuario || 'INDISPONIVEL'
       }
 
       await post('/log-web', createData)

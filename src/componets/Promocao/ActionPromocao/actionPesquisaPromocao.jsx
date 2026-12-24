@@ -23,28 +23,19 @@ import { ActionEstruturaProdutoDestinoModal } from "./ActionProdutosDestino/acti
 import { animacaoCarregamento, fecharAnimacaoCarregamento } from "../../../utils/animationCarregamento"
 import { MECANICAS_COM_QTD_LIBERADA } from "../../../../mecanica"
 
-export const ActionPesquisaPromocao = ({ usuarioLogado }) => {
-  const [menuFilhoAtual, setMenuFilhoAtual] = useState(null);
+export const ActionPesquisaPromocao = ({ usuarioLogado, menuFilhoAtual }) => {
   const [treeData, setTreeData] = useState([]);
   const [selectedNodesOrigem, setSelectedNodesOrigem] = useState({});
   const [selectedNodesDestino, setSelectedNodesDestino] = useState({});
 
-  useEffect(() => {
-    const menuSalvo = localStorage.getItem('menuFilhoSelecionado');
-    if (menuSalvo) {
-      const menuParsed = JSON.parse(menuSalvo);
-      setMenuFilhoAtual(menuParsed);
-    }
-  }, []);
-  
   const { data: optionsModulos = [], error: errorModulos, isLoading: isLoadingModulos, refetch: refetchModulos } = useQuery(
     ['menus-usuario-excecao', menuFilhoAtual?.ID],
     async () => {
       const response = await get(`/menus-usuario-excecao?idUsuario=${usuarioLogado?.id}&idMenuFilho=${menuFilhoAtual?.ID}`);
-      
+
       return response.data;
     },
-    { enabled: Boolean(usuarioLogado?.id), staleTime: 60 * 60 * 1000,}
+    { enabled: Boolean(usuarioLogado?.id && menuFilhoAtual?.ID), staleTime: 5 * 60 * 1000, }
   );
 
   const {
@@ -625,16 +616,24 @@ export const ActionPesquisaPromocao = ({ usuarioLogado }) => {
         valueInputFieldDesconto1={vrDesconto}
         onChangeInputFieldDesconto1={(e) => {
           let valor = e.target.value.replace(/,/g, '.');
+
           valor = valor.replace(/[^0-9.]/g, '');
-          const parts = valor.split('.');
-          if (parts.length > 2) {
-            valor = parts[0] + '.' + parts.slice(1).join('');
+          const firstDotIndex = valor.indexOf('.');
+          if (firstDotIndex !== -1) {
+            valor =
+              valor.substring(0, firstDotIndex + 1) +
+              valor.substring(firstDotIndex + 1).replace(/\./g, '');
           }
 
-          if (valor.length > 1 && valor.startsWith('0') && !valor.startsWith('0.')) {
+          if (
+            valor.length > 1 &&
+            valor.startsWith('0') &&
+            !valor.startsWith('0.')
+          ) {
             valor = valor.replace(/^0+/, '');
+            if (valor === '') valor = '0';
           }
-          setVrDesconto(Number(valor));
+          setVrDesconto(valor);
         }}
         readOnlyDesconto1={tipoDescontoSelecionado == 1 ? false : true}
         // styleDesconto1={styleDesconto1}

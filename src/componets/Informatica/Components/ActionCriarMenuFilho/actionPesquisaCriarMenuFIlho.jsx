@@ -16,7 +16,6 @@ import { useState } from "react";
 import { ActionMain } from "../../../Actions/actionMain";
 import { ActionListaMenuFilho } from "./actionListaMenuFilho";
 
-
 export const ActionPesquisaCriarMenuFilho = ({
 
     moduloSelecionado,
@@ -43,7 +42,7 @@ export const ActionPesquisaCriarMenuFilho = ({
         }
     }, []);
 
-    const { data: optionsModulos = [], error: errorModulos, isLoading: isLoadingModulos, refetch: refetchModulosExterno } = useQuery(
+    const { data: optionsModulos = [], error: errorModulos, isLoading: isLoadingModulos, refetch: refetchModulosExcecao } = useQuery(
         ['menus-usuario-excecao', menuFilhoAtual?.ID],
         async () => {
             const response = await get(`/menus-usuario-excecao?idUsuario=${usuarioLogado?.id}&idMenuFilho=${menuFilhoAtual?.ID}`);
@@ -132,5 +131,4 @@ export const ActionPesquisaCriarMenuFilho = ({
 
         </Fragment>
     )
-
 }

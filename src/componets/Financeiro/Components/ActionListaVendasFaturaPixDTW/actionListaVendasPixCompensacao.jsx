@@ -27,7 +27,8 @@ export const ActionListaVendasPIXCompensacao = ({
   optionsModulos,
   btnVisivel,
   setBtnVisivel,
-  handleClickVendasPixCompensacao
+  handleClickVendasPixCompensacao,
+  resetPaginacaoKey
 }) => {
   const [globalFilterValue, setGlobalFilterValue] = useState('');
   const [first, setFirst] = useState(0);
@@ -35,6 +36,15 @@ export const ActionListaVendasPIXCompensacao = ({
   const [selectAllChecked, setSelectAllChecked] = useState(false);
   const [rowSelection, setRowSelection] = useState(null);
   const dataTableRef = useRef();
+
+  const resetPaginacao = () => {
+    setFirst(0);
+    setRows(10);
+  };
+
+  useEffect(() => {
+    if (resetPaginacaoKey) resetPaginacao();
+  }, [resetPaginacaoKey]);
 
   const { handleClickIntegrar } = useIntegrarPagamentoPix({ optionsModulos, usuarioLogado, handleClickVendasPixCompensacao, setSelectedItems })
 
@@ -135,11 +145,14 @@ export const ActionListaVendasPIXCompensacao = ({
       STATUS_BLOQUEIO_ATUALIZACAO: item.STATUS_BLOQUEIO_ATUALIZACAO == 'True',
       DOCENTRY_SAP_CONTAS_A_RECEBER_PGTO_PIX: Number(item.DOCENTRY_SAP_CONTAS_A_RECEBER_PGTO_PIX || 0),
       ERROR_LOG_SAP_PIX: item.ERROR_LOG_SAP_PIX || '',
+      DEST_CNPJ: item.DEST_CNPJ,
+      DEST_CPF: item.DEST_CPF,
+
     }
   }) : [];
 
 
-  // Função para determinar o status de integração baseado na lógica do retornoListaVendasPixDTW
+
   const obterStatusIntegracao = (row) => {
     const docEntryContasReceber = row.DOCENTRY_SAP_CONTAS_A_RECEBER_PGTO_PIX;
     const stEmFilaParaIntegracao = row.STATUS_BLOQUEIO_ATUALIZACAO;
@@ -176,7 +189,7 @@ export const ActionListaVendasPIXCompensacao = ({
     }
   };
 
-  // Função para determinar quais botões mostrar baseado na lógica do retornoListaVendasPixDTW
+  
   const obterOpcoesDisponiveis = (row) => {
     const docEntryContasReceber = row.DOCENTRY_SAP_CONTAS_A_RECEBER_PGTO_PIX;
     const stEmFilaParaIntegracao = row.STATUS_BLOQUEIO_ATUALIZACAO;
@@ -407,6 +420,21 @@ export const ActionListaVendasPIXCompensacao = ({
       body: row => <th style={{ color: '#212529', width: 100 }}>{row.IDVENDA}</th>,
       sortable: true,
     },
+
+    {
+      field: 'DEST_CPF',
+      header: 'CPF',
+      body: row => <th style={{ color: '#212529', width: 100 }}>{row.DEST_CPF}</th>,
+      sortable: true,
+    },
+    {
+      field: 'DEST_CNPJ',
+      header: 'CNPJ',
+      body: row => <th style={{ color: '#212529', width: 100 }}>{row.DEST_CNPJ}</th>,
+      sortable: true,
+    },
+
+
     {
       field: 'DSTIPOPAGAMENTO',
       header: 'Tipo',
@@ -464,7 +492,7 @@ export const ActionListaVendasPIXCompensacao = ({
           </span>
         );
       },
-      sortable: false,
+      sortable: true,
     },
     {
       field: 'opcoes',
@@ -512,14 +540,14 @@ export const ActionListaVendasPIXCompensacao = ({
           </div>
         );
       },
-      sortable: false,
+      sortable: true,
     }
   ]
 
   const footerGroup = (
     <ColumnGroup>
       <Row>
-        <Column footer="Total Vendas " colSpan={5} footerStyle={{ color: '#212529', backgroundColor: "#e9e9e9", border: '1px solid #ccc', fontSize: '1rem', textAlign: 'center' }} />
+        <Column footer="Total Vendas " colSpan={7} footerStyle={{ color: '#212529', backgroundColor: "#e9e9e9", border: '1px solid #ccc', fontSize: '1rem', textAlign: 'center' }} />
         <Column footer={formatMoeda(calcularTotalValorPix())} footerStyle={{ color: '#212529', backgroundColor: "#e9e9e9", border: '1px solid #ccc', fontSize: '1rem' }} />
         <Column colSpan={7} footerStyle={{ color: '#212529', backgroundColor: "#e9e9e9", border: '1px solid #ccc', fontSize: '0.8rem' }} />
       </Row>
@@ -533,7 +561,7 @@ export const ActionListaVendasPIXCompensacao = ({
           <div id="panel-1" className="panel">
             <div className="panel-hdr">
               <h2>
-                Lista de Vendas PIX Por Período<span className="fw-300"><i></i></span>
+                Lista de Vendas PIX Por Período <span className="fw-300"><i></i></span>
               </h2>
             </div>
             <div className="panel-container show">

@@ -38,7 +38,6 @@ const ActionPesquisaConferenciaMalote = lazy(() => import('../componets/Financei
 const ActionPesquisaContas = lazy(() => import('../componets/Financeiro/Components/ActionContas/actionPesquisaContas').then(module => ({ default: module.ActionPesquisaContas })));
 const ActionPesquisaFaturasConsolidadas = lazy(() => import('../componets/Financeiro/Components/ActionFaturasConsolidadas/actionPesquisaFaturasConsolidadas').then(module => ({ default: module.ActionPesquisaFaturasConsolidadas })));
 const ActionPesquisaQuebraCaixaIntegracao = lazy(() => import('../componets/Financeiro/Components/ActionQuebraCaixaIntegracao/actionPesquisaQuebraCaixaIntegracao').then(module => ({ default: module.ActionPesquisaQuebraCaixaIntegracao })));
-const ActionPesquisaCriarAdiantamento = lazy(() => import('../componets/Financeiro/Components/ActionAdiantamento/Solicitar/actionPesquisaCriarAdiantamento').then(module => ({ default: module.ActionPesquisaCriarAdiantamento })));
 const ActionPesquisaAdiantamento = lazy(() => import('../componets/Financeiro/Components/ActionAdiantamento/Acompanhar/actionPesquisaAdiantamento').then(module => ({ default: module.ActionPesquisaAdiantamento })));
 
 
@@ -104,6 +103,10 @@ export const DashBoardFinanceiro = () => {
     { enabled: Boolean(usuarioLogado?.id), staleTime: 5 * 60 * 1000, }
   );
 
+  const menuFilhoResumo = selectedModule?.menuPai?.menuFilho?.find(
+    menu => menu.URL === "/financeiro/ResumoDashBoardFinaneiro"
+  );
+
   const permissaoUsuario = selectedModule.menuPai.menuFilho;
   const {   
     ID, 
@@ -118,7 +121,7 @@ export const DashBoardFinanceiro = () => {
 
   switch (componentToShow) {
     case "/financeiro/ResumoDashBoardFinaneiro":
-      component = <ResumoDashBoardFinaneiro usuarioLogado={usuarioLogado}  />
+      component = <ResumoDashBoardFinaneiro usuarioLogado={usuarioLogado}  menuFilhoAtual={menuFilhoResumo} />
       break;
     case "/financeiro/ActionPesquisaVendasLoja":
       component = <ActionPesquisaVendasLoja />
@@ -207,9 +210,6 @@ export const DashBoardFinanceiro = () => {
     case "/financeiro/ActionPesquisaQuebraCaixaIntegracao":
       component = <ActionPesquisaQuebraCaixaIntegracao usuarioLogado={usuarioLogado}  />
       break;
-    case "/financeiro/ActionPesquisaCriarAdiantamento":
-      component = <ActionPesquisaCriarAdiantamento usuarioLogado={usuarioLogado} />
-      break;
     case "/financeiro/ActionPesquisaAcompanharAdiantamentoFinanceiro":
       component = <ActionPesquisaAdiantamento usuarioLogado={usuarioLogado} />
       break;
@@ -243,7 +243,7 @@ export const DashBoardFinanceiro = () => {
                         <div className="panel-content">
 
                           <Suspense fallback={<div>Carregando...</div>}>
-                            {resumoVisivel && !componentToShow && <ResumoDashBoardFinaneiro />}
+                            {resumoVisivel && !componentToShow && <ResumoDashBoardFinaneiro menuFilhoAtual={menuFilhoResumo} />}
                             {componentToShow && component}
                           </Suspense>
                         </div>

@@ -177,7 +177,6 @@ export const ActionPesquisaPerfilPermissao = ({ usuarioLogado }) => {
     }
   }
 
-  console.log(usuarioDestino, 'usuarioDestino')
   return (
 
     <Fragment>
@@ -244,6 +243,9 @@ export const ActionPesquisaPerfilPermissao = ({ usuarioLogado }) => {
         btnVisivel={btnVisivel}
         selectedItems={selectedItems}
         setSelectedItems={setSelectedItems}
+        usuarioOrigem={usuarioOrigem}
+        optionsModulos={optionsModulos}
+        handleClick={handleClick}
       />
 
     </Fragment>

@@ -28,9 +28,10 @@ export const ActionImprimirEtiquetaModal = ({ show, handleClose, dadosAcumulador
     try {
       let etiquetasZPL = '';
       const zplResetConfiguracao = `
+        ~SD07
         ^XA
         ^MD0
-        ~SD07
+        ^FWN
         ^JUS
         ^XZ
       `;
@@ -47,7 +48,8 @@ export const ActionImprimirEtiquetaModal = ({ show, handleClose, dadosAcumulador
           solicitanteSelecionado,
           quantidade
         } = dadosAcumuladorEtiquetas[itemIndex]
-
+        console.log(descricao, 'descricao')
+        console.log(categoria, 'categoria')
         const qtd = Number(quantidade) || 1;
 
         for (let i = 0; i < qtd; i++) {
@@ -63,10 +65,11 @@ export const ActionImprimirEtiquetaModal = ({ show, handleClose, dadosAcumulador
           ^CI28
           
           ^FO560,0
-          ^GB150,1000,150^FS
+          ^GB145,980,150^FS
 
-          ^FO550,${titulo == 'REMANEJAMENTO' ? '120' : '250'}
+          ^FO555,${titulo == 'REMANEJAMENTO' ? '120' : '250'}
           ^FR
+          
           ^CF0,100
           ^FD${titulo}^FS
 
@@ -86,7 +89,7 @@ export const ActionImprimirEtiquetaModal = ({ show, handleClose, dadosAcumulador
           ^FO80,20^FB980,2,1,L,0^FDDESTINATÁRIO: ${empresaDestino}^FS
 
           ^CF0,40
-          ^FO40,550^FDQTD: ${i + 1}/${qtd}^FS
+          ^FO40,750^FDQTD: ${i + 1}/${qtd}^FS
 
           ^XZ
         `;
@@ -103,8 +106,10 @@ export const ActionImprimirEtiquetaModal = ({ show, handleClose, dadosAcumulador
     }
   }
 
+
   const etiquetas = dadosAcumuladorEtiquetas.flatMap((item) => {
     const quantidade = Number(item.quantidade) || 1;
+
 
     return Array.from({ length: quantidade }, (_, i) => ({
       titulo: item.tipoSelecionado,
@@ -119,7 +124,6 @@ export const ActionImprimirEtiquetaModal = ({ show, handleClose, dadosAcumulador
       copiaAtual: i + 1
     }))
   });
-
   const etiquetasPorPagina = chunkArray(etiquetas, 3);
   const totalPaginas = etiquetasPorPagina.length;
 
@@ -132,7 +136,6 @@ export const ActionImprimirEtiquetaModal = ({ show, handleClose, dadosAcumulador
         className="modal fade"
         role="dialog"
       >
-
         <Modal.Body>
           <header className="row" style={{ justifyContent: "space-between", marginLeft: "30px" }}>
             <div>
@@ -233,6 +236,7 @@ export const ActionImprimirEtiquetaModal = ({ show, handleClose, dadosAcumulador
             ))}
           </div>
         </Modal.Body>
+
         <FooterModal
           ButtonTypeFechar={ButtonTypeModal}
           textButtonFechar={"Fechar"}

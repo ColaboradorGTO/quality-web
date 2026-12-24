@@ -7,6 +7,7 @@ import { MenuButton } from "../componets/Buttons/menuButton";
 import { FooterMain } from "../componets/Footer";
 import { useQuery } from "react-query";
 import { get } from "../api/funcRequest";
+
 const ActionPesquisaFaturamentoOT = lazy(() => import("../componets/Expedicao/Components/ActionFaturamentoOT/actionPesquisaFaturamentoOT").then(module => ({ default: module.ActionPesquisaFaturamentoOT })));
 const ActionPesquisaOT = lazy(() => import("../componets/Expedicao/Components/ActionExpedicaoOrdemTransferencia/ActionPesquisaOT").then(module => ({ default: module.ActionPesquisaOT })));
 const ActionStatusDivergencia = lazy(() => import("../componets/Expedicao/Components/ActionStatusDivergencia/actionPesquisaStatusDivergencia").then(module => ({ default: module.ActionStatusDivergencia })));
@@ -52,11 +53,15 @@ export const DashBoardExpedicao = () => {
     { enabled: Boolean(usuarioLogado?.id), staleTime: 5 * 60 * 1000, }
   );
 
+  const menuFilhoResumo = selectedModule?.menuPai?.menuFilho?.find(
+    menu => menu.URL === "/expedicao/ActionPesquisaOT"
+  );
+
   let component = null;
 
   switch (componentToShow) {
     case "/expedicao/ActionPesquisaOT":
-      component = <ActionPesquisaOT usuarioLogado={usuarioLogado} />;
+      component = <ActionPesquisaOT usuarioLogado={usuarioLogado} menuFilhoAtual={menuFilhoResumo} />;
       break;
     case "/expedicao/ActionPesquisaFaturamentoOT":
       component = <ActionPesquisaFaturamentoOT usuarioLogado={usuarioLogado} />
@@ -88,7 +93,7 @@ export const DashBoardExpedicao = () => {
                         <div className="panel-container show">
                           <div className="panel-content">
                             <Suspense fallback={<div>Loading...</div>}>
-                              {actionVisivel && !componentToShow && <ActionPesquisaOT />}
+                              {actionVisivel && !componentToShow && <ActionPesquisaOT menuFilhoAtual={menuFilhoResumo} />}
                               {componentToShow && component}
                             </Suspense>
                           </div>

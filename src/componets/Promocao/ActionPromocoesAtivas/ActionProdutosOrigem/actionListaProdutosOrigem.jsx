@@ -19,14 +19,14 @@ export const ActionListaProdutosOrigem = ({
   const [globalFilterValue, setGlobalFilterValue] = useState('');
   const dataTableRef = useRef();
 
-  
+
   const handleCheckboxChangeOrigem = (produto) => {
     setNovoProdutoOrigem((prevState) => {
       const existe = prevState.some(
         item => String(item.IDPRODUTO) === String(produto.IDPRODUTO)
       );
-      
-      if(existe) {
+
+      if (existe) {
         return prevState.filter(
           item =>
             String(item.IDPRODUTO) !==
@@ -37,7 +37,7 @@ export const ActionListaProdutosOrigem = ({
       return [...prevState, produto];
     });
   }
-  
+
   const onGlobalFilterChange = (e) => {
     setGlobalFilterValue(e.target.value);
   };
@@ -63,10 +63,17 @@ export const ActionListaProdutosOrigem = ({
   };
 
   const exportToExcel = () => {
-    const worksheet = XLSX.utils.json_to_sheet(dados);
+    const worksheet = XLSX.utils.json_to_sheet(dados.map(item => ({
+      'Nº': item.contador,
+      'N.Itens': item.IDPRODUTO,
+      'Descrição': item.DSNOME,
+      'Código Barras': item.NUCODBARRAS,
+
+    })));
     const workbook = XLSX.utils.book_new();
-    const header = ['N.Itens', 'Código de Barras', 'Descrição'];
+    const header = ['Nº', 'N.Itens', 'Código de Barras', 'Descrição'];
     worksheet['!cols'] = [
+      { wpx: 100, caption: 'Nº' },
       { wpx: 100, caption: 'N.Itens' },
       { wpx: 200, caption: 'Código de Barras' },
       { wpx: 200, caption: 'Descrição' },
@@ -74,8 +81,9 @@ export const ActionListaProdutosOrigem = ({
     ];
     XLSX.utils.sheet_add_aoa(worksheet, [header], { origin: 'A1' });
     XLSX.utils.book_append_sheet(workbook, worksheet, 'Produtos Promoções Ativas');
-    XLSX.writeFile(workbook, 'produtos_promocoes.xlsx');
+    XLSX.writeFile(workbook, 'produtos_origens.xlsx');
   };
+
 
 
   const dados = dadosProdutosPesquisa.map((item, index) => ({
@@ -125,7 +133,7 @@ export const ActionListaProdutosOrigem = ({
           <input
             type="checkbox"
             checked={row.selecionado}
-            onChange={() =>  handleCheckboxChangeOrigem(row)}
+            onChange={() => handleCheckboxChangeOrigem(row)}
           />
         );
       },

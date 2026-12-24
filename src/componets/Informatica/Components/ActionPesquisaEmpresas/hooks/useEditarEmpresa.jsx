@@ -109,7 +109,7 @@ export const useEditarEmpresa = ({ dadosEditarEmpresa, handleClose, refetch, usu
                 IDFUNCIONARIO: String(usuarioLogado.id),
                 PATHFUNCAO: textoFuncao,
                 DADOS: textDados,
-                IP: usuarioIP
+                IP: usuarioIP || 'INDISPONIVEL'
             };
 
             const responsePost = await post('/log-web', createData)
@@ -136,7 +136,7 @@ export const useEditarEmpresa = ({ dadosEditarEmpresa, handleClose, refetch, usu
                 IDFUNCIONARIO: String(usuarioLogado.id),
                 PATHFUNCAO: textoFuncao,
                 DADOS: '',
-                IP: usuarioIP
+                IP: usuarioIP || 'INDISPONIVEL'
             };
 
             const responsePost = await post('/log-web', createData)

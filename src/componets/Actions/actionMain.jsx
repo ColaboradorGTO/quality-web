@@ -1,15 +1,10 @@
 import React, { Fragment } from "react"
 import { ButtonType } from "../Buttons/ButtonType";
-import { MdAdd } from "react-icons/md";
 import { AiOutlineSave, AiOutlineSearch } from "react-icons/ai";
-import { BsTrash } from "react-icons/bs";
 import { GoDownload, GoUpload } from "react-icons/go";
 import { InputFieldCheckBox } from "../Inputs/InputChekBox";
 import { HeadTitleComponent } from "../HeadTitle";
 import AsyncSelectAction from "../Select/AsyncSelectAction";
-import { MenuTreeSelect } from "../Inputs/menuDropDown";
-import { Menu } from "primereact/menu";
-
 
 
 export const ActionMain = ({
@@ -26,8 +21,9 @@ export const ActionMain = ({
   iconHeader,
   corHeader,
   disabledCadastro,
-
-
+  disabledCancelar,
+  disabledProdutoVendido,
+  
   readOnlyDescricao,
   readOnlyPendencia,
   readOnlyVendaCPFCNPJ,
@@ -591,10 +587,10 @@ export const ActionMain = ({
   isDisabledGrupo,
   isDisabledMarca,
 
+  disabledBTNCadastro,
   btnVisivelEstrutura,
 
   styleCancelar,
-  disabledCancelar,
   styleVendasEstrutura,
   stylePendencia,
   styleEmpresa,
@@ -650,6 +646,7 @@ export const ActionMain = ({
   corTypeSaldo,
   corProdutoVendido,
   corImportar,
+  iconColorImportar,
 
   MenuTreeSelectComponent,
   valueTreeSelect,
@@ -1902,7 +1899,6 @@ export const ActionMain = ({
                         iconColor="#fff"
                         iconSize={iconSizeCadastro || 16}
                         style={styleCadastro}
-                        disabledBTN={disabledCadastro}
                       />
                     )}
 
@@ -1960,6 +1956,7 @@ export const ActionMain = ({
                         iconColor="#212529"
                         iconSize={16}
                         style={styleProdutoVendido}
+                        disabledBTN={disabledProdutoVendido}
                       />
                     )}
 
@@ -2079,7 +2076,7 @@ export const ActionMain = ({
                         cor={corImportar || '"success"'}
                         tipo="button"
                         Icon={GoUpload}
-                        iconColor="#fff"
+                        iconColor={"#fff"}
                         iconSize={16}
                         style={styleImportar}
 
