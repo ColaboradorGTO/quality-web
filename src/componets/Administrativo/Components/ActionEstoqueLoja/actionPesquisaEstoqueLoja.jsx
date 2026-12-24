@@ -13,10 +13,11 @@ import { InputSelectAction } from "../../../Inputs/InputSelectAction";
 import { ActionListaEstoqueUltimaPosicao } from "./actionListaEstoqueUltimaPosicao";
 import { useQuery } from "react-query";
 import { animacaoCarregamento, fecharAnimacaoCarregamento, foiCancelado } from "../../../../utils/animationCarregamento";
-
+import { ActionListaEstoqueAtualEcommerce } from "./actionListaEstoqueAtualEcommerce";
 
 export const ActionPesquisaEstoqueLoja = () => {
   const [tabelaEstoqueAtual, setTabelaEstoqueAtual] = useState(false);
+  const [tabelaEstoqueAtualEcommerce, setTabelaEstoqueAtualEcommerce] = useState(false);
   const [tabelaEstoqueRotatividade, setTabelaEstoqueRotatividade] = useState(false);
   const [tabelaUltimaPosicao, setTabelaEstoqueUltimaPosicao] = useState(false);
   const [dataPesquisaInicio, setDataPesquisaInicio] = useState('');
@@ -83,9 +84,8 @@ export const ActionPesquisaEstoqueLoja = () => {
     { staleTime: 60 * 60 * 1000, }
   );
 
-
   const fetchListaEstoque = async () => {
-    const urlBase = `/inventariomovimento?idEmpresa=${empresaSelecionada}&idGrupo=${grupoSelecionado}&idSubGrupo=${subGrupoSelecionado}&idMarca=${marcaSelecionada}&idFornecedor=${fornecedorSelecionado}&descricaoProduto=${codBarra}&dataPesquisaInicio=${dataPesquisaInicio}&dataPesquisaFim=${dataPesquisaFim}&stAtivo=True`;
+    const urlBase = `/inventariomovimento?idEmpresa=${empresaSelecionada}&idGrupo=${grupoSelecionado}&idSubGrupo=${subGrupoSelecionado}&idMarca=${marcaSelecionada}&idFornecedor=${fornecedorSelecionado}&descricaoProduto=${codBarra}&dataPesquisaInicio=&dataPesquisaFim=&stAtivo=True`;
     let urlApi = urlBase.includes('?') ? urlBase : urlBase + '?';
     urlApi = urlApi.replace('&page=1', '').replace('page=1', '');
 
@@ -125,12 +125,59 @@ export const ActionPesquisaEstoqueLoja = () => {
     }
   };
 
-
   const { data: dadosEstoqueAtual = [], error: errorEstoque, isLoading: isLoadingEstoque, refetch: refetchListaEstoque } = useQuery(
     ['inventariomovimento',],
     () => fetchListaEstoque(),
     { enabled: false, }
   );
+
+   const fetchListaEstoqueEcommerce = async () => {
+    const urlBase = `/inventariomovimento-ecommerce?idEmpresa=${empresaSelecionada}&idGrupo=${grupoSelecionado}&idSubGrupo=${subGrupoSelecionado}&idMarca=${marcaSelecionada}&idFornecedor=${fornecedorSelecionado}&descricaoProduto=${codBarra}&dataPesquisaInicio=&dataPesquisaFim=&stAtivo=True`;
+    let urlApi = urlBase.includes('?') ? urlBase : urlBase + '?';
+    urlApi = urlApi.replace('&page=1', '').replace('page=1', '');
+
+    const controller = new AbortController();
+    let allData = [];
+
+    try {
+      animacaoCarregamento('Carregando dados...', true, true, () => controller.abort());
+
+      const primeiraPagina = 1;
+      const primeiraResposta = await get(`${urlApi}&page=${primeiraPagina}`, { signal: controller.signal });
+      const page = primeiraResposta.page || primeiraPagina;
+      const pageSize = primeiraResposta.pageSize || 1000;
+      const totalRows = primeiraResposta.rows || primeiraResposta.data?.length || 0;
+      const totalPages = Math.ceil(totalRows / pageSize);
+
+      allData = [...(primeiraResposta.data || [])];
+
+      if (totalPages > 1) {
+        for (let currentPage = 2; currentPage <= totalPages; currentPage++) {
+          if (foiCancelado()) break;
+          animacaoCarregamento(`Página ${currentPage} de ${totalPages}`, true, true);
+          const responsePage = await get(`${urlApi}&page=${currentPage}`, { signal: controller.signal });
+          allData.push(...(responsePage.data || []));
+        }
+      }
+
+      return allData;
+    } catch (error) {
+      if (error.code === 'ERR_CANCELED') {
+        return allData;
+      }
+      console.error('Erro ao buscar dados:', error);
+      throw error;
+    } finally {
+      fecharAnimacaoCarregamento();
+    }
+  };
+
+  const { data: dadosEstoqueAtualEcommerce = [], error: errorEstoqueEcommerce, isLoading: isLoadingEstoqueEcommerce, refetch: refetchListaEstoqueEcommerce } = useQuery(
+    ['inventariomovimento-ecommerce',],
+    () => fetchListaEstoqueEcommerce(),
+    { enabled: false, }
+  );
+
 
   const fetchListaEstoqueRotatividade = async () => {
     const urlBase = `/inventariomovimento?idEmpresa=${empresaSelecionada}&idGrupo=${grupoSelecionado}&idSubGrupo=${subGrupoSelecionado}&idMarca=${marcaSelecionada}&idFornecedor=${fornecedorSelecionado}&descricaoProduto=${codBarra}&dataPesquisaInicio=${dataPesquisaInicio}&dataPesquisaFim=${dataPesquisaFim}&stAtivo=`;
@@ -172,7 +219,6 @@ export const ActionPesquisaEstoqueLoja = () => {
       fecharAnimacaoCarregamento();
     }
   };
-
 
   const { data: dadosEstoqueRotatividade = [], error: errorEstoqueRotatividade, isLoading: isLoadingEstoqueRotatividade, refetch: refetchListaEstoqueRotatividade } = useQuery(
     ['inventariomovimento',],
@@ -255,6 +301,15 @@ export const ActionPesquisaEstoqueLoja = () => {
   const handleClickEstoqueAtual = () => {
     refetchListaEstoque()
     setTabelaEstoqueAtual(true)
+    setTabelaEstoqueAtualEcommerce(false)
+    setTabelaEstoqueRotatividade(false)
+    setTabelaEstoqueUltimaPosicao(false)
+  }
+
+  const handleClickEstoqueAtualEcommerce = () => {
+    refetchListaEstoqueEcommerce()
+    setTabelaEstoqueAtualEcommerce(true)
+    setTabelaEstoqueAtual(false)
     setTabelaEstoqueRotatividade(false)
     setTabelaEstoqueUltimaPosicao(false)
   }
@@ -263,6 +318,7 @@ export const ActionPesquisaEstoqueLoja = () => {
     refetchListaEstoqueRotatividade()
     setTabelaEstoqueRotatividade(true)
     setTabelaEstoqueAtual(false)
+    setTabelaEstoqueAtualEcommerce(false)
     setTabelaEstoqueUltimaPosicao(false)
   }
 
@@ -271,6 +327,7 @@ export const ActionPesquisaEstoqueLoja = () => {
     setTabelaEstoqueUltimaPosicao(true)
     setTabelaEstoqueRotatividade(false)
     setTabelaEstoqueAtual(false)
+    setTabelaEstoqueAtualEcommerce(false)
   }
 
   return (
@@ -377,10 +434,19 @@ export const ActionPesquisaEstoqueLoja = () => {
         corVendasEstrutura={"danger"}
         iconVendasEstrutura={AiOutlineSearch}
 
+        ButtonTypeVendasVendedor={ButtonType}
+        linkNomeVendasVendedor={"Estoque Atual Completo"}
+        onButtonClickVendasVendedor={handleClickEstoqueAtualEcommerce}
+        corVendasVendedor={"warning"}
+        iconVendasVendedor={AiOutlineSearch}
       />
 
       {tabelaEstoqueAtual && (
         <ActionListaEstoqueAtual dadosEstoqueAtual={dadosEstoqueAtual} />
+      )}
+    
+      {tabelaEstoqueAtualEcommerce && (
+        <ActionListaEstoqueAtualEcommerce dadosEstoqueAtualEcommerce={dadosEstoqueAtualEcommerce} />
       )}
 
       {tabelaEstoqueRotatividade && (
