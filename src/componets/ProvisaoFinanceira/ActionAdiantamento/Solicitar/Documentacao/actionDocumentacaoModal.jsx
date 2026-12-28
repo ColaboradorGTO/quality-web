@@ -50,7 +50,7 @@ export const ActionDocumentacaoModal = ({
             </p>
 
             <p style={{ color: "#000", fontWeight: "500",fontSize: '1rem' }}>
-              5- Após o prazo de 35 dias, caso não seja apresentado a nota fiscal da solicitação de pagamento, o sistema efetuará o bloqueio permanente para novas solicitações até a regularização das pendências, ou seja, até a regularização da nota fiscal que completou 35 dias ser regularizada, não poderá mais ser feito qualquer solicitação.
+              5- Após o prazo de 60 dias, caso não seja apresentado a nota fiscal da solicitação de pagamento, o sistema efetuará o bloqueio permanente para novas solicitações até a regularização das pendências, ou seja, até a regularização da nota fiscal que completou 60 dias ser regularizada, não poderá mais ser feito qualquer solicitação.
             </p>
 
 
