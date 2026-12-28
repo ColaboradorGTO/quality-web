@@ -14,6 +14,7 @@ export const useEditarPerfilPermissaoUsuario = ({ dadosEditarPermissao, handleCl
   const [nivel3, setNivel3] = useState('False');
   const [nivel4, setNivel4] = useState('False');
   const [administrador, setAdministrador] = useState('False');
+  const [situacaoSelecionada, setSituacaoSelecionada] = useState('False');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [usuarioLogado, setUsuarioLogado] = useState(null);
   const [ipUsuario, setIpUsuario] = useState('');
