@@ -15,6 +15,19 @@ import { Button } from "primereact/button";
 import { Departamentos } from '../../parceiro.json';
 
 export const Permissoes = ({ }) => {
+
+    const [usuarioLogado, setUsuarioLogado] = useState(null)
+
+    const { data: optionsModulos = [], error: errorModulos, isLoading: isLoadingModulos, refetch: refetchModulos } = useQuery(
+        'menus-usuario',
+        async () => {
+            const response = await get(`/menus-usuario?idUsuario=${usuarioLogado?.id}`);
+
+            return response.data;
+        },
+        { enabled: Boolean(usuarioLogado?.id), staleTime: 60 * 60 * 1000, }
+    );
+
     const {
         moduloSelecionado,
         setModuloSelecionado,
@@ -40,11 +53,10 @@ export const Permissoes = ({ }) => {
         setNivel4,
         administrador,
         setAdministrador,
-        usuarioLogado,
         departamentoSelecionado,
         setDepartamentoSelecionado,
         handleSubmit
-    } = useEditarPermissaoUsuario();
+    } = useEditarPermissaoUsuario({ usuarioLogado, optionsModulos });
 
     const [menuVisivel, setMenuVisivel] = useState(false)
     const [menusPermitidos, setMenusPermitidos] = useState([moduloSelecionado]);
@@ -57,6 +69,24 @@ export const Permissoes = ({ }) => {
 
     const navigate = useNavigate();
     const menuLeft = useRef(null);
+
+    useEffect(() => {
+        const usuarioArmazenado = localStorage.getItem('usuario');
+        if (usuarioArmazenado) {
+            const parsedUsuario = JSON.parse(usuarioArmazenado);
+            setUsuarioLogado(parsedUsuario);
+        }
+    }, []);
+
+    useEffect(() => {
+        const storedMenuFilho = JSON.parse(localStorage.getItem('menufilhoSelecionado'));
+
+        if (storedMenuFilho) {
+            setMenuSelected(selectedModule);
+        }
+
+    }, [usuarioLogado]);
+
 
     useEffect(() => {
         const moduloArmazenado = localStorage.getItem('moduloUsuario');
@@ -74,15 +104,7 @@ export const Permissoes = ({ }) => {
     }, [usuarioLogado, navigate]);
 
 
-    const { data: optionsModulos = [], error: errorModulos, isLoading: isLoadingModulos, refetch: refetchModulos } = useQuery(
-        'menus-usuario',
-        async () => {
-            const response = await get(`/menus-usuario?idUsuario=${usuarioLogado?.id}`);
 
-            return response.data;
-        },
-        { enabled: Boolean(usuarioLogado?.id), staleTime: 60 * 60 * 1000, }
-    );
 
     const { data: optionsEmpresas = [], error: errorEmpresas, isLoading: isLoadingEmpresas } = useQuery(
         'empresas',
@@ -173,6 +195,8 @@ export const Permissoes = ({ }) => {
         icon: modulo.src,
         command: () => selecioneModulos(modulo.DSMODULO),
     }));
+
+
 
 
     return (

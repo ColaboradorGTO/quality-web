@@ -5,7 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { get, post, put } from "../../../api/funcRequest";
 import { useQuery } from "react-query";
 
-export const useCriarMenuFilho = () => {
+export const useCriarMenuFilho = () => { 
   const [moduloSelecionado, setModuloSelecionado] = useState(null);
   const [complementoUrl, setComplementoUrl] = useState("");
   const [urlFinal, setUrlFinal] = useState("");
@@ -18,7 +18,6 @@ export const useCriarMenuFilho = () => {
   const [usuarioLogado, setUsuarioLogado] = useState(null);
   const [ipUsuario, setIpUsuario] = useState('');
   const navigate = useNavigate();
-
 
   useEffect(() => {
     const usuarioArmazenado = localStorage.getItem('usuario');
@@ -66,7 +65,6 @@ export const useCriarMenuFilho = () => {
     },
     { enabled: Boolean(usuarioLogado?.id), staleTime: 60 * 60 * 1000, }
   );
-
 
   const onSubmit = async () => {
 
@@ -141,6 +139,7 @@ export const useCriarMenuFilho = () => {
       setUrlFinal("");
       setModuloSelecionado(null);
       return createData.data;
+
     } catch (error) {
 
       const textDados = JSON.stringify(postData);

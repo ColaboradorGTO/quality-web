@@ -14,7 +14,16 @@ import { useRef } from "react";
 import { InputListaMenus } from "./inputListaMenus";
 
 
-export const ActionPesquisaPermissao = ({ usuarioLogado }) => {
+export const ActionPesquisaPermissao = ({ usuarioLogado, }) => {
+  const { data: optionsModulos = [], error: errorModulos, isLoading: isLoadingModulos, refetch: refetchModulos } = useQuery(
+    'menus-usuario',
+    async () => {
+      const response = await get(`/menus-usuario?idUsuario=${usuarioLogado?.id}`);
+
+      return response.data;
+    },
+    { enabled: Boolean(usuarioLogado?.id), staleTime: 60 * 60 * 1000 }
+  );
 
   const {
     moduloSelecionado,
@@ -44,7 +53,7 @@ export const ActionPesquisaPermissao = ({ usuarioLogado }) => {
     departamentoSelecionado,
     setDepartamentoSelecionado,
     handleSubmit
-  } = useEditarPermissaoUsuario();
+  } = useEditarPermissaoUsuario({ usuarioLogado, optionsModulos });
 
   const [menuVisivel, setMenuVisivel] = useState(false)
   const [menusPermitidos, setMenusPermitidos] = useState([moduloSelecionado]);
@@ -72,16 +81,6 @@ export const ActionPesquisaPermissao = ({ usuarioLogado }) => {
     }
   }, [usuarioLogado]);
 
-
-  const { data: optionsModulos = [], error: errorModulos, isLoading: isLoadingModulos, refetch: refetchModulos } = useQuery(
-    'menus-usuario',
-    async () => {
-      const response = await get(`/menus-usuario?idUsuario=${usuarioLogado?.id}`);
-
-      return response.data;
-    },
-    { enabled: Boolean(usuarioLogado?.id), staleTime: 60 * 60 * 1000, }
-  );
 
   const { data: optionsEmpresas = [], error: errorEmpresas, isLoading: isLoadingEmpresas } = useQuery(
     'empresas',
