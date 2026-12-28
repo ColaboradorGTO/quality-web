@@ -60,24 +60,24 @@ export const useEditarPerfilPermissaoUsuario = ({ dadosEditarPermissao, handleCl
     return usuarioIP;
   };
 
-  useEffect(() => {
+useEffect(() => {
 
     if (dadosEditarPermissao) {
 
-      setAlterar({ value: dadosEditarPermissao[0]?.ALTERAR == 'True' ? 'Sim' : 'Não', label: dadosEditarPermissao[0]?.ALTERAR == 'True' ? 'Sim' : 'Não' });
-      setCriar({ value: dadosEditarPermissao[0]?.CRIAR == 'True' ? 'Sim' : 'Não', label: dadosEditarPermissao[0]?.CRIAR == 'True' ? 'Sim' : 'Não' });
-      setNivel1({ value: dadosEditarPermissao[0]?.N1 == 'True' ? 'Sim' : 'Não', label: dadosEditarPermissao[0]?.N1 == 'True' ? 'Sim' : 'Não' });
-      setNivel2({ value: dadosEditarPermissao[0]?.N2 == 'True' ? 'Sim' : 'Não', label: dadosEditarPermissao[0]?.N2 == 'True' ? 'Sim' : 'Não' });
-      setNivel3({ value: dadosEditarPermissao[0]?.N3 == 'True' ? 'Sim' : 'Não', label: dadosEditarPermissao[0]?.N3 == 'True' ? 'Sim' : 'Não' });
-      setNivel4({ value: dadosEditarPermissao[0]?.N4 == 'True' ? 'Sim' : 'Não', label: dadosEditarPermissao[0]?.N4 == 'True' ? 'Sim' : 'Não' });
-      setAdministrador({ value: dadosEditarPermissao[0]?.ADMINISTRADOR == 'True' ? 'Sim' : 'Não', label: dadosEditarPermissao[0]?.ADMINISTRADOR == 'True' ? 'Sim' : 'Não' });
+      setAlterar({ value: dadosEditarPermissao[0]?.ALTERAR == 'Sim' ? 'True' : 'False', label: dadosEditarPermissao[0]?.ALTERAR == 'True' ? 'Sim' : 'Não' });
+      setCriar({ value: dadosEditarPermissao[0]?.CRIAR == 'Sim' ? 'True' : 'False', label: dadosEditarPermissao[0]?.CRIAR == 'True' ? 'Sim' : 'Não' });
+      setNivel1({ value: dadosEditarPermissao[0]?.N1 == 'Sim' ? 'True' : 'False', label: dadosEditarPermissao[0]?.N1 == 'True' ? 'Sim' : 'Não' });
+      setNivel2({ value: dadosEditarPermissao[0]?.N2 == 'Sim' ? 'True' : 'False', label: dadosEditarPermissao[0]?.N2 == 'True' ? 'Sim' : 'Não' });
+      setNivel3({ value: dadosEditarPermissao[0]?.N3 == 'Sim' ? 'True' : 'False', label: dadosEditarPermissao[0]?.N3 == 'True' ? 'Sim' : 'Não' });
+      setNivel4({ value: dadosEditarPermissao[0]?.N4 == 'Sim' ? 'True' : 'False', label: dadosEditarPermissao[0]?.N4 == 'True' ? 'Sim' : 'Não' });
+      setAdministrador({ value: dadosEditarPermissao[0]?.ADMINISTRADOR == 'Sim' ? 'True' : 'False', label: dadosEditarPermissao[0]?.ADMINISTRADOR == 'True' ? 'Sim' : 'Não' });
       setIdMenuFilho(dadosEditarPermissao[0]?.IDMENUFILHO);
-      setSituacaoSelecionada({ value: dadosEditarPermissao[0]?.STATIVO == 'True' ? 'Ativo' : 'Inativo', label: dadosEditarPermissao[0]?.STATIVO == 'True' ? 'Ativo' : 'Inativo' });
+      setSituacaoSelecionada({ value: dadosEditarPermissao[0]?.STATIVO == 'Ativo' ? 'True' : 'False', label: dadosEditarPermissao[0]?.STATIVO == 'True' ? 'Ativo' : 'Inativo' });
 
     }
 
   }, [])
-
+  
   const onSubmitUpdate = async (data) => {
 
     try {
