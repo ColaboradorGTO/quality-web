@@ -2,10 +2,7 @@ import { Controller, useForm } from "react-hook-form";
 import Select from 'react-select';
 import { Fragment } from 'react';
 import { ButtonType } from "../../../../Buttons/ButtonType";
-import { FaAngleDown, FaRegSave } from "react-icons/fa";;
-import { Menu } from "primereact/menu";
-import { Button } from "primereact/button";
-import { InputFieldModal } from "../../../../Buttons/InputFieldModal";
+import { FaRegSave } from "react-icons/fa";;
 import { AlertError } from "../../../../Inputs/alertError";
 import FormField from "../../../../Formularios/FormField";
 import { schema } from "./schema";
@@ -16,7 +13,8 @@ export const FormularioPesquisaCriarMenuFilho = ({
     usuarioLogado,
     optionsModulos,
     refetchMenuFilho,
-    refetchModulos
+    refetchModulos,
+    handleClose
 
 }) => {
 
@@ -29,24 +27,15 @@ export const FormularioPesquisaCriarMenuFilho = ({
         setUrlFinal,
         nomeMenu,
         setNomeMenu,
-        currentPage,
-        setCurrentPage,
-        pageSize,
-        setPageSize,
-        selectedModule,
-        setSelectedModule,
-        moduloUsuario,
-        setModuloUsuario,
-        menuLeft,
         onSubmit
 
     } = useCriarMenuFilho({
         usuarioLogado,
         optionsModulos,
         refetchMenuFilho,
-        refetchModulos
+        refetchModulos,
+        handleClose
     });
-
 
     const { handleSubmit, formState: { errors }, clearErrors, control, setError } = useForm({
         mode: "onChange"
@@ -117,9 +106,8 @@ export const FormularioPesquisaCriarMenuFilho = ({
                 <div className="" style={{ marginTop: "2rem", }} >
                     <div className=" " style={{ marginTop: "18px", width: '100%', }}>
                         <div className="row ">
-                            <div className="col-4 mt-4">
-                                <div style={{ width: '100%' }} className="mb-2 ">
-
+                            <div className="col-4 ">
+                                <div style={{ width: '100%' }} className="mb-3 ">
                                     <label style={{ color: '#fff', fontSize: '1rem' }} htmlFor="">Selecione um Módulo</label>
                                 </div>
 
@@ -139,70 +127,67 @@ export const FormularioPesquisaCriarMenuFilho = ({
                                     />
                                 )}
                             </div>
-                            {moduloSelecionado && (
-                                <Fragment>
-                                    <div className="col-4 ">
-                                        <div style={{ width: '100%' }} className="mb-2 ">
 
-                                            <label style={{ color: '#fff', fontSize: '1rem' }} htmlFor="">Nome do menu</label>
-                                        </div>
-                                        <Controller
-                                            name="nomeMenuEscolhido"
-                                            control={control}
-                                            render={({ field }) => (
-                                                <FormField
-                                                    name="nomeMenuEscolhido"
-                                                    label={"Nome do Menu na Sidebar"}
-                                                    type="text"
-                                                    errors={errors}
-                                                    clearErrors={clearErrors}
-                                                    value={nomeMenu}
-                                                    onChangeModal={(e) => {
-                                                        const texto = e.target.value;
-                                                        const capitalizado = texto.charAt(0).toUpperCase() + texto.slice(1);
-                                                        setNomeMenu(capitalizado)
-                                                    }
-                                                    }
-                                                />
-                                            )}
-                                        />
+                            <Fragment>
+                                <div className="col-4 ">
+                                    <div style={{ width: '100%' }} className=" ">
+                                        <label style={{ color: '#fff', fontSize: '1rem' }} htmlFor="">Nome do menu</label>
+                                    </div>
+                                    <Controller
+                                        name="nomeMenuEscolhido"
+                                        control={control}
+                                        render={({ field }) => (
+                                            <FormField
+                                                name="nomeMenuEscolhido"
+                                                type="text"
+                                                errors={errors}
+                                                clearErrors={clearErrors}
+                                                value={nomeMenu}
+                                                onChangeModal={(e) => {
+                                                    const texto = e.target.value;
+                                                    const capitalizado = texto.charAt(0).toUpperCase() + texto.slice(1);
+                                                    setNomeMenu(capitalizado)
+                                                }
+                                                }
+                                            />
+                                        )}
+                                    />
+                                </div>
+
+                                <div className="col-4 " >
+                                    <div style={{ width: '100%' }} className=" ">
+
+                                        <label style={{ color: '#fff', fontSize: '1rem' }} htmlFor="">URL do menu filho</label>
                                     </div>
 
-                                    <div className="col-4 " >
-                                        <div style={{ width: '100%' }} className="mb-2 ">
+                                    <Controller
+                                        name="urlMenuFilho"
+                                        control={control}
+                                        render={({ field }) => (
+                                            <FormField
+                                                name="urlMenuFilho"
+                                                type="text"
+                                                errors={errors}
+                                                clearErrors={clearErrors}
+                                                value={valorFinal}
+                                                onChangeModal={handleChange}
+                                            />
+                                        )}
+                                    />
+                                </div>
+                                <div className="row mt-3 ml-1">
+                                    <ButtonType
+                                        className="col-12 mt-2 "
+                                        textButton=" Salvar"
+                                        cor="success"
+                                        Icon={FaRegSave}
+                                        iconColo="#FFF"
+                                        iconSize={18}
+                                        tipo={"submit"}
+                                    />
+                                </div>
+                            </Fragment>
 
-                                            <label style={{ color: '#fff', fontSize: '1rem' }} htmlFor="">URL do menu filho</label>
-                                        </div>
-
-                                        <Controller
-                                            name="urlMenuFilho"
-                                            control={control}
-                                            render={({ field }) => (
-                                                <FormField
-                                                    name="urlMenuFilho"
-                                                    label={"URL do menu filho"}
-                                                    type="text"
-                                                    errors={errors}
-                                                    clearErrors={clearErrors}
-                                                    value={valorFinal}
-                                                    onChangeModal={handleChange}
-                                                />
-                                            )}
-                                        />
-                                    </div>
-                                    <div className="row mt-3 ml-1">
-                                        <ButtonType
-                                            className="col-12 mt-2 "
-                                            textButton=" Salvar"
-                                            cor="success"
-                                            Icon={FaRegSave}
-                                            iconColo="#FFF"
-                                            iconSize={18}
-                                            tipo={"submit"}
-                                        />
-                                    </div>
-                                </Fragment>
-                            )}
                         </div>
                     </div>
                 </div>

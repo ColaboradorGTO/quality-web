@@ -3,7 +3,6 @@ import * as XLSX from 'xlsx';
 import { jsPDF } from 'jspdf';
 import Swal from "sweetalert2";
 import { CiEdit } from "react-icons/ci";
-import { GrView } from "react-icons/gr";
 import { Column } from "primereact/column";
 import { DataTable } from "primereact/datatable";
 import { useReactToPrint } from "react-to-print";
@@ -20,14 +19,10 @@ export const ActionListaMenuFilho = ({
     dadosMenuFilho,
     refetchMenuFilho,
     dadosMenuPai,
-    refetchModulos
+    refetchModulosPrincipal
 }) => {
 
-    const [modalVisivel, setModalVisivel] = useState(false)
-    const [dadosDetalhesEmpresa, setDadosDetalhesEmpresa] = useState([])
     const [globalFilterValue, setGlobalFilterValue] = useState("")
-    const [modalEditar, setModalEditar] = useState(false)
-    const [dadosEditarEmpresa, setDadosEditarEmpresa] = useState([])
     const [dadosDetalhesMenuFilho, setDadosDetalhesMenuFilho] = useState([])
     const [modalEditarMenuFilho, setModalEditarMenuFilho] = useState(false)
     const [rowSelected, setRowSelected] = useState(null);
@@ -50,7 +45,9 @@ export const ActionListaMenuFilho = ({
                 item.ID,
                 item.DSNOME,
                 item.IDMENUPAI,
+                item.DSMENUPAI,
                 item.URL,
+                item.STATIVO,
             ]),
             horizontalPageBreak: true,
             horizontalPageBreakBehaviour: "immediately"
@@ -61,12 +58,14 @@ export const ActionListaMenuFilho = ({
     const exportToExcel = () => {
         const worksheet = XLSX.utils.json_to_sheet(dados);
         const workbook = XLSX.utils.book_new();
-        const header = ["ID", "Nome Menu", "ID Menu Pai", "URL"];
+        const header = ["ID", "Nome Menu", "ID Menu Pai", "MODULO", "URL", "STATIVO"];
         worksheet["!cols"] = [
             { wpx: 50, captions: "ID" },
             { wpx: 200, captions: "Nome Menu" },
             { wpx: 100, captions: "ID Menu Pai" },
+            { wpx: 100, captions: "MODULO" },
             { wpx: 100, captions: "URL" },
+            { wpx: 100, captions: "STATIVO" },
         ];
 
         XLSX.utils.sheet_add_aoa(worksheet, [header], { origin: "A1" });
@@ -75,11 +74,14 @@ export const ActionListaMenuFilho = ({
     };
 
     const dados = dadosMenuFilho.map((item, index) => {
+        const menuPai = dadosMenuPai.find((menuPai) => menuPai.IDMODULO === item.IDMENUPAI);
         return {
             ID: item.ID,
             DSNOME: item.DSNOME,
             IDMENUPAI: item.IDMENUPAI,
+            DSMENUPAI: menuPai?.DSMENU,
             URL: item.URL,
+            STATIVO: item.STATIVO == 'True' ? "Ativo" : "Inativado",
         };
     });
 
@@ -103,9 +105,30 @@ export const ActionListaMenuFilho = ({
             sortable: true,
         },
         {
+            field: 'MODULO',
+            header: 'Modulo',
+            body: row => <th>{row.DSMENUPAI}</th>,
+            sortable: true,
+        },
+        {
             field: 'URL',
             header: 'URL',
             body: row => <th>{row.URL}</th>,
+            sortable: true,
+        },
+        {
+            field: 'STATIVO',
+            header: 'Stituação',
+            body: row => <th
+                style={{
+                    backgroundColor: row.STATIVO == "Ativo" ? "#28a745" : "#dc3545",
+                    color: "#fff",
+                    padding: "1px 4px",
+                    borderRadius: "5px",
+                    fontSize: "12px",
+                    fontWeight: "bold"
+                }}>
+                {row.STATIVO}</th>,
             sortable: true,
         },
         {
@@ -117,17 +140,16 @@ export const ActionListaMenuFilho = ({
                         titleButton={"Editar"}
                         onClickButton={() => handleClickEdit(row)}
                         Icon={CiEdit}
-                        iconSize={30}
+                        iconSize={27}
                         iconColor={"#fff"}
-                        cor={"primary"}
-                        width="35px"
-                        height="35px"
+                        cor={"info"}
+                        width="30px"
+                        height="30px"
                         disabledBTN={optionsModulos[0]?.ALTERAR == 'True' ? false : true}
                     />
                 </div>
         }
     ]
-
 
     const handleEdit = async (ID) => {
         try {
@@ -223,7 +245,6 @@ export const ActionListaMenuFilho = ({
                         ))}
                     </DataTable>
                 </div>
-
             </div>
 
             <ActionEditarMenuFilho
@@ -234,7 +255,7 @@ export const ActionListaMenuFilho = ({
                 optionsModulos={optionsModulos}
                 usuarioLogado={usuarioLogado}
                 dadosMenuPai={dadosMenuPai}
-                refetchModulos={refetchModulos}
+                refetchModulosPrincipal={refetchModulosPrincipal}
             />
 
         </Fragment>

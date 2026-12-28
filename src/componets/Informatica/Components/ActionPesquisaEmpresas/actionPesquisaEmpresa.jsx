@@ -22,15 +22,15 @@ export const ActionPesquisEmpresa = ({ usuarioLogado }) => {
             setMenuFilhoAtual(menuParsed);
         }
     }, []);
-    
+
     const { data: optionsModulos = [], error: errorModulos, isLoading: isLoadingModulos, refetch: refetchModulos } = useQuery(
         ['menus-usuario-excecao', menuFilhoAtual?.ID],
         async () => {
             const response = await get(`/menus-usuario-excecao?idUsuario=${usuarioLogado?.id}&idMenuFilho=${menuFilhoAtual?.ID}`);
-            
+
             return response.data;
         },
-        { enabled: Boolean(usuarioLogado?.id), staleTime: 60 * 60 * 1000,}
+        { enabled: Boolean(usuarioLogado?.id) }
     );
 
     const { data: optionsEmpresas = [], error: errorEmpresas, isLoading: isLoadingEmpresas, refetch: refetchEmpresas } = useQuery(
@@ -95,11 +95,10 @@ export const ActionPesquisEmpresa = ({ usuarioLogado }) => {
     }
 
     const handleClick = () => {
-      
         refetchListaEmpresa()
         setTableVisible(true)
-
     }
+
     return (
         <Fragment>
             <ActionMain
@@ -126,7 +125,6 @@ export const ActionPesquisEmpresa = ({ usuarioLogado }) => {
                 onButtonClickSearch={handleClick}
                 corSearch={"primary"}
                 IconSearch={AiOutlineSearch}
-
             />
 
             <ActionListaEmpresas

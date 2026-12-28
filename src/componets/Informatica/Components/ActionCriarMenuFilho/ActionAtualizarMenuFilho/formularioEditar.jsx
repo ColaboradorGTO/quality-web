@@ -1,20 +1,13 @@
 import { Fragment } from "react"
 import { FooterModal } from "../../../../Modais/FooterModal/footerModal"
 import { ButtonTypeModal } from "../../../../Buttons/ButtonTypeModal"
-import { InputFieldModal } from "../../../../Buttons/InputFieldModal"
 import Select from 'react-select';
 import { Controller, useForm } from "react-hook-form";
-//import { useEditarFuncionario } from "../hooks/useEditarFuncionario";
-import { mascaraCPF } from "../../../../../utils/formatCPF";
-import { format, subDays } from "date-fns";
 import { AlertError } from "../../../../Inputs/alertError";
 import FormField from "../../../../Formularios/FormField";
-//import { schema } from "./schamaValidarFuncionario";
-import { mascaraTelefone } from "../../../../../utils/mascaraTelefone";
-import { formatarMoeda } from "../../../../../utils/formatMoeda";
 import { useAtualizarMenuFilho } from "../hook/useAtualizarMenuFilho";
 import { schema } from "./schema";
-//import { schemaLogin } from "./schamaValidarLogin";
+import parceiro from "./../../../../../../parceiro.json"
 
 export const FormularioEditar = ({
   handleClose,
@@ -23,7 +16,7 @@ export const FormularioEditar = ({
   optionsModulos,
   usuarioLogado,
   dadosMenuPai,
-  refetchModulos
+  refetchModulosPrincipal
 
 }) => {
   const { handleSubmit, formState: { errors }, clearErrors, control, setError, setValue } = useForm({
@@ -47,6 +40,8 @@ export const FormularioEditar = ({
     setComplementoUrl,
     moduloUsuario,
     setModuloUsuario,
+    situacaoMenuFilho,
+    setSituacaoMenuFilho,
     onSubmit
 
   } = useAtualizarMenuFilho({
@@ -56,8 +51,13 @@ export const FormularioEditar = ({
     optionsModulos,
     usuarioLogado,
     dadosMenuPai,
-    refetchModulos
+    refetchModulosPrincipal
+
   });
+
+  const {
+    situacao,
+  } = parceiro
 
   const handleValidatedSubmit = async () => {
     try {
@@ -120,11 +120,10 @@ export const FormularioEditar = ({
     setUrlFinal(`${prefixo}${complemento}`)
   };
 
-
   return (
     <Fragment>
 
-      <form onSubmit={handleSubmit(handleValidatedSubmit)}/*onSubmit={handleSubmit(handleValidatedSubmit)} */>
+      <form onSubmit={handleSubmit(handleValidatedSubmit)}>
 
         <div className="row form-group">
           <div className="col-sm-6 col-md-6 col-xl-2 " >
@@ -166,7 +165,7 @@ export const FormularioEditar = ({
               )}
             />
           </div>
-          <div className="col-sm-6 col-md-6 col-xl-4 " >
+          <div className="col-sm-3 col-md-3 col-xl-4 " >
             <label htmlFor="">Modulo</label>
             <Select
               className="basic-single"
@@ -189,7 +188,7 @@ export const FormularioEditar = ({
 
         </div>
         <div className="row form-group">
-          <div className="col-sm-6 col-md-6 col-xl-12 " >
+          <div className="col-sm-6 col-md-6 col-xl-8 " >
             <Controller
               name="urlDigitada"
               control={control}
@@ -203,12 +202,29 @@ export const FormularioEditar = ({
                   clearErrors={clearErrors}
                   value={urlFinal}
                   onChangeModal={handleChange}
-                //onChangeModal={e => setUrlFinal(e.target.value)}
-
                 />
 
               )}
             />
+          </div>
+
+
+          <div className="col-sm-6 col-md-6 col-xl-4 " >
+            <label htmlFor="">Situação</label>
+            <Select
+              className="basic-single"
+              classNamePrefix={"select"}
+              options={situacao}
+              value={situacaoMenuFilho}
+              onChange={(e) => setSituacaoMenuFilho(e)}
+
+            />{errors.moduloPaiSelecionado && (
+              <AlertError
+                error={errors.moduloPaiSelecionado?.value || errors.moduloPaiSelecionado}
+                onClose={clearErrors}
+                fieldName="moduloPaiSelecionado"
+              />
+            )}
           </div>
         </div>
 
@@ -225,7 +241,6 @@ export const FormularioEditar = ({
 
         />
       </form>
-
 
     </Fragment>
   )

@@ -7,12 +7,14 @@ export const useCriarMenuFilho = ({
   usuarioLogado,
   optionsModulos,
   refetchMenuFilho,
-  refetchModulos
+  refetchModulos,
+  handleClose
 }) => {
 
   const [moduloSelecionado, setModuloSelecionado] = useState(null);
   const [complementoUrl, setComplementoUrl] = useState("");
   const [urlFinal, setUrlFinal] = useState("");
+  const [listaModulos, setListaModulos] = useState([]);
   const [nomeMenu, setNomeMenu] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedModule, setSelectedModule] = useState(null)
@@ -41,30 +43,35 @@ export const useCriarMenuFilho = ({
     return usuarioIP;
   };
 
-  const modulos = {
-    1:  "IDMODULOADMINISTRATIVO",
-    2:  "IDMODULOGERENCIA",
-    3:  "IDMODULOINFORMATICA",
-    4:  "IDMODULOFINANCEIRO",
-    5:  "IDMODULOCOMERCIAL",
-    6:  "IDMODULOCOMPRAS",
-    7:  "IDMODULOCONTABILIDADE",
-    8:  "IDMODULOMARKETING",
-    9:  "IDMODULORH",
-    10: "IDMODULOCOMPRASADM",
-    11: "IDMODULOEXPEDICAO",
-    12: "IDMODULOCONFERENCIACEGA",
-    13: "IDMODULOCADASTRO",
-    14: "IDMODULOETIQUETAGEM",
-    15: "IDMODULOVOUCHER",
-    16: "IDMODULOMALOTE",
-    17: "IDMODULORESUMOVENDAS",
-    18: "IDPERMISSAO",
-    19: "IDMODULOPROMOCAO"
+  useEffect(() => {
+    const carregarModulos = async () => {
+      try {
+        const response = await get('/menu-pai');
+        setListaModulos(response.data || []);
+      } catch (error) {
+        console.error('Erro ao carregar módulos:', error);
+      }
+    };
+
+    carregarModulos();
+  }, []);
+
+  const normalizar = (texto) =>
+    String(texto || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-zA-Z0-9]/g, '')
+      .toUpperCase();
+
+  const getCampoModulo = (modulo) => {
+    if (!modulo) return null;
+
+    return (
+      `IDMODULO${normalizar(modulo.DSMENU)}`
+    );
   };
 
   const onSubmit = async () => {
-
     if (optionsModulos[0]?.ALTERAR == 'False') {
       Swal.fire({
         icon: 'error',
@@ -73,17 +80,36 @@ export const useCriarMenuFilho = ({
         showConfirmButton: false,
         timer: 1500
       });
+
       return;
     }
 
-    if (moduloSelecionado == '') {
+    if (!moduloSelecionado) {
       Swal.fire({
-        type: 'error',
+        icon: 'error',
         title: 'Atenção',
         text: 'Selecione um módulo',
         showConfirmButton: false,
         timer: 1500
       });
+
+      return;
+    }
+
+    const moduloObj = listaModulos.find(
+      (m) => String(m.IDMODULO) === String(moduloSelecionado.value)
+    );
+    const campoModulo = getCampoModulo(moduloObj);
+
+    if (!campoModulo) {
+      Swal.fire({
+        icon: 'error',
+        title: 'Atenção',
+        text: 'Módulo inválido',
+        showConfirmButton: false,
+        timer: 1500
+      });
+
       return;
     }
 
@@ -98,12 +124,11 @@ export const useCriarMenuFilho = ({
 
     const postData = {
       DSNOME: String(nomeMenu),
-      IDMENUPAI: Number(moduloSelecionado?.value),
-      URL: String(urlFinal)
-    }
+      IDMENUPAI: Number(moduloSelecionado.value),
+      URL: String(urlFinal),
+    };
 
     try {
-
       const responseLista = await get(`/listaMenusFilhos?urlMenu=${urlFinal}`);
 
       if (responseLista.data.length > 0) {
@@ -118,35 +143,14 @@ export const useCriarMenuFilho = ({
         return;
       }
 
-      const response = await post(`/criar-menu-filho`, postData);
+      await post(`/criar-menu-filho`, postData);
 
       const getListaMenuFilho = await get(`/listaMenusFilhos?urlMenu=${urlFinal}`);
       const responseMenuFilho = getListaMenuFilho.data;
-
       const idMenuPai = responseMenuFilho[0].IDMENUPAI;
-      const campoModulo = modulos[idMenuPai];
 
       const payload = {
         IDUSUARIO: Number(usuarioLogado.id),
-        IDMODULOADMINISTRATIVO: '',
-        IDMODULOGERENCIA: '',
-        IDMODULOINFORMATICA: '',
-        IDMODULOFINANCEIRO: '',
-        IDMODULOCOMERCIAL: '',
-        IDMODULOCOMPRAS: '',
-        IDMODULOCONTABILIDADE: '',
-        IDMODULOMARKETING: '',
-        IDMODULORH: '',
-        IDMODULOCOMPRASADM: '',
-        IDMODULOEXPEDICAO: '',
-        IDMODULOCONFERENCIACEGA: '',
-        IDMODULOCADASTRO: '',
-        IDMODULOETIQUETAGEM: '',
-        IDMODULOVOUCHER: '',
-        IDMODULOMALOTE: '',
-        IDMODULORESUMOVENDAS: '',
-        IDMODULOPROMOCAO: '',
-        IDPERMISSAO: '',
         IDMENU: idMenuPai,
         IDMENUFILHO: responseMenuFilho[0].ID,
         CRIAR: 'True',
@@ -156,14 +160,11 @@ export const useCriarMenuFilho = ({
         N2: 'False',
         N3: 'False',
         N4: 'False',
-        IDUSERULTIMAALTERACAO: String(usuarioLogado?.id ?? '')
+        IDUSERULTIMAALTERACAO: String(usuarioLogado?.id ?? ''),
+        [campoModulo]: String(idMenuPai),
       };
 
-      if (campoModulo) {
-        payload[campoModulo] = String(idMenuPai);
-      }
-
-      const responsePermissao = await post(`/criar-perfil-usuario`, payload);
+      await post(`/criar-perfil-usuario`, payload);
 
       Swal.fire({
         position: 'center',
@@ -189,18 +190,13 @@ export const useCriarMenuFilho = ({
 
       const responsePost = await post('/log-web', createData);
 
-      setNomeMenu("");
-      setComplementoUrl("");
-      setUrlFinal("");
-      setModuloSelecionado(null);
-
       refetchMenuFilho();
       refetchModulos();
+      handleClose()
 
       return createData.data;
 
     } catch (error) {
-
       const textDados = JSON.stringify(postData);
       const textoFuncao = `MENU FILHO/ NOVO MENU FILHO`;
       const ipUsuario = await getIPUsuario();
@@ -230,8 +226,7 @@ export const useCriarMenuFilho = ({
       return createData.data;
 
     }
-  }
-
+  };
   return {
     moduloSelecionado,
     setModuloSelecionado,

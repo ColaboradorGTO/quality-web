@@ -1,38 +1,27 @@
-import { Controller, useForm } from "react-hook-form";
-import Select from 'react-select';
 import { Fragment, useEffect } from 'react';
 import { ButtonType } from "../../../Buttons/ButtonType";
-import { FaAngleDown, FaRegSave } from "react-icons/fa";;
-import { Menu } from "primereact/menu";
-import { Button } from "primereact/button";
-import { InputFieldModal } from "../../../Buttons/InputFieldModal";
-import { AlertError } from "../../../Inputs/alertError";
-import FormField from "../../../Formularios/FormField";
-import { FormularioPesquisaCriarMenuFilho } from "./formularioCriarMenuFilho/formulario";
 import { useQuery } from "react-query";
 import { animacaoCarregamento, fecharAnimacaoCarregamento } from "../../../../utils/animationCarregamento";
 import { get } from "../../../../api/funcRequest";
 import { useState } from "react";
 import { ActionMain } from "../../../Actions/actionMain";
 import { ActionListaMenuFilho } from "./actionListaMenuFilho";
+import { ActionCriarMenuFilho } from "./formularioCriarMenuFilho/actionCriarMenuFilho";
+import { AiOutlineSearch } from "react-icons/ai";
+import { BiPlus } from "react-icons/bi";
+import { InputSelectAction } from "../../../Inputs/InputSelectAction";
+import parceiro from "./../../../../../parceiro.json"
 
-export const ActionPesquisaCriarMenuFilho = ({
-
-    moduloSelecionado,
-    setModuloSelecionado,
-    complementoUrl,
-    setComplementoUrl,
-    urlFinal,
-    setUrlFinal,
-    nomeMenu,
-    setNomeMenu,
-    onSubmit,
-    usuarioLogado,
-    refetchModulos
-}) => {
+export const ActionPesquisaCriarMenuFilho = ({ usuarioLogado }) => {
 
     const [menuFilhoAtual, setMenuFilhoAtual] = useState(null);
+    const [modalCriarMenuFilho, setModalCriarrMenuFilho] = useState(false)
+    const [moduloSelecionado, setModuloSelecionado] = useState([])
+    const [situacaoSelecionada, setSituacaoSelecionada] = useState([])
 
+    const {
+        situacao,
+    } = parceiro
 
     useEffect(() => {
         const menuSalvo = localStorage.getItem('menuFilhoSelecionado');
@@ -53,7 +42,7 @@ export const ActionPesquisaCriarMenuFilho = ({
     );
 
     const fetchListaMenuFilho = async () => {
-        const urlBase = `/listaMenusFilhos`;
+        const urlBase = `/listaMenusFilhos?idMenuPai=${moduloSelecionado}&stativo=${situacaoSelecionada}`;
         let urlApi = urlBase.includes('?') ? urlBase : urlBase + '?';
         urlApi = urlApi.replace('&page=1', '').replace('page=1', '');
         try {
@@ -86,7 +75,6 @@ export const ActionPesquisaCriarMenuFilho = ({
         }
     };
 
-
     const { data: dadosMenuFilho = [], error: errorMenuFilho, isLoading: isLoadingMenuFilho, refetch: refetchMenuFilho } = useQuery(
         'fetchListaMenuFilho',
         () => fetchListaMenuFilho(),
@@ -103,20 +91,76 @@ export const ActionPesquisaCriarMenuFilho = ({
         { enabled: true, staleTime: 60 * 60 * 1000, }
     );
 
+    const { data: modulosPrincipal = [], error: errorModulosPrincipal, isLoading: isLoadingModulosPrincipal, refetch: refetchModulosPrincipal } = useQuery(
+        ['modulos-principal'],
+        async () => {
+            const response = await get(`/menus-usuario?idUsuario=${usuarioLogado?.id}`);
 
+            return response.data;
+        },
+        { enabled: false }
+    );
+
+    const handleClick = () => {
+        refetchMenuFilho()
+    };
 
     return (
         <Fragment>
-            <h2 style={{ marginBottom: "20px", fontWeight: "bold", color: "#fff" }}>
-                Criação de Menu Filho
-            </h2>
 
-            <FormularioPesquisaCriarMenuFilho
+            <ActionMain
+                linkComponentAnterior={["Home"]}
+                linkComponent={["Criação de Menu Filho"]}
+                title="Criação de Menu Filho"
+
+                InputSelectMarcasComponent={InputSelectAction}
+                optionsMarcas={[
+                    { value: '', label: 'Selecione a Empresa' },
+                    ...dadosMenuPai.map((item) => ({
+                        value: item.IDMENU,
+                        label: item.DSMENU
+                    }))
+                ]}
+                labelSelectMarcas={"Modulo"}
+                valueSelectMarca={moduloSelecionado}
+                onChangeSelectMarcas={(e) => setModuloSelecionado(e.value)}
+
+
+                InputSelectEmpresaComponent={InputSelectAction}
+                optionsEmpresas={[
+                    { value: '', label: 'Todos' },
+                    ...situacao.map((item) => ({
+                        value: item.value,
+                        label: item.label
+                    }))
+                ]}
+
+                labelSelectEmpresa={"Situação"}
+                valueSelectEmpresa={situacaoSelecionada}
+                onChangeSelectEmpresa={(e) => setSituacaoSelecionada(e.value)}
+
+                ButtonTypeCadastro={ButtonType}
+                linkNome={"Criar menu filho"}
+                onButtonClickCadastro={() => { setModalCriarrMenuFilho(true) }}
+                corCadastro={"info"}
+                IconCadastro={BiPlus}
+
+                ButtonSearchComponent={ButtonType}
+                linkNomeSearch={"Pesquisar"}
+                onButtonClickSearch={handleClick}
+                corSearch={"primary"}
+                IconSearch={AiOutlineSearch}
+
+            />
+
+            <ActionCriarMenuFilho
+                show={modalCriarMenuFilho}
+                handleClose={() => setModalCriarrMenuFilho(false)}
                 dadosMenuPai={dadosMenuPai}
                 usuarioLogado={usuarioLogado}
                 optionsModulos={optionsModulos}
                 refetchMenuFilho={refetchMenuFilho}
-                refetchModulos={refetchModulos}
+                refetchModulos={refetchModulosPrincipal}
 
             />
 
@@ -126,7 +170,7 @@ export const ActionPesquisaCriarMenuFilho = ({
                 optionsModulos={optionsModulos}
                 refetchMenuFilho={refetchMenuFilho}
                 dadosMenuPai={dadosMenuPai}
-                refetchModulos={refetchModulos}
+                refetchModulosPrincipal={refetchModulosPrincipal}
             />
 
         </Fragment>

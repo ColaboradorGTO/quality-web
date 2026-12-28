@@ -11,7 +11,7 @@ export const ActionEditarMenuFilho = ({
   optionsModulos,
   usuarioLogado,
   dadosMenuPai,
-  refetchModulos  
+  refetchModulosPrincipal
 }) => {
 
 
@@ -26,7 +26,6 @@ export const ActionEditarMenuFilho = ({
         role="dialog"
         aria-hidden="true"
       >
-
         <HeaderModal
           title={"Dados do Menu Filho"}
           subTitle={"Atualizar Informações do Menu Filho"}
@@ -41,7 +40,7 @@ export const ActionEditarMenuFilho = ({
             optionsModulos={optionsModulos} 
             usuarioLogado={usuarioLogado}
             dadosMenuPai={dadosMenuPai}
-            refetchModulos={refetchModulos}
+            refetchModulosPrincipal={refetchModulosPrincipal}
           />
 
         </Modal.Body>
