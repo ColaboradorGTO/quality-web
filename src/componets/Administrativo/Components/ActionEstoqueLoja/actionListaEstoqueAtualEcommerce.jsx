@@ -99,8 +99,7 @@ export const ActionListaEstoqueAtualEcommerce = ({ dadosEstoqueAtualEcommerce = 
       MATERIAL: item.DSTIPOTECIDO,
       CATEGORIAGRADE: juntar([item.TIPOPEDIDO, item.DSCATEGORIAPEDIDO]),
       TAMANHO: item.DSTAMANHO,
-      GRUPO: item.DSGRUPOESTRUTURA,
-      SUBGRUPO: item.DSSUBGRUPOESTRUTURA,
+      ESTRUTURA: juntar([item.DSGRUPOESTRUTURA, item.DSSUBGRUPOESTRUTURA]),
       ESTILO: juntar([item.IDESTILO, item.DSESTILO]),
       CATEGORIA: juntar([item.IDCATEGORIAS, item.DSCATEGORIAS, item.TPCATEGORIAS]),
       LOCALEXPOSICAO: item.DSLOCALEXPOSICAO,
@@ -138,77 +137,33 @@ export const ActionListaEstoqueAtualEcommerce = ({ dadosEstoqueAtualEcommerce = 
     const totalVendas = calcularTotalPagina('QTDFINAL');
     return `${totalDinheiro}   (${totalVendas} total)`;
   };
-  const calcularTotalCusto = () => {
-    const totalDinheiro = calcularTotal('totalCusto');
-    const totalVendas = calcularTotalPagina('totalCusto');
-    return `${formatMoeda(totalDinheiro)}   (${formatMoeda(totalVendas)} total)`;
-  };
-  const calcularTotalVenda = () => {
-    const totalDinheiro = calcularTotal('totalVenda');
-    const totalVendas = calcularTotalPagina('totalVenda');
-    return `${formatMoeda(totalDinheiro)}   (${formatMoeda(totalVendas)} total)`;
-  };
 
   // Fonte única das colunas: tabela, PDF e Excel usam esta lista.
   // largura = largura da coluna no Excel (px); exportar = valor exportado quando difere do campo.
   const colunasEstoqueAtual = [
-    { field: 'contador', header: 'Nº', body: celula('contador'), largura: 50 },
-    { field: 'IDEMPRESA', header: 'ID Loja', body: celula('IDEMPRESA'), largura: 50 },
-    { field: 'NOFANTASIA', header: 'Loja', body: celulaLarga('NOFANTASIA', 200, true), largura: 150 },
-    { field: 'IDPRODUTO', header: 'ID Produto', body: celula('IDPRODUTO'), largura: 100 },
-    { field: 'SKUVTEX', header: 'SKU Vtex', body: celula('SKUVTEX'), largura: 100 },
-    { field: 'NUCODBARRAS', header: 'Código Barras', body: celula('NUCODBARRAS'), largura: 100 },
-    { field: 'DSPRODUTO', header: 'Produto', body: celulaLarga('DSPRODUTO', 300, true), largura: 200 },
-    { field: 'FORNECEDOR', header: 'Fornecedor', body: celulaLarga('FORNECEDOR', 300, true), largura: 200 },
-    { field: 'QTDFINAL', header: 'Estoque', body: celula('QTDFINAL'), largura: 60, footer: calcularEstoque() },
-    { field: 'PRECOCUSTO', header: 'Custo', body: celula('PRECOCUSTO'), largura: 100 },
-    { field: 'PRECOVENDA', header: 'Venda', body: celula('PRECOVENDA'), largura: 100 },
-    {
-      field: 'totalCusto', header: 'Total Custo', largura: 100, footer: calcularTotalCusto(),
-      body: row => <th style={estiloCelula}>{formatMoeda(row.totalCusto)}</th>,
-      exportar: item => formatMoeda(item.totalCusto)
-    },
-    {
-      field: 'totalVenda', header: 'Total Venda', largura: 100, footer: calcularTotalVenda(),
-      body: row => <th style={estiloCelula}>{formatMoeda(row.totalVenda)}</th>,
-      exportar: item => formatMoeda(item.totalVenda)
-    },
-    { field: 'markup', header: 'Markup %', body: celula('markup'), largura: 60 },
-
-    // Movimentação
-    { field: 'DATAMOVIMENTO', header: 'Dt. Movimento', body: celula('DATAMOVIMENTO'), largura: 90 },
-    { field: 'QTDINICIO', header: 'Qtd Início', body: celula('QTDINICIO'), largura: 70 },
-    { field: 'QTDENTRADA', header: 'Entrada', body: celula('QTDENTRADA'), largura: 70 },
-    { field: 'QTDENTRADAVOUCHER', header: 'Entrada Voucher', body: celula('QTDENTRADAVOUCHER'), largura: 90 },
-    { field: 'QTDSAIDA', header: 'Saída', body: celula('QTDSAIDA'), largura: 70 },
-    { field: 'QTDSAIDATRANSFERENCIA', header: 'Saída Transferência', body: celula('QTDSAIDATRANSFERENCIA'), largura: 110 },
-    { field: 'QTDRETORNOAJUSTEPEDIDO', header: 'Retorno Ajuste Pedido', body: celula('QTDRETORNOAJUSTEPEDIDO'), largura: 120 },
-    { field: 'QTDAJUSTEBALANCO', header: 'Ajuste Balanço', body: celula('QTDAJUSTEBALANCO'), largura: 90 },
-    { field: 'QTDENTRADAECOMMERCE', header: 'Entrada E-commerce', body: celula('QTDENTRADAECOMMERCE'), largura: 110 },
-    { field: 'QTDSAIDAECOMMERCE', header: 'Saída E-commerce', body: celula('QTDSAIDAECOMMERCE'), largura: 110 },
-
-    // Dados cadastrais
     { field: 'MARCA', header: 'Marca do Grupo', body: celulaLarga('MARCA', 150), largura: 120 },
-    { field: 'DSNOME', header: 'Descrição Cadastro', body: celulaLarga('DSNOME', 300), largura: 200 },
+    { field: 'IDPRODUTO', header: 'Id.Produto', body: celula('IDPRODUTO'), largura: 100 },
+    { field: 'NUCODBARRAS', header: 'Com.Barras', body: celula('NUCODBARRAS'), largura: 100 },
+    { field: 'DSPRODUTO', header: 'Descrição Produto', body: celulaLarga('DSPRODUTO', 300, true), largura: 200 },
     { field: 'NUREFERENCIA', header: 'Referência', body: celula('NUREFERENCIA'), largura: 100 },
-    { field: 'FORNECEDOR_CADASTRO', header: 'Fornecedor (Cadastro)', body: celulaLarga('FORNECEDOR_CADASTRO', 350), largura: 250 },
+    { field: 'FORNECEDOR', header: 'Fornecedor', body: celulaLarga('FORNECEDOR', 300, true), largura: 200 },
     { field: 'FABRICANTE', header: 'Fabricante', body: celulaLarga('FABRICANTE', 200), largura: 150 },
-    { field: 'UNIDADE', header: 'Unidade', body: celula('UNIDADE'), largura: 60 },
     { field: 'COR', header: 'Cor', body: celulaLarga('COR', 150), largura: 100 },
-    { field: 'GRUPOCOR', header: 'Grupo Cor', body: celulaLarga('GRUPOCOR', 150), largura: 100 },
     { field: 'MATERIAL', header: 'Tipo de Material', body: celulaLarga('MATERIAL', 150), largura: 120 },
-    { field: 'CATEGORIAGRADE', header: 'Categoria Grade', body: celulaLarga('CATEGORIAGRADE', 200), largura: 150 },
+    { field: 'CATEGORIAGRADE', header: 'Categoria', body: celulaLarga('CATEGORIAGRADE', 200), largura: 150 },
     { field: 'TAMANHO', header: 'Tamanho', body: celula('TAMANHO'), largura: 60 },
-    { field: 'GRUPO', header: 'Grupo', body: celulaLarga('GRUPO', 150), largura: 100 },
-    { field: 'SUBGRUPO', header: 'SubGrupo', body: celulaLarga('SUBGRUPO', 200), largura: 150 },
-    { field: 'ESTILO', header: 'Estilo', body: celulaLarga('ESTILO', 150), largura: 100 },
-    { field: 'CATEGORIA', header: 'Categoria', body: celulaLarga('CATEGORIA', 250), largura: 180 },
-    { field: 'LOCALEXPOSICAO', header: 'Local Exposição', body: celulaLarga('LOCALEXPOSICAO', 150), largura: 120 },
+    { field: 'ESTRUTURA', header: 'Estrutura', body: celulaLarga('ESTRUTURA', 250), largura: 180 },
+    { field: 'ESTILO', header: 'Estilos', body: celulaLarga('ESTILO', 150), largura: 100 },
+    { field: 'CATEGORIA', header: 'Categorias', body: celulaLarga('CATEGORIA', 250), largura: 180 },
     { field: 'ECOMMERCE', header: 'E-commerce', body: celula('ECOMMERCE'), largura: 70 },
     { field: 'REDESOCIAL', header: 'Rede Social', body: celula('REDESOCIAL'), largura: 70 },
     { field: 'NCM', header: 'NCM', body: celula('NCM'), largura: 90 },
     { field: 'TIPOPRODUTO', header: 'Tipo Produto', body: celulaLarga('TIPOPRODUTO', 200), largura: 150 },
-    { field: 'ORIGEM', header: 'Origem (Tipo Fiscal)', body: celulaLarga('ORIGEM', 300), largura: 200 },
+    { field: 'ORIGEM', header: 'Tipo Fiscal', body: celulaLarga('ORIGEM', 300), largura: 200 },
+    { field: 'PRECOCUSTO', header: 'Vr Custo', body: celula('PRECOCUSTO'), largura: 100 },
+    { field: 'PRECOVENDA', header: 'Vr Venda', body: celula('PRECOVENDA'), largura: 100 },
+    { field: 'IDEMPRESA', header: 'Id.Loja', body: celula('IDEMPRESA'), largura: 50 },
+    { field: 'QTDFINAL', header: 'Estoque', body: celula('QTDFINAL'), largura: 60, footer: calcularEstoque() },
   ]
 
   const valorExportacao = (item, coluna) =>
@@ -236,8 +191,8 @@ export const ActionListaEstoqueAtualEcommerce = ({ dadosEstoqueAtualEcommerce = 
     XLSX.writeFile(workbook, 'estoque_atual_ecommerce.xlsx');
   };
 
-  // Rodapé: "Total" ocupa as 8 primeiras colunas; as demais seguem a definição de cada coluna.
-  const QTD_COLUNAS_TITULO_TOTAL = 8;
+  // Rodapé: "Total" ocupa todas as colunas, menos a última (Estoque), que mostra o total.
+  const QTD_COLUNAS_TITULO_TOTAL = colunasEstoqueAtual.length - 1;
   const footerGroup = (
     <ColumnGroup>
       <Row>
