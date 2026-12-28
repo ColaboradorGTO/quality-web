@@ -21,7 +21,8 @@ export const ActionListaPerfilPermissao = ({
   setSelectedItems,
   usuarioOrigem,
   optionsModulos,
-  handleClick
+  handleClick,
+  dadosModulosPrincipais
 }) => {
 
   const [globalFilterValue, setGlobalFilterValue] = useState('');
@@ -88,7 +89,6 @@ export const ActionListaPerfilPermissao = ({
           setBtnVisivel(false);
           setSelectedItems([]);
         }
-
       })
 
     } else {
@@ -154,8 +154,23 @@ export const ActionListaPerfilPermissao = ({
     XLSX.writeFile(workbook, 'perfil_permissao.xlsx');
   };
 
+  
+
   const dados = dadosPermissoes.map((item, index) => {
     let contador = index + 1;
+
+const MODULO_MAPs = dadosModulosPrincipais.map((item, index) => {
+
+    return {
+      ID: item.ID,
+      DSMODULO: item.DSMODULO,
+      IDPERFIL: item.IDPERFIL,
+      IDMENU: item.IDMENU,
+      NOME: item.NOME
+    };
+
+  });
+
     const MODULO_MAP = {
       "1": "DashBoardAdministrativo",
       "2": "DashBoardGerencia",
@@ -410,7 +425,6 @@ export const ActionListaPerfilPermissao = ({
   const handleEdit = async (row) => {
     try {
       const response = await get(`/menus-usuario-excecao?idPerfil=${row.IDPERFIL}`)
-      //console.log(response.data, 'response.data')
       if (response.data && response.data.length > 0) {
         setDadosDetalhesPerfilPermissao(response.data)
         setModalEditarPerfilPermissao(true);
@@ -450,7 +464,6 @@ export const ActionListaPerfilPermissao = ({
   };
 
   return (
-
     <Fragment>
 
       <div className="panel">

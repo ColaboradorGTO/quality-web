@@ -1,9 +1,8 @@
 import React, { Fragment, useEffect, useRef, useState } from "react"
 import Swal from "sweetalert2";
 import axios from "axios";
-import { useNavigate } from "react-router-dom";
 import { get, post, put } from "../../../../../api/funcRequest";
-import { set } from "react-hook-form";
+import { useQueryClient } from "react-query";
 
 export const useAtualizarMenuFilho = ({
   dadosDetalhesMenuFilho,
@@ -12,7 +11,7 @@ export const useAtualizarMenuFilho = ({
   refetchMenuFilho,
   dadosMenuPai,
   handleClose,
-  refetchModulos
+  refetchModulosPrincipal
 }) => {
 
   const [moduloSelecionado, setModuloSelecionado] = useState(null);
@@ -21,10 +20,10 @@ export const useAtualizarMenuFilho = ({
   const [url, setUrl] = useState('');
   const [nomeMenu, setNomeMenu] = useState('');
   const [complementoUrl, setComplementoUrl] = useState('');
-
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedModule, setSelectedModule] = useState(null)
   const [moduloUsuario, setModuloUsuario] = useState(null);
+  const [situacaoMenuFilho, setSituacaoMenuFilho] = useState(null)
   const [ipUsuario, setIpUsuario] = useState('');
 
   const getIPUsuario = async () => {
@@ -48,6 +47,7 @@ export const useAtualizarMenuFilho = ({
     setIpUsuario(usuarioIP);
     return usuarioIP;
   };
+  const queryClient = useQueryClient();
 
   const moduloSelecionadoChange = dadosMenuPai.find((item) => item.IDMODULO == dadosDetalhesMenuFilho[0]?.IDMENUPAI);
 
@@ -57,6 +57,7 @@ export const useAtualizarMenuFilho = ({
       setModuloSelecionado({ value: moduloSelecionadoChange.IDMODULO, label: moduloSelecionadoChange.DSMENU });
       setNomeMenu(dadosDetalhesMenuFilho[0]?.DSNOME);
       setUrl(dadosDetalhesMenuFilho[0]?.URL);
+      setSituacaoMenuFilho({ value: dadosDetalhesMenuFilho[0]?.STATIVO, label: dadosDetalhesMenuFilho[0]?.STATIVO == 'True' ? 'ATIVO' : 'INATIVO' });
     }
 
   }, [dadosDetalhesMenuFilho]);
@@ -76,29 +77,6 @@ export const useAtualizarMenuFilho = ({
 
   }
 
-  const modulos = {
-    1: "IDMODULOADMINISTRATIVO",
-    2: "IDMODULOGERENCIA",
-    3: "IDMODULOINFORMATICA",
-    4: "IDMODULOFINANCEIRO",
-    5: "IDMODULOCOMERCIAL",
-    6: "IDMODULOCOMPRAS",
-    7: "IDMODULOCONTABILIDADE",
-    8: "IDMODULOMARKETING",
-    9: "IDMODULORH",
-    10: "IDMODULOCOMPRASADM",
-    11: "IDMODULOEXPEDICAO",
-    12: "IDMODULOCONFERENCIACEGA",
-    13: "IDMODULOCADASTRO",
-    14: "IDMODULOETIQUETAGEM",
-    15: "IDMODULOVOUCHER",
-    16: "IDMODULOMALOTE",
-    17: "IDMODULORESUMOVENDAS",
-    18: "IDPERMISSAO",
-    19: "IDMODULOPROMOCAO",
-    20: "IDMODULOPROVISAOFINANCEIRA"
-  };
-
   const onSubmit = async () => {
 
     if (optionsModulos[0]?.ALTERAR == 'False') {
@@ -116,57 +94,15 @@ export const useAtualizarMenuFilho = ({
       DSNOME: String(nomeMenu),
       IDMENUPAI: Number(moduloSelecionado?.value),
       URL: String(urlFinal),
+      STATIVO: String(situacaoMenuFilho?.value),
       ID: Number(idMenu)
     }
 
     try {
 
       const response = await put(`/menu-filho/:id`, putData);
-
-      const campoModulo = modulos[moduloSelecionado?.value];
-
-      const payload = {
-        IDUSUARIO: Number(usuarioLogado.id),
-        IDMODULOADMINISTRATIVO: '',
-        IDMODULOGERENCIA: '',
-        IDMODULOINFORMATICA: '',
-        IDMODULOFINANCEIRO: '',
-        IDMODULOCOMERCIAL: '',
-        IDMODULOCOMPRAS: '',
-        IDMODULOCONTABILIDADE: '',
-        IDMODULOMARKETING: '',
-        IDMODULORH: '',
-        IDMODULOCOMPRASADM: '',
-        IDMODULOEXPEDICAO: '',
-        IDMODULOCONFERENCIACEGA: '',
-        IDMODULOCADASTRO: '',
-        IDMODULOETIQUETAGEM: '',
-        IDMODULOVOUCHER: '',
-        IDMODULOMALOTE: '',
-        IDMODULORESUMOVENDAS: '',
-        IDMODULOPROMOCAO: '',
-        IDMODULO: '',
-        IDPERMISSAO: '',
-        IDMODULOPROVISAOFINANCEIRA: '',
-        IDMENU: moduloSelecionado?.value,
-        IDMENUFILHO: idMenu,
-        CRIAR: 'True',
-        ALTERAR: 'True',
-        ADMINISTRADOR: 'False',
-        N1: 'False',
-        N2: 'False',
-        N3: 'False',
-        N4: 'False',
-        IDUSERULTIMAALTERACAO: String(usuarioLogado?.id ?? ''),
-        STATIVO: 'True'
-      };
-
-      if (campoModulo) {
-        payload[campoModulo] = String(moduloSelecionado?.value);
-      }
-
-      const responsePermissao = await put(`/perfil-usuario/:id`, payload);
-
+      await queryClient.invalidateQueries('menus-usuario')
+      
       Swal.fire({
         position: 'center',
         icon: 'success',
@@ -177,28 +113,28 @@ export const useAtualizarMenuFilho = ({
         showConfirmButton: false,
         timer: 1500,
       });
-
+      
       const textDados = JSON.stringify(putData);
       const textoFuncao = `MENU FILHO/ ATUALIZAR MENU FILHO`;
       const ipUsuario = await getIPUsuario();
-
+      
       const updateData = {
         IDFUNCIONARIO: String(usuarioLogado.id),
         PATHFUNCAO: textoFuncao,
         DADOS: textDados,
         IP: ipUsuario || "INDISPONIVEL",
       };
-
+      
       const responsePost = await post('/log-web', updateData);
       handleClose()
       refetchMenuFilho()
-      refetchModulos()
-
+      refetchModulosPrincipal()
+      
       return updateData.data;
 
     } catch (error) {
 
-      const textDados = JSON.stringify(postData);
+      const textDados = JSON.stringify(updateData);
       const textoFuncao = `MENU FILHO/ NOVO MENU FILHO`;
       const ipUsuario = await getIPUsuario();
 
@@ -246,6 +182,8 @@ export const useAtualizarMenuFilho = ({
     setComplementoUrl,
     moduloUsuario,
     setModuloUsuario,
+    situacaoMenuFilho,
+    setSituacaoMenuFilho,
     onSubmit
   }
 }

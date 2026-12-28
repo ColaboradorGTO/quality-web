@@ -134,7 +134,7 @@ export const DashBoardInformatica = () => {
       component = <ActionPesquisaNfce usuarioLogado={usuarioLogado} ID={ID} />;
       break;
     case "/informatica/CriacaoMenuFilho":
-      component = <ActionPesquisaCriarMenuFilho usuarioLogado={usuarioLogado} ID={ID} refetchModulos={refetchModulos} />;
+      component = <ActionPesquisaCriarMenuFilho usuarioLogado={usuarioLogado} ID={ID} />;
       break;
     case "/informatica/ActionPesquisaPermissao":
       component = <ActionPesquisaPermissao usuarioLogado={usuarioLogado} ID={ID} />;
